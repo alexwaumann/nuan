@@ -1,0 +1,247 @@
+import { type IntentPatch, type Message, type Register, type ToneChoice, mediaPath } from "@translate/shared";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ErrorBox } from "../components/ErrorBox";
+import { Icon } from "../components/Icon";
+import { IntentCard } from "../components/IntentCard";
+import { IntentEditor } from "../components/IntentEditor";
+import { RegisterPicker, Toggle, ToneBar } from "../components/Pickers";
+import { RenderCard } from "../components/RenderCard";
+import { api, errorText } from "../lib/api";
+import { useConfig } from "../lib/config";
+import { fullTime, languageName, relativeTime } from "../lib/format";
+import { useAsync } from "../lib/hooks";
+import { type Stage, stagesFor } from "../lib/progress";
+import { Link, navigate } from "../lib/router";
+import { useMessage } from "../lib/useMessage";
+
+function StageList({ stages }: { stages: Stage[] }) {
+  return (
+    <ol className="stages" aria-label="Progress">
+      {stages.map((s) => (
+        <li key={s.key} className={`stage is-${s.state}`} aria-current={s.state === "active" ? "step" : undefined}>
+          <span className="stage-dot" aria-hidden="true">
+            {s.state === "done" ? <Icon name="check" size={14} /> : s.state === "failed" ? <Icon name="close" size={14} /> : null}
+          </span>
+          <span>{s.label}</span>
+          {s.state === "active" && <span className="visually-hidden"> (in progress)</span>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function MessageView({ id }: { id: string }) {
+  const { config } = useConfig();
+  const { settings, tones, languages } = config;
+  const msg = useMessage(id, settings.confirmIntentFirst);
+  const contacts = useAsync(() => api.contacts(), []);
+  const m = msg.message;
+  const contact = contacts.data?.items.find((c) => c.id === m?.contactId) ?? null;
+
+  const [editing, setEditing] = useState(false);
+  const [rereading, setRereading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [intentChanged, setIntentChanged] = useState(false);
+
+  // Render controls, defaulted from the latest render, then the contact, then settings.
+  const sortedRenders = useMemo(() => (m ? [...m.renders].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)) : []), [m]);
+  const latest = sortedRenders[0];
+  const [tone, setTone] = useState<ToneChoice>(settings.defaultTone);
+  const [register, setRegister] = useState<Register>(settings.defaultRegister);
+  const [smart, setSmart] = useState(false);
+  const [wantAudio, setWantAudio] = useState(true);
+  const [rendering, setRendering] = useState(false);
+  const [renderError, setRenderError] = useState<string | null>(null);
+  const initialized = useRef(false);
+  useEffect(() => {
+    if (initialized.current || !m) return;
+    if (latest) {
+      setTone(latest.toneAuto ? "auto" : latest.tone);
+      setRegister(latest.register);
+      setWantAudio(latest.audioMediaId !== null || latest.audioError !== undefined);
+      initialized.current = true;
+    } else if (!m.contactId || contacts.data) {
+      setTone(contact?.defaultTone ?? settings.defaultTone);
+      setRegister(contact?.defaultRegister ?? settings.defaultRegister);
+      initialized.current = true;
+    }
+  }, [m, latest, contact, contacts.data, settings]);
+
+  if (msg.loadError && !m) {
+    return (
+      <main className="page">
+        <BackLink />
+        <ErrorBox error={msg.loadError} onRetry={msg.retry} />
+      </main>
+    );
+  }
+  if (!m) {
+    return (
+      <main className="page">
+        <BackLink />
+        <div className="boot" aria-busy="true">
+          <div className="spinner" aria-hidden="true" />
+          <p className="muted">Opening message…</p>
+        </div>
+      </main>
+    );
+  }
+
+  const isReply = m.direction === "reply";
+  const working = m.status !== "ready" && m.status !== "failed";
+  const readyError = m?.status === "ready" ? m.error : null;
+  const renderPending = (msg.autoRenderPending && !readyError) || rendering;
+
+  const saveIntent = async (patch: IntentPatch) => {
+    try {
+      const updated = await api.patchIntent(m.id, patch);
+      msg.replace(updated);
+      setEditing(false);
+      if (isReply) setIntentChanged(true);
+      return true;
+    } catch (err) {
+      setActionError(errorText(err));
+      return false;
+    }
+  };
+
+  const reread = async (smartModel: boolean) => {
+    setRereading(true);
+    setActionError(null);
+    try {
+      msg.replace(await api.reunderstand(m.id, smartModel));
+      if (isReply) setIntentChanged(true);
+    } catch (err) {
+      setActionError(errorText(err));
+    } finally {
+      setRereading(false);
+    }
+  };
+
+  const requestRender = async () => {
+    setRendering(true);
+    setRenderError(null);
+    try {
+      const r = await api.render(m.id, { targetLang: m.targetLang, tone, register, wantAudio, smart });
+      const next: Message = { ...m, renders: [r, ...m.renders.filter((x) => x.id !== r.id)] };
+      msg.replace(next);
+      setIntentChanged(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setRenderError(errorText(err));
+    } finally {
+      setRendering(false);
+    }
+  };
+
+  const intentSection =
+    m.intent &&
+    (editing ? (
+      <IntentEditor intent={m.intent} whose={isReply ? "mine" : "theirs"} onCancel={() => setEditing(false)} onSave={saveIntent} />
+    ) : (
+      <IntentCard message={m} intent={m.intent} whose={isReply ? "mine" : "theirs"} onEdit={() => setEditing(true)} onReread={() => reread(true)} rereading={rereading} />
+    ));
+
+  const replyHref = `/?direction=reply${m.contactId ? `&contactId=${encodeURIComponent(m.contactId)}` : ""}&replyTo=${encodeURIComponent(m.id)}`;
+  const who = contact?.name ?? (isReply ? "Your reply" : "Their message");
+
+  return (
+    <main className={`page message${!isReply && m.intent ? " has-dock" : ""}`}>
+      <BackLink />
+      <header className="message-head">
+        <span className="eyebrow">{isReply ? `Reply · ${languageName(m.sourceLang, languages)} → ${languageName(m.targetLang, languages)}` : `From ${languageName(m.sourceLang, languages)}`}</span>
+        <h1 className="message-title">{isReply && contact ? `To ${contact.name}` : who}</h1>
+        <time className="hint" dateTime={m.createdAt} title={fullTime(m.createdAt)}>
+          {relativeTime(m.createdAt)}
+        </time>
+      </header>
+
+      {(working || m.status === "failed" || (isReply && renderPending && !latest)) && (
+        <section className="card progress-card" aria-live="polite">
+          <StageList stages={stagesFor(m, renderPending)} />
+          {working && <p className="hint">{m.inputKind === "video" ? "Long screen recordings take a little longer." : "This usually takes a few seconds."}</p>}
+          {msg.mode === "polling" && working && <p className="hint">Checking for updates…</p>}
+        </section>
+      )}
+
+      {m.status === "failed" && (
+        <ErrorBox error={m.error ?? "Something went wrong while processing this message."} onRetry={() => reread(false)} retryLabel={rereading ? "Retrying…" : "Try again"} busy={rereading} />
+      )}
+      {readyError && <ErrorBox error={readyError} />}
+      {msg.watchError && <ErrorBox error={msg.watchError} onRetry={msg.retry} retryLabel="Reconnect" />}
+      {actionError && <ErrorBox error={actionError} />}
+
+      {m.audioMediaId && (
+        <section className="card source">
+          <h2 className="eyebrow">{isReply ? "Your recording" : "Original voice message"}</h2>
+          <audio controls preload="metadata" src={mediaPath(m.audioMediaId)} className="player" />
+          <a className="btn btn-ghost btn-small" href={mediaPath(m.audioMediaId, true)} download>
+            <Icon name="download" /> Download
+          </a>
+        </section>
+      )}
+      {m.inputText && !m.intent && (
+        <section className="card source">
+          <h2 className="eyebrow">{isReply ? "What you wrote" : "Their message"}</h2>
+          <p className="transcript selectable" lang={m.sourceLang}>
+            {m.inputText}
+          </p>
+        </section>
+      )}
+
+      {isReply && latest && <RenderCard key={latest.id} render={latest} tones={tones} languages={languages} latest />}
+
+      {intentSection}
+
+      {isReply && m.intent && (
+        <section className="card render-controls" aria-label="Make a version">
+          <h2 className="eyebrow">{latest ? "Try another version" : "Write it"}</h2>
+          {intentChanged && latest && <p className="inline-note">You changed the meaning — regenerate to update the wording.</p>}
+          <ToneBar tones={tones} value={tone} onChange={setTone} disabled={rendering} />
+          <RegisterPicker value={register} onChange={setRegister} disabled={rendering} />
+          <div className="toggles">
+            <Toggle checked={wantAudio} onChange={setWantAudio} label="Voice version" disabled={rendering} />
+            <Toggle checked={smart} onChange={setSmart} label="Stronger model" hint="Slower, more careful" disabled={rendering} />
+          </div>
+          {renderError && <ErrorBox error={renderError} onRetry={requestRender} />}
+          <button type="button" className="btn btn-primary btn-block" onClick={requestRender} disabled={rendering}>
+            {rendering ? (
+              <>
+                <span className="spinner spinner-small" aria-hidden="true" /> Writing… (a few seconds)
+              </>
+            ) : (
+              <>
+                <Icon name="refresh" /> {latest ? "Regenerate" : "Write it"}
+              </>
+            )}
+          </button>
+        </section>
+      )}
+
+      {(isReply ? sortedRenders.slice(1) : sortedRenders).length > 0 && (
+        <section className="renders" aria-label={isReply ? "Earlier versions" : "Versions"}>
+          <h2 className="eyebrow renders-title">{isReply ? "Earlier versions" : "Versions, newest first"}</h2>
+          {(isReply ? sortedRenders.slice(1) : sortedRenders).map((r, i) => (
+            <RenderCard key={r.id} render={r} tones={tones} languages={languages} latest={!isReply && i === 0} />
+          ))}
+        </section>
+      )}
+
+      {!isReply && m.intent && (
+        <div className="action-dock">
+          <button type="button" className="btn btn-primary btn-block" onClick={() => navigate(replyHref)}>
+            <Icon name="reply" /> Reply to this
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function BackLink() {
+  return (
+    <Link to="/history" className="back-link">
+      <Icon name="back" size={18} /> History
+    </Link>
+  );
+}
