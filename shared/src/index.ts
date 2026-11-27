@@ -100,7 +100,8 @@ export const RenderRequest = z.object({
   tone: ToneChoice,
   /** Overrides the contact's default register when set. */
   register: Register.optional(),
-  wantAudio: z.boolean().default(true),
+  /** When omitted: the contact's `defaultWantAudio`, else the settings default. */
+  wantAudio: z.boolean().optional(),
   /** Use the stronger reasoning model. */
   smart: z.boolean().default(false),
 });
@@ -170,8 +171,14 @@ export const Contact = z.object({
   gender: SpeakerGender,
   relativeAge: z.enum(["older", "peer", "younger", "unknown"]),
   relationship: z.string(),
+  /**
+   * Free text: where this person is from and/or lives (e.g. "Pattaya, originally from Udon Thani").
+   * Used to read regional wording and accent; empty when unknown.
+   */
+  origin: z.string(),
   defaultRegister: Register,
-  defaultTone: ToneChoice,
+  /** Whether replies to this person get a voice version unless the message says otherwise. */
+  defaultWantAudio: z.boolean(),
   notes: z.string(),
 });
 export type Contact = z.infer<typeof Contact>;
@@ -197,8 +204,10 @@ export const Settings = z.object({
   /** Default language of the people the owner talks to. */
   otherLang: LangCode,
   ownerGender: SpeakerGender,
+  /** Formality when the contact has none (no contact selected). */
   defaultRegister: Register,
-  defaultTone: ToneChoice,
+  /** Whether replies get a voice version when no contact is selected. */
+  defaultWantAudio: z.boolean(),
   voice: z.string(),
   /** false = run straight through to a render; true = stop after the intent for review. */
   confirmIntentFirst: z.boolean(),
@@ -251,9 +260,14 @@ export const CreateMessageBody = z.object({
   targetLang: LangCode.optional(),
   contactId: z.string().optional(),
   text: z.string().optional(),
-  /** For direction "reply": render automatically with this tone once the intent is ready (unless confirmIntentFirst). */
+  /**
+   * For direction "reply": render automatically once the intent is ready (unless confirmIntentFirst).
+   * Tone is per message and defaults to "auto"; there is no per-contact or app-wide tone default.
+   */
   tone: ToneChoice.optional(),
+  /** Default: the contact's `defaultRegister`, else the settings default. */
   register: Register.optional(),
+  /** Default: the contact's `defaultWantAudio`, else the settings default. */
   wantAudio: z.boolean().optional(),
 });
 export type CreateMessageBody = z.infer<typeof CreateMessageBody>;
