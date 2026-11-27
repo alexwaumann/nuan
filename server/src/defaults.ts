@@ -1,4 +1,4 @@
-import type { Contact, Direction, Register, Settings } from "@translate/shared";
+import type { Contact, Direction, Register, Settings, ToneChoice } from "@translate/shared";
 
 /**
  * Source/target language for a new message when the client does not say.
@@ -20,4 +20,17 @@ export function deriveLangs(
 /** Register for a render: explicit request > contact default > settings default. */
 export function deriveRegister(requested: Register | undefined, contact: Pick<Contact, "defaultRegister"> | null, settings: Settings): Register {
   return requested ?? contact?.defaultRegister ?? settings.defaultRegister;
+}
+
+/** Whether a render gets a voice version: explicit request > contact default > settings default. */
+export function deriveWantAudio(requested: boolean | undefined, contact: Pick<Contact, "defaultWantAudio"> | null, settings: Settings): boolean {
+  return requested ?? contact?.defaultWantAudio ?? settings.defaultWantAudio;
+}
+
+/**
+ * Tone for a render. Tone is chosen per message; when none is given it is "auto"
+ * (match the mood of the message). There is no per-contact or app-wide tone default.
+ */
+export function deriveTone(requested: ToneChoice | undefined): ToneChoice {
+  return requested ?? "auto";
 }

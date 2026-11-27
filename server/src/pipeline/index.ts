@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { z } from "zod";
 import { Intent, type Contact, type IntentPatch, type Message, type Render, type RenderRequest, type SpeakerGender, type ToneId } from "@translate/shared";
-import { deriveRegister } from "../defaults.js";
+import { deriveRegister, deriveTone, deriveWantAudio } from "../defaults.js";
 import { HttpError } from "../errors.js";
 import { prepareSpeechText, requireLanguage } from "../languages/index.js";
 import { audioCard, extractAudio, maxVolumeDb, MediaError, wavToM4a } from "../media/ffmpeg.js";
@@ -125,7 +125,7 @@ export class Pipeline {
     this.store.updateMessage(messageId, { autoRender: null });
     if (row.direction !== "reply" || this.store.getSettings().confirmIntentFirst) return;
     try {
-      await this.render(messageId, { targetLang: row.targetLang, tone: auto.tone, register: auto.register, wantAudio: auto.wantAudio, smart: false });
+      await this.render(messageId, { targetLang: row.targetLang, tone: deriveTone(auto.tone), register: auto.register, wantAudio: auto.wantAudio, smart: false });
     } catch (err) {
       this.update(messageId, { error: `Automatic render failed: ${userMessage(err)}` });
     }
@@ -167,6 +167,7 @@ export class Pipeline {
     const target = requireLanguage(req.targetLang);
     const owner = requireLanguage(settings.ownerLang);
     const register = deriveRegister(req.register, contact, settings);
+    const wantAudio = deriveWantAudio(req.wantAudio, contact, settings);
     const toneAuto = req.tone === "auto";
     const tone: ToneId = req.tone === "auto" ? (intent.suggestedTone ?? DEFAULT_TONE) : req.tone;
     // Replies speak as the owner; re-rendering someone else's message keeps their voice.
@@ -182,7 +183,7 @@ export class Pipeline {
     const textForSpeech = prepareSpeechText(target, draft.textForSpeech || draft.text) || draft.text;
 
     const checkP = this.backTranslateAndCheck({ intent, text: draft.text, tone, register, owner, target, recipientName: msg.direction === "reply" ? contact?.name : undefined });
-    const audioP = req.wantAudio
+    const audioP = wantAudio
       ? this.speak(messageId, { text: textForSpeech, style: ttsStyleFor(tone, register), voice: settings.voice, lang: target.code })
       : Promise.resolve({ audioMediaId: null, videoCardMediaId: null });
     const [check, audio] = await Promise.all([checkP, audioP]);

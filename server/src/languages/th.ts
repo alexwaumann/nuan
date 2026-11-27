@@ -61,6 +61,7 @@ Reading Thai messages:
 - Sentence-final particles carry tone and are easy to flatten in translation. Explain them in culturalNotes rather than dropping them: นะ (softening/insisting gently), น้า/นะคะ (sweet, pleading), เนอะ (seeking agreement), อ่ะ/อะ (casual emphasis), จัง (so/really, affectionate), สิ (urging), หรอก (contradicting softly), ล่ะ, แหละ, เลย, มั้ย/ป่ะ (casual question), จ้ะ/จ้า (warm, affectionate yes).
 - Kinship and address terms (พี่, น้อง, เค้า, ตัวเอง, nicknames) signal relative age and closeness; explain what they imply about the relationship.
 - Chat conventions: 555 = laughter (more 5s = more laughing); elongated spellings (มากกกก, น้าาา) = emphasis or cuteness; ๆ repeats the previous word; คิดถึง = "miss (you)"; เดี๋ยว = "in a moment / soon"; casual spellings (ป่ะ for ไหม, มั้ย, เปล่า) are normal, not errors.
+- Regional Thai is normal, not broken Thai, especially from someone from the Northeast (Isan), the North or the South: e.g. Isan บ่ (not / question particle), เด้อ (like นะ), สิ + verb (will), ข่อย (I), แซ่บ (tasty); Northern เจ้า (polite particle), กา (question particle); Southern หรอย (tasty). When you see regional words, read them as meant and name the region in culturalNotes.
 - Indirectness is common: a polite hedge or a question may really be a request or a refusal. Put the unsaid meaning in "implied".
 - Transcribe Thai in normal Thai script with normal Thai spacing (spaces only between phrases/sentences, as Thai writers do).`.trim(),
 

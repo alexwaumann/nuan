@@ -28,7 +28,8 @@ describe("HTTP API (fake providers)", () => {
     const cfg = await (await t.request("/api/config")).json();
     expect(cfg.tones).toHaveLength(8);
     expect(cfg.languages.map((l: { code: string }) => l.code)).toEqual(expect.arrayContaining(["th", "en"]));
-    expect(cfg.settings).toMatchObject({ ownerLang: "en", otherLang: "th", ownerGender: "male", defaultRegister: "casual", defaultTone: "warm", confirmIntentFirst: false, retentionDays: 7, voice: "Achird" });
+    expect(cfg.settings).toMatchObject({ ownerLang: "en", otherLang: "th", ownerGender: "male", defaultRegister: "casual", defaultWantAudio: true, confirmIntentFirst: false, retentionDays: 7, voice: "Achird" });
+    expect(cfg.settings).not.toHaveProperty("defaultTone");
     expect(cfg.connectors[0]).toMatchObject({ id: "manual", capabilities: { sendText: false, sendAudio: false } });
   });
 
@@ -169,7 +170,7 @@ describe("HTTP API (fake providers)", () => {
 
   it("contacts CRUD, contact language drives defaults, list filter, delete", async () => {
     const t = makeTestApp(fakeProviders(wav).providers);
-    const c = await (await t.request("/api/contacts", json({ name: "Mew", lang: "th", gender: "female", relativeAge: "younger", relationship: "friend", defaultRegister: "intimate", defaultTone: "affectionate", notes: "" }))).json();
+    const c = await (await t.request("/api/contacts", json({ name: "Mew", lang: "th", gender: "female", relativeAge: "younger", relationship: "friend", origin: "", defaultRegister: "intimate", defaultWantAudio: true, notes: "" }))).json();
     const upd = await (await t.request(`/api/contacts/${c.id}`, json({ notes: "likes cats" }, "PUT"))).json();
     expect(upd).toMatchObject({ id: c.id, name: "Mew", notes: "likes cats" });
     const created = (await (await t.request("/api/messages", json({ direction: "reply", contactId: c.id, text: "hi", tone: "warm" }))).json()) as Message;
@@ -222,7 +223,9 @@ describe("other inputs and static serving", () => {
     expect(created.inputKind).toBe("audio");
     const m = await settled(t, created.id);
     expect(m.status).toBe("ready");
-    expect(m.renders).toHaveLength(0); // no tone given -> no auto-render
+    // no tone given -> auto-render with tone "auto" (falls back to warm: the fake intent has no suggestedTone)
+    expect(m.renders).toHaveLength(1);
+    expect(m.renders[0]).toMatchObject({ tone: "warm", toneAuto: true });
   });
 
   it("serves web/dist with SPA fallback, real 404s for missing assets, no traversal", async () => {
@@ -240,5 +243,126 @@ describe("other inputs and static serving", () => {
     expect((await t.request("/assets/missing.js")).status).toBe(404);
     expect((await t.request("/api/nope")).status).toBe(404);
     expect(await (await t.request("/../../etc/passwd")).text()).not.toMatch(/root:/);
+  });
+});
+
+const contactBody = (over: Record<string, unknown> = {}) => ({
+  name: "Mew", lang: "th", gender: "female", relativeAge: "younger", relationship: "friend", origin: "", defaultRegister: "casual", defaultWantAudio: true, notes: "", ...over,
+});
+
+describe("per-message tone and audio defaults", () => {
+  it("tone defaults to auto and uses the intent's suggested tone", async () => {
+    const { providers } = fakeProviders(wav);
+    const t = makeTestApp(providers);
+    await t.request("/api/settings", json({ confirmIntentFirst: true }, "PUT"));
+    const created = (await (await t.request("/api/messages", json({ direction: "reply", text: "I had fun", wantAudio: false }))).json()) as Message;
+    const m = await settled(t, created.id);
+    // a render request without a tone uses the intent's suggestedTone
+    t.store.updateMessage(m.id, { intent: { ...t.store.getMessage(m.id)!.intent!, suggestedTone: "excited" } });
+    const rr = await t.request(`/api/messages/${m.id}/renders`, json({ targetLang: "th", wantAudio: false }));
+    expect(rr.status).toBe(201);
+    expect(await rr.json()).toMatchObject({ tone: "excited", toneAuto: true });
+    const explicit = await (await t.request(`/api/messages/${m.id}/renders`, json({ targetLang: "th", tone: "sincere", wantAudio: false }))).json();
+    expect(explicit.tone).toBe("sincere");
+    expect(explicit).not.toHaveProperty("toneAuto");
+  });
+
+  it("audio: request > contact defaultWantAudio > settings defaultWantAudio, on every render path", async () => {
+    const { providers, calls } = fakeProviders(wav);
+    const t = makeTestApp(providers, { shortcutToken: "tok" });
+    const quiet = await (await t.request("/api/contacts", json(contactBody({ defaultWantAudio: false })))).json();
+    const loud = await (await t.request("/api/contacts", json(contactBody({ name: "Ploy", defaultWantAudio: true })))).json();
+    const reply = async (body: Record<string, unknown>) => {
+      const created = (await (await t.request("/api/messages", json({ direction: "reply", text: "I had fun", ...body }))).json()) as Message;
+      return (await settled(t, created.id)).renders[0]!;
+    };
+
+    // POST /api/messages auto-render
+    expect((await reply({ contactId: quiet.id })).audioMediaId).toBeNull(); // contact says no
+    expect((await reply({ contactId: quiet.id, wantAudio: true })).audioMediaId).toBeTruthy(); // request wins
+    expect((await reply({ contactId: loud.id, wantAudio: false })).audioMediaId).toBeNull();
+    expect((await reply({})).audioMediaId).toBeTruthy(); // settings default: true
+    await t.request("/api/settings", json({ defaultWantAudio: false }, "PUT"));
+    expect((await reply({})).audioMediaId).toBeNull(); // settings default: false
+    expect((await reply({ contactId: loud.id })).audioMediaId).toBeTruthy(); // contact beats settings
+    expect(calls.speech).toBe(3);
+
+    // POST /api/messages/:id/renders
+    const base = (await (await t.request("/api/messages", json({ direction: "reply", contactId: quiet.id, text: "I had fun" }))).json()) as Message;
+    await settled(t, base.id);
+    const render = async (body: Record<string, unknown>) =>
+      (await (await t.request(`/api/messages/${base.id}/renders`, json({ targetLang: "th", tone: "warm", ...body }))).json()) as Render;
+    expect((await render({})).audioMediaId).toBeNull();
+    expect((await render({ wantAudio: true })).audioMediaId).toBeTruthy();
+
+    // shortcuts ingest (auto-render for replies)
+    const ingest = async (query: string) => {
+      const r = await t.request(`/api/shortcuts/ingest?${query}`, { method: "POST", headers: { "content-type": "text/plain", "x-app-token": "tok" }, body: "I had fun" });
+      expect(r.status).toBe(201);
+      return (await settled(t, (await r.json()).messageId)).renders[0]!;
+    };
+    expect((await ingest(`direction=reply&contactId=${quiet.id}`)).audioMediaId).toBeNull();
+    expect((await ingest(`direction=reply&contactId=${quiet.id}&wantAudio=true`)).audioMediaId).toBeTruthy();
+    const viaShortcut = await ingest(`direction=reply&contactId=${loud.id}`);
+    expect(viaShortcut.audioMediaId).toBeTruthy();
+    expect(viaShortcut.toneAuto).toBe(true);
+  });
+});
+
+describe("stored data from before contact origin / audio defaults", () => {
+  it("old contact and settings rows load with the new defaults and drop defaultTone", async () => {
+    const t = makeTestApp(fakeProviders(wav).providers);
+    const old = { name: "Nok", lang: "th", gender: "female", relativeAge: "peer", relationship: "friend", defaultRegister: "polite", defaultTone: "affectionate", notes: "" };
+    t.sqlite.prepare("INSERT INTO contacts (id, json, created_at) VALUES (?, ?, ?)").run("old1", JSON.stringify(old), "2026-01-01T00:00:00.000Z");
+    t.sqlite.prepare("INSERT INTO settings (id, json) VALUES (1, ?)").run(
+      JSON.stringify({ ownerLang: "en", otherLang: "th", ownerGender: "male", defaultRegister: "polite", defaultTone: "playful", voice: "Achird", confirmIntentFirst: false, retentionDays: 3 }),
+    );
+
+    const cfg = await (await t.request("/api/config")).json();
+    expect(cfg.settings).toMatchObject({ defaultRegister: "polite", defaultWantAudio: true, retentionDays: 3 });
+    expect(cfg.settings).not.toHaveProperty("defaultTone");
+
+    const { items } = await (await t.request("/api/contacts")).json();
+    const { defaultTone: _dropped, ...kept } = old;
+    expect(items).toEqual([{ ...kept, id: "old1", origin: "", defaultWantAudio: true }]);
+
+    const upd = await (await t.request("/api/contacts/old1", json({ origin: "Udon Thani" }, "PUT"))).json();
+    expect(upd).toMatchObject({ id: "old1", origin: "Udon Thani", defaultWantAudio: true, defaultRegister: "polite" });
+    const raw = JSON.parse((t.sqlite.prepare("SELECT json FROM contacts WHERE id = 'old1'").get() as { json: string }).json);
+    expect(raw).not.toHaveProperty("defaultTone");
+    expect(raw).toMatchObject({ origin: "Udon Thani", defaultWantAudio: true });
+
+    const saved = await (await t.request("/api/settings", json({ retentionDays: 5 }, "PUT"))).json();
+    expect(saved).not.toHaveProperty("defaultTone");
+    const rawSettings = JSON.parse((t.sqlite.prepare("SELECT json FROM settings WHERE id = 1").get() as { json: string }).json);
+    expect(rawSettings).toMatchObject({ defaultWantAudio: true, retentionDays: 5 });
+    expect(rawSettings).not.toHaveProperty("defaultTone");
+  });
+
+  it("creating a contact without the new fields uses the same defaults", async () => {
+    const t = makeTestApp(fakeProviders(wav).providers);
+    const { origin: _o, defaultWantAudio: _w, ...legacy } = contactBody();
+    const r = await t.request("/api/contacts", json(legacy));
+    expect(r.status).toBe(201);
+    expect(await r.json()).toMatchObject({ origin: "", defaultWantAudio: true });
+  });
+});
+
+describe("contact origin in prompts (end to end)", () => {
+  it("goes to understand and render, never to the back-translation", async () => {
+    const { providers, calls } = fakeProviders(wav);
+    const t = makeTestApp(providers);
+    const c = await (await t.request("/api/contacts", json(contactBody({ origin: "Pattaya, originally from Udon Thani" })))).json();
+    const u = (await (await t.request("/api/messages", json({ direction: "understand", contactId: c.id, text: "บ่เป็นหยังเด้อ" }))).json()) as Message;
+    await settled(t, u.id);
+    const r = (await (await t.request("/api/messages", json({ direction: "reply", contactId: c.id, text: "I had fun", wantAudio: false }))).json()) as Message;
+    await settled(t, r.id);
+    const byLabel = (l: string) => calls.reasoning.filter((x) => x.label === l);
+    expect(byLabel("understand")[0]!.prompt).toContain("From / lives in: Pattaya, originally from Udon Thani");
+    expect(byLabel("understand")[0]!.system).toMatch(/Expect regional vocabulary/);
+    expect(byLabel("render")[0]!.prompt).toContain("Udon Thani");
+    expect(byLabel("render")[0]!.system).toMatch(/Do NOT imitate the contact's regional dialect/);
+    const bt = byLabel("back-translation")[0]!;
+    expect(bt.system + bt.prompt).not.toMatch(/Udon|Pattaya|regional/i);
   });
 });

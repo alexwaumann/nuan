@@ -21,17 +21,30 @@ export const DEFAULT_SETTINGS: Settings = {
   otherLang: "th",
   ownerGender: "male",
   defaultRegister: "casual",
-  defaultTone: "warm",
+  defaultWantAudio: true,
   voice: DEFAULT_VOICE,
   confirmIntentFirst: false,
   retentionDays: 7,
 };
 
-/** Render to run automatically once a reply's intent is ready. */
+/**
+ * Values for contact fields added after the first release. Stored contacts are JSON
+ * blobs, so older rows are filled in at read time (and unknown keys such as a
+ * removed `defaultTone` are dropped by the schema); the next save rewrites them.
+ */
+export const CONTACT_FIELD_DEFAULTS: Pick<Contact, "origin" | "defaultWantAudio"> = {
+  origin: "",
+  defaultWantAudio: true,
+};
+
+/**
+ * Render to run automatically once a reply's intent is ready. Unset fields are
+ * resolved when the render runs (see `defaults.ts`).
+ */
 export interface AutoRender {
-  tone: ToneChoice;
+  tone?: ToneChoice;
   register?: Register;
-  wantAudio: boolean;
+  wantAudio?: boolean;
 }
 
 export type MessageRow = typeof messagesTable.$inferSelect;
@@ -39,6 +52,11 @@ export type MediaRow = typeof mediaTable.$inferSelect;
 
 export const newId = () => randomUUID().replace(/-/g, "").slice(0, 20);
 export const nowIso = () => new Date().toISOString();
+
+/** Stored contact JSON -> Contact, tolerating rows written before newer fields existed. */
+export function parseContact(json: string, id: string): Contact {
+  return Contact.parse({ ...CONTACT_FIELD_DEFAULTS, ...JSON.parse(json), id });
+}
 
 export class Store {
   constructor(readonly db: Db) {}
@@ -66,12 +84,12 @@ export class Store {
       .from(contactsTable)
       .orderBy(asc(contactsTable.createdAt))
       .all()
-      .map((r) => Contact.parse({ ...JSON.parse(r.json), id: r.id }));
+      .map((r) => parseContact(r.json, r.id));
   }
 
   getContact(id: string): Contact | null {
     const r = this.db.select().from(contactsTable).where(eq(contactsTable.id, id)).get();
-    return r ? Contact.parse({ ...JSON.parse(r.json), id: r.id }) : null;
+    return r ? parseContact(r.json, r.id) : null;
   }
 
   createContact(input: ContactInput): Contact {

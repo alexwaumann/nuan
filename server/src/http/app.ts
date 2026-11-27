@@ -12,19 +12,20 @@ import {
   IntentPatch,
   RenderRequest,
   Settings,
+  ToneChoice,
   messagePath,
   type AppConfig,
   type Message,
 } from "@translate/shared";
 import type { AppEnv } from "../config.js";
 import { DEFAULT_CONNECTOR_ID, type ConnectorRegistry } from "../connectors/index.js";
-import { deriveLangs } from "../defaults.js";
+import { deriveLangs, deriveTone } from "../defaults.js";
 import { HttpError } from "../errors.js";
 import { listLanguages, requireLanguage } from "../languages/index.js";
 import { MediaError, probe } from "../media/ffmpeg.js";
 import type { MediaStore } from "../media/store.js";
 import { userMessage, type Pipeline } from "../pipeline/index.js";
-import type { Store } from "../store.js";
+import { CONTACT_FIELD_DEFAULTS, type Store } from "../store.js";
 import { tonePresets } from "../tones.js";
 import { VOICES, isKnownVoice } from "../voices.js";
 import { checkAccess, publicOrigin, tokenMatches } from "./auth.js";
@@ -41,6 +42,9 @@ export interface AppDeps {
 }
 
 type CreateInput = z.infer<typeof CreateMessageBody>;
+
+/** RenderRequest as received: tone may be omitted and then means "auto". */
+const RenderRequestBody = RenderRequest.extend({ tone: ToneChoice.optional() });
 
 /** Multipart/query values are strings; turn them into a CreateMessageBody candidate. */
 export function formToCreateBody(fields: Record<string, string | undefined>): unknown {
@@ -157,7 +161,8 @@ export function createApp(deps: AppDeps) {
         inputKind,
         inputText: text,
         pendingUpload: file?.path ?? null,
-        autoRender: input.direction === "reply" && input.tone ? { tone: input.tone, register: input.register, wantAudio: input.wantAudio ?? true } : null,
+        // Replies always render once the intent is ready; tone, register and audio resolve at render time.
+        autoRender: input.direction === "reply" ? { tone: input.tone, register: input.register, wantAudio: input.wantAudio } : null,
       });
       pipeline.enqueue(id);
       return store.getMessage(id)!;
@@ -260,8 +265,8 @@ export function createApp(deps: AppDeps) {
 
   app.post("/api/messages/:id/renders", async (c) => {
     const id = c.req.param("id");
-    const req = parseOr400(RenderRequest, await readJson(c));
-    return c.json(await pipeline.render(id, req), 201);
+    const req = parseOr400(RenderRequestBody, await readJson(c));
+    return c.json(await pipeline.render(id, { ...req, tone: deriveTone(req.tone) }), 201);
   });
 
   app.delete("/api/messages/:id", async (c) => {
@@ -303,7 +308,8 @@ export function createApp(deps: AppDeps) {
   app.get("/api/contacts", (c) => c.json({ items: store.listContacts() }));
 
   app.post("/api/contacts", async (c) => {
-    const input = parseOr400(ContactInput, await readJson(c));
+    // Fields added after the first release default like stored rows do, so an older (cached) client can still create contacts.
+    const input = parseOr400(ContactInput, { ...CONTACT_FIELD_DEFAULTS, ...((await readJson(c)) as object) });
     requireLanguage(input.lang);
     return c.json(store.createContact(input), 201);
   });
@@ -336,6 +342,7 @@ export function createApp(deps: AppDeps) {
       contactId: c.req.query("contactId"),
       tone: c.req.query("tone"),
       register: c.req.query("register"),
+      wantAudio: c.req.query("wantAudio"),
     };
     const ct = (c.req.header("content-type") ?? "").toLowerCase();
     let file: ReceivedFile | null = null;
