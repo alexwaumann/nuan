@@ -350,6 +350,24 @@ textarea {
   min-height: 36px;
   padding: 0 12px;
   font-size: 15px;
+  position: relative;
+}
+/* Keeps the compact look but gives the finger a 44px-tall target. */
+.btn-small::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.btn-add {
+  justify-self: start;
+}
+.btn-square {
+  flex: none;
+  width: 48px;
+  padding: 0;
+}
+.btn-grow {
+  flex: 1;
 }
 .btn-block {
   width: 100%;
@@ -374,8 +392,8 @@ textarea {
   color: var(--accent-ink);
 }
 .btn-input {
-  flex: 1;
   min-height: 52px;
+  padding: 0 10px;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   border-color: transparent;
@@ -500,19 +518,10 @@ textarea {
 .input-narrow {
   max-width: 140px;
 }
-.row-2,
-.row-3 {
+.row-2 {
   display: grid;
   gap: 10px;
-  grid-template-columns: 1fr 1fr;
-}
-.row-3 {
-  grid-template-columns: repeat(3, 1fr);
-}
-@media (max-width: 400px) {
-  .row-3 {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 /* Two related selects, always side by side; a label too long for its half is cut with an ellipsis. */
 .row-pair {
@@ -521,7 +530,8 @@ textarea {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
 }
-.row-pair .select {
+.row-pair .select,
+.row-2 .select {
   padding-left: 12px;
   padding-right: 32px;
   text-overflow: ellipsis;
@@ -542,7 +552,7 @@ textarea {
   display: flex;
   gap: 8px;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   font-size: 15px;
 }
 .check input {
@@ -584,16 +594,21 @@ textarea {
 }
 
 /* toggle */
+/* Label on the left edge like every other field, switch on the right. */
 .toggle {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 12px;
   min-height: 44px;
+  padding-block: 6px;
   cursor: pointer;
   position: relative;
 }
 .toggle input {
   position: absolute;
+  top: 6px;
+  right: 0;
   opacity: 0;
   width: 51px;
   height: 31px;
@@ -630,7 +645,9 @@ textarea {
   box-shadow: var(--focus);
 }
 .toggle-text {
+  flex: 1;
   display: grid;
+  padding-top: 4px;
   font-size: 16px;
 }
 .toggle-hint {
@@ -779,14 +796,12 @@ textarea {
   color: var(--accent);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
+/* Attach and Record as two equal halves, lined up with the tone/formality pair below. */
 .input-row {
-  display: flex;
-  flex-wrap: wrap; /* "Attach recording" + "Record" don't fit side by side on the narrowest phones */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
-  align-items: flex-start;
-}
-.input-row > .recorder {
-  flex: 1;
+  align-items: start;
 }
 .recorder {
   display: grid;
@@ -805,7 +820,7 @@ textarea {
   flex-basis: 100%;
 }
 .input-row:has(.is-recording) {
-  flex-wrap: wrap;
+  grid-template-columns: 1fr;
 }
 .input-row:has(.is-recording) > .btn-input {
   display: none;
@@ -1140,7 +1155,7 @@ textarea {
   cursor: pointer;
   font-weight: 600;
   color: var(--accent);
-  min-height: 32px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   list-style: none;
@@ -1177,8 +1192,8 @@ textarea {
   background: var(--surface-2);
 }
 .act-edit .select,
-.act-edit .input {
-  background: var(--surface);
+.act-edit .textarea {
+  background-color: var(--surface);
 }
 
 /* renders */
@@ -1466,9 +1481,6 @@ textarea {
   }
   .render-text {
     font-size: 28px;
-  }
-  .btn-text-wide {
-    display: inline;
   }
 }
 

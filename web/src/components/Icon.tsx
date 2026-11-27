@@ -24,6 +24,7 @@ const PATHS = {
   warning: "M12 3l10 18H2zM12 10v5M12 18v.01",
   video: "M3 6h12v12H3zM15 10l6-3v10l-6-3z",
   audio: "M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2",
+  text: "M5 7h14M5 12h14M5 17h9",
 } as const;
 
 export type IconName = keyof typeof PATHS;

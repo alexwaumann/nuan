@@ -18,7 +18,7 @@ function ShareButton({ mediaId, kind, baseName, label }: { mediaId: string; kind
   };
   return (
     <>
-      <button type="button" className="btn" onClick={onClick} aria-busy={prepared.status === "loading"} title={prepared.status === "loading" ? "Preparing…" : undefined}>
+      <button type="button" className="btn btn-grow" onClick={onClick} aria-busy={prepared.status === "loading"} title={prepared.status === "loading" ? "Preparing…" : undefined}>
         <Icon name="share" />
         {label}
       </button>
@@ -33,9 +33,8 @@ function ShareButton({ mediaId, kind, baseName, label }: { mediaId: string; kind
 
 function DownloadLink({ mediaId, label }: { mediaId: string; label: string }) {
   return (
-    <a className="btn btn-ghost" href={mediaPath(mediaId, true)} download aria-label={label}>
+    <a className="btn btn-ghost btn-square" href={mediaPath(mediaId, true)} download aria-label={label} title={label}>
       <Icon name="download" />
-      <span className="btn-text-wide">Download</span>
     </a>
   );
 }
@@ -49,7 +48,6 @@ export function RenderCard({ render, tones, languages, latest }: { render: Rende
     <article className={`card render${latest ? " is-latest" : ""}`} aria-label={`${tone?.label ?? render.tone} version`}>
       <header className="render-head">
         <span className="tag">
-          {tone?.emoji && <span aria-hidden="true">{tone.emoji} </span>}
           {render.toneAuto ? "Auto · " : ""}
           {tone?.label ?? render.tone}
         </span>
@@ -86,7 +84,7 @@ export function RenderCard({ render, tones, languages, latest }: { render: Rende
 
       {(render.audioMediaId || render.videoCardMediaId || render.audioError) && (
         <section className="render-section">
-          <h3 className="eyebrow">Voice</h3>
+          <h3 className="eyebrow">Audio</h3>
           {render.audioMediaId && <audio controls preload="metadata" src={mediaPath(render.audioMediaId)} className="player" />}
           {render.audioError && (
             <p className="inline-warning">
@@ -103,8 +101,8 @@ export function RenderCard({ render, tones, languages, latest }: { render: Rende
           </div>
           {render.videoCardMediaId && (
             <div className="action-row">
-              <ShareButton mediaId={render.videoCardMediaId} kind="video" baseName={`${baseName}-card`} label="Share video card" />
-              <DownloadLink mediaId={render.videoCardMediaId} label="Download video card" />
+              <ShareButton mediaId={render.videoCardMediaId} kind="video" baseName={`${baseName}-card`} label="Share as video" />
+              <DownloadLink mediaId={render.videoCardMediaId} label="Download video" />
             </div>
           )}
         </section>

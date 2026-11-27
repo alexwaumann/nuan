@@ -6,7 +6,9 @@ import { Icon } from "./Icon";
 
 export const LOW_CONFIDENCE = 0.6;
 
-const ACT_LABEL: Record<Intent["speechActs"][number]["type"], string> = {
+type ActType = Intent["speechActs"][number]["type"];
+
+const ACT_LABEL: Record<ActType, string> = {
   inform: "Telling you",
   ask: "Asking",
   request: "Asking you to",
@@ -21,6 +23,14 @@ const ACT_LABEL: Record<Intent["speechActs"][number]["type"], string> = {
   express_feeling: "Sharing a feeling",
   other: "Other",
 };
+
+/** Labels addressed to the other person when the message is the owner's own. */
+const ACT_LABEL_MINE: Partial<Record<ActType, string>> = { inform: "Telling them", request: "Asking them to" };
+
+/** What a speech act does, in plain words, from the owner's point of view. */
+export function actLabel(type: ActType, whose: "theirs" | "mine"): string {
+  return (whose === "mine" && ACT_LABEL_MINE[type]) || ACT_LABEL[type];
+}
 
 const INTENSITY = ["", "a little", "clearly", "strongly"];
 
@@ -100,7 +110,9 @@ export function IntentCard({
       <p className="gist">{intent.gist}</p>
       {low && (
         <p className="inline-warning">
-          This reading is uncertain. Check the ambiguities below, or re-read with the stronger model.
+          {intent.ambiguities.length > 0
+            ? "This reading is uncertain. Check “Could also mean” below, or re-read with the stronger model."
+            : "This reading is uncertain. Re-read with the stronger model to double-check."}
         </p>
       )}
       {message.intentEdited && <p className="hint">Edited by you.</p>}
@@ -131,7 +143,7 @@ export function IntentCard({
           <ul className="acts">
             {intent.speechActs.map((a, i) => (
               <li key={i}>
-                <span className="act-type">{ACT_LABEL[a.type]}</span>
+                <span className="act-type">{actLabel(a.type, whose)}</span>
                 <span>{a.content}</span>
                 {a.needsReply && whose === "theirs" && <span className="tag tag-accent">needs a reply</span>}
               </li>

@@ -32,6 +32,9 @@ export function Settings() {
     }
   };
 
+  // The save bar only appears when there is something to save or to report.
+  const showDock = dirty || busy || saved || error !== null;
+
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const ingest = shortcutIngestUrl(origin);
   const langOptions = config.languages.map((l) => (
@@ -41,7 +44,7 @@ export function Settings() {
   ));
 
   return (
-    <main className="page has-dock">
+    <main className={`page${showDock ? " has-dock" : ""}`}>
       <header className="page-head">
         <h1 className="page-title">Settings</h1>
       </header>
@@ -112,7 +115,7 @@ export function Settings() {
             <>
               {/* preload="none": the clip is generated on first play, so don't fetch until tapped. */}
               <audio key={`${s.voice}-${s.otherLang}`} className="voice-sample" controls preload="none" src={`/api/voices/${encodeURIComponent(s.voice)}/sample?lang=${encodeURIComponent(s.otherLang)}`} />
-              <p className="hint">Tap play to hear this voice say a short sample. The first play of each voice takes a few seconds while the clip is made. The voice is the speaker; the tone you pick for a reply only changes how it delivers the line.</p>
+              <p className="hint">First play takes a few seconds to generate. Tone changes delivery, not the speaker.</p>
             </>
           )}
         </div>
@@ -150,6 +153,8 @@ export function Settings() {
           Web apps can't appear in the iPhone share sheet, but a Shortcut can. With it you can share a screen recording or voice note straight from Photos or a chat app
           and land on its explanation here.
         </p>
+        <details className="disclosure">
+          <summary>Setup instructions</summary>
         <ol className="steps">
           <li>
             Open <strong>Shortcuts</strong>, make a new shortcut, and in its settings turn on <strong>Show in Share Sheet</strong> (accept Media and Files).
@@ -171,14 +176,17 @@ export function Settings() {
           </li>
         </ol>
         <p className="hint">Tip: add &contactId=… to the URL to file messages under one person, or make a second shortcut with direction=reply for your own voice notes.</p>
+        </details>
       </section>
 
-      <div className="action-dock">
-        {error && <ErrorBox error={error} onRetry={save} />}
-        <button type="button" className="btn btn-primary btn-block" onClick={save} disabled={busy || !dirty}>
-          {busy ? "Saving…" : saved ? "Saved" : dirty ? "Save changes" : "All changes saved"}
-        </button>
-      </div>
+      {showDock && (
+        <div className="action-dock">
+          {error && <ErrorBox error={error} onRetry={save} />}
+          <button type="button" className="btn btn-primary btn-block" onClick={save} disabled={busy || !dirty}>
+            {busy ? "Saving…" : saved ? "Saved" : "Save changes"}
+          </button>
+        </div>
+      )}
     </main>
   );
 }

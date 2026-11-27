@@ -140,15 +140,54 @@ export function MessageView({ id }: { id: string }) {
       <IntentCard message={m} intent={m.intent} whose={isReply ? "mine" : "theirs"} onEdit={() => setEditing(true)} onReread={() => reread(true)} rereading={rereading} />
     ));
 
+  const renderControls = isReply && m.intent && (
+      <section className="card render-controls" aria-label="Make a version">
+        <h2 className="eyebrow">{latest ? "Try another version" : "Write the reply"}</h2>
+        {intentChanged && latest && <p className="inline-note">You changed the meaning — regenerate to update the wording.</p>}
+        <div className="row-pair">
+          <div className="field">
+            <label className="label" htmlFor="rc-tone">
+              Tone
+            </label>
+            <ToneSelect id="rc-tone" tones={tones} value={tone} onChange={setTone} disabled={rendering} />
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="rc-register">
+              Formality
+            </label>
+            <RegisterSelect id="rc-register" value={register} onChange={setRegister} disabled={rendering} />
+          </div>
+        </div>
+        <div className="toggles">
+          <Toggle checked={wantAudio} onChange={setWantAudio} label="Generate audio" disabled={rendering} />
+          <Toggle checked={smart} onChange={setSmart} label="Stronger model" hint="Slower, more careful" disabled={rendering} />
+        </div>
+        {renderError && <ErrorBox error={renderError} onRetry={requestRender} />}
+        <button type="button" className="btn btn-primary btn-block" onClick={requestRender} disabled={rendering}>
+          {rendering ? (
+            <>
+              <span className="spinner spinner-small" aria-hidden="true" /> Writing… (a few seconds)
+            </>
+          ) : (
+            <>
+              <Icon name="refresh" /> {latest ? "Regenerate" : `Write it in ${languageName(m.targetLang, languages)}`}
+            </>
+          )}
+        </button>
+      </section>
+  );
+
+  // Hidden while correcting the reading, so it does not compete with Save.
+  const showReplyDock = !isReply && Boolean(m.intent) && !editing;
   const replyHref = `/?direction=reply${m.contactId ? `&contactId=${encodeURIComponent(m.contactId)}` : ""}&replyTo=${encodeURIComponent(m.id)}`;
   const who = contact?.name ?? (isReply ? "Your reply" : "Their message");
 
   return (
-    <main className={`page message${!isReply && m.intent ? " has-dock" : ""}`}>
+    <main className={`page message${showReplyDock ? " has-dock" : ""}`}>
       <BackLink />
       <header className="message-head">
         <span className="eyebrow">{isReply ? `Reply · ${languageName(m.sourceLang, languages)} → ${languageName(m.targetLang, languages)}` : `From ${languageName(m.sourceLang, languages)}`}</span>
-        <h1 className="message-title">{isReply && contact ? `To ${contact.name}` : who}</h1>
+        <h1 className="message-title">{contact ? `${isReply ? "To" : "From"} ${contact.name}` : who}</h1>
         <time className="hint" dateTime={m.createdAt} title={fullTime(m.createdAt)}>
           {relativeTime(m.createdAt)}
         </time>
@@ -169,15 +208,6 @@ export function MessageView({ id }: { id: string }) {
       {msg.watchError && <ErrorBox error={msg.watchError} onRetry={msg.retry} retryLabel="Reconnect" />}
       {actionError && <ErrorBox error={actionError} />}
 
-      {m.audioMediaId && (
-        <section className="card source">
-          <h2 className="eyebrow">{isReply ? "Your recording" : "Original voice message"}</h2>
-          <audio controls preload="metadata" src={mediaPath(m.audioMediaId)} className="player" />
-          <a className="btn btn-ghost btn-small" href={mediaPath(m.audioMediaId, true)} download>
-            <Icon name="download" /> Download
-          </a>
-        </section>
-      )}
       {m.inputText && !m.intent && (
         <section className="card source">
           <h2 className="eyebrow">{isReply ? "What you wrote" : "Their message"}</h2>
@@ -189,45 +219,20 @@ export function MessageView({ id }: { id: string }) {
 
       {isReply && latest && <RenderCard key={latest.id} render={latest} tones={tones} languages={languages} latest />}
 
+      {/* Once a version exists, trying another one is the likely next step, so it sits right under it. */}
+      {latest && renderControls}
       {intentSection}
+      {!latest && renderControls}
 
-      {isReply && m.intent && (
-        <section className="card render-controls" aria-label="Make a version">
-          <h2 className="eyebrow">{latest ? "Try another version" : "Write it"}</h2>
-          {intentChanged && latest && <p className="inline-note">You changed the meaning — regenerate to update the wording.</p>}
-          <div className="row-pair">
-            <div className="field">
-              <label className="label" htmlFor="rc-tone">
-                Tone
-              </label>
-              <ToneSelect id="rc-tone" tones={tones} value={tone} onChange={setTone} disabled={rendering} />
-            </div>
-            <div className="field">
-              <label className="label" htmlFor="rc-register">
-                Formality
-              </label>
-              <RegisterSelect id="rc-register" value={register} onChange={setRegister} disabled={rendering} />
-            </div>
-          </div>
-          <div className="toggles">
-            <Toggle checked={wantAudio} onChange={setWantAudio} label="Generate audio" disabled={rendering} />
-            <Toggle checked={smart} onChange={setSmart} label="Stronger model" hint="Slower, more careful" disabled={rendering} />
-          </div>
-          {renderError && <ErrorBox error={renderError} onRetry={requestRender} />}
-          <button type="button" className="btn btn-primary btn-block" onClick={requestRender} disabled={rendering}>
-            {rendering ? (
-              <>
-                <span className="spinner spinner-small" aria-hidden="true" /> Writing… (a few seconds)
-              </>
-            ) : (
-              <>
-                <Icon name="refresh" /> {latest ? "Regenerate" : "Write it"}
-              </>
-            )}
-          </button>
+      {m.audioMediaId && (
+        <section className="card source">
+          <h2 className="eyebrow">{isReply ? "Your recording" : "Original voice message"}</h2>
+          <audio controls preload="metadata" src={mediaPath(m.audioMediaId)} className="player" />
+          <a className="btn btn-ghost btn-small" href={mediaPath(m.audioMediaId, true)} download>
+            <Icon name="download" /> Download
+          </a>
         </section>
       )}
-
       {(isReply ? sortedRenders.slice(1) : sortedRenders).length > 0 && (
         <section className="renders" aria-label={isReply ? "Earlier versions" : "Versions"}>
           <h2 className="eyebrow renders-title">{isReply ? "Earlier versions" : "Versions, newest first"}</h2>
@@ -237,7 +242,7 @@ export function MessageView({ id }: { id: string }) {
         </section>
       )}
 
-      {!isReply && m.intent && (
+      {showReplyDock && (
         <div className="action-dock">
           <button type="button" className="btn btn-primary btn-block" onClick={() => navigate(replyHref)}>
             <Icon name="reply" /> Reply to this

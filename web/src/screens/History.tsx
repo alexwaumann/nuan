@@ -101,7 +101,7 @@ export function History({ query }: { query: URLSearchParams }) {
               <li key={m.id} className="history-item">
                 <Link to={messagePath(m.id)} className="history-link">
                   <span className={`dir-badge dir-${m.direction}`} aria-label={m.direction === "reply" ? "Your reply" : "Their message"}>
-                    <Icon name={m.direction === "reply" ? "reply" : "audio"} size={16} />
+                    <Icon name={m.direction === "reply" ? "reply" : m.inputKind === "text" ? "text" : "audio"} size={16} />
                   </span>
                   <span className="history-body">
                     <span className="history-meta">
@@ -116,7 +116,7 @@ export function History({ query }: { query: URLSearchParams }) {
                 </Link>
                 {confirming === m.id ? (
                   <div className="confirm-row" role="group" aria-label="Confirm delete">
-                    <span>Delete this message and its audio?</span>
+                    <span>{m.audioMediaId || m.renders.some((r) => r.audioMediaId) ? "Delete this message and its audio?" : "Delete this message?"}</span>
                     <button type="button" className="btn btn-small btn-ghost" onClick={() => setConfirming(null)} disabled={deleting === m.id}>
                       Keep
                     </button>

@@ -9,7 +9,7 @@ import { languageName, REGISTER_LABEL, registerHint } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { Link } from "../lib/router";
 
-const AGE_LABEL: Record<ContactInput["relativeAge"], string> = { older: "Older than me", peer: "About my age", younger: "Younger than me", unknown: "Not sure" };
+const AGE_LABEL: Record<ContactInput["relativeAge"], string> = { older: "Older", peer: "Same age", younger: "Younger", unknown: "Not sure" };
 const GENDER_LABEL: Record<SpeakerGender, string> = { female: "Female", male: "Male", neutral: "Not specified" };
 
 function ContactForm({ initial, onSave, onCancel, onDelete }: { initial: ContactInput; onSave: (c: ContactInput) => Promise<void>; onCancel: () => void; onDelete?: () => Promise<void> }) {
@@ -79,7 +79,7 @@ function ContactForm({ initial, onSave, onCancel, onDelete }: { initial: Contact
       <div className="row-2">
         <div className="field">
           <label className="label" htmlFor="c-age">
-            Age
+            Their age
           </label>
           <select id="c-age" className="select" value={c.relativeAge} onChange={(e) => set("relativeAge", e.target.value as ContactInput["relativeAge"])}>
             {(Object.keys(AGE_LABEL) as ContactInput["relativeAge"][]).map((a) => (
@@ -105,7 +105,7 @@ function ContactForm({ initial, onSave, onCancel, onDelete }: { initial: Contact
       </div>
       <div className="field">
         <label className="label" htmlFor="c-register">
-          Usual formality
+          Default formality
         </label>
         <RegisterSelect id="c-register" value={c.defaultRegister} onChange={(r) => set("defaultRegister", r)} />
         <p className="hint">{registerHint(c.defaultRegister)}</p>

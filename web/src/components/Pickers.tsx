@@ -57,12 +57,12 @@ export function ContactSelect({
 export function Toggle({ checked, onChange, label, hint, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; disabled?: boolean }) {
   return (
     <label className="toggle">
-      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} disabled={disabled} />
-      <span className="toggle-track" aria-hidden="true" />
       <span className="toggle-text">
         <span>{label}</span>
         {hint && <span className="toggle-hint">{hint}</span>}
       </span>
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} disabled={disabled} />
+      <span className="toggle-track" aria-hidden="true" />
     </label>
   );
 }

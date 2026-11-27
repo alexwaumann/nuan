@@ -220,14 +220,14 @@ export function Compose({ query }: { query: URLSearchParams }) {
                 rows={2}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder={isReply ? "Type it the way you'd say it in English…" : "Paste their text, or attach the voice message below"}
+                placeholder={isReply ? `Type it the way you'd say it in ${languageName(sourceLang, languages)}…` : "Paste their text, or attach the voice message below"}
                 lang={sourceLang}
               />
             </div>
             <div className="input-row">
               <button type="button" className="btn btn-input" onClick={() => fileInput.current?.click()}>
                 <Icon name="file" />
-                {isReply ? "Attach audio" : "Attach recording"}
+                Attach file
               </button>
               <Recorder onRecorded={(f, s) => setFile(f, "recorded", s)} disabled={submitting} />
             </div>
@@ -244,7 +244,7 @@ export function Compose({ query }: { query: URLSearchParams }) {
                 e.target.value = "";
               }}
             />
-            {!isReply && <p className="hint">A screen recording of the chat playing the voice message works well. Or drop a file here.</p>}
+            {!isReply && <p className="hint">Screen recordings of a voice message work too.</p>}
             {fileError && (
               <p className="field-error" role="alert">
                 {fileError}

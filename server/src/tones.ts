@@ -7,12 +7,12 @@ export interface Tone extends TonePreset {
   ttsStyle: string;
 }
 
-/** Tone presets: data, not code paths. `warm` is the default. */
+/** Tone presets: data, not code paths. `warm` is the fallback when "auto" finds nothing stronger. */
 export const TONES: Tone[] = [
   {
     id: "warm",
     label: "Warm",
-    description: "Friendly and caring, the everyday default.",
+    description: "Friendly and caring.",
     emoji: "☺️",
     textStyle: "Friendly, caring and relaxed. Soft particles, nothing over the top.",
     ttsStyle: "warm and gentle, smiling, casual, relaxed pace",
