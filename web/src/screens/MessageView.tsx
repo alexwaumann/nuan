@@ -4,13 +4,14 @@ import { ErrorBox } from "../components/ErrorBox";
 import { Icon } from "../components/Icon";
 import { IntentCard } from "../components/IntentCard";
 import { IntentEditor } from "../components/IntentEditor";
-import { RegisterPicker, Toggle, ToneBar } from "../components/Pickers";
+import { RegisterSelect, Toggle, ToneSelect } from "../components/Pickers";
 import { RenderCard } from "../components/RenderCard";
 import { api, errorText } from "../lib/api";
 import { useConfig } from "../lib/config";
-import { fullTime, languageName, relativeTime } from "../lib/format";
+import { fullTime, languageName, registerHint, relativeTime } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { type Stage, stagesFor } from "../lib/progress";
+import { replyDefaults } from "../lib/replyDefaults";
 import { Link, navigate } from "../lib/router";
 import { useMessage } from "../lib/useMessage";
 
@@ -43,29 +44,26 @@ export function MessageView({ id }: { id: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [intentChanged, setIntentChanged] = useState(false);
 
-  // Render controls, defaulted from the latest render, then the contact, then settings.
+  // Render controls: tone starts on "auto"; formality and the voice version from the person, else settings.
   const sortedRenders = useMemo(() => (m ? [...m.renders].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)) : []), [m]);
   const latest = sortedRenders[0];
-  const [tone, setTone] = useState<ToneChoice>(settings.defaultTone);
-  const [register, setRegister] = useState<Register>(settings.defaultRegister);
+  const initial = replyDefaults(null, settings);
+  const [tone, setTone] = useState<ToneChoice>(initial.tone);
+  const [register, setRegister] = useState<Register>(initial.register);
   const [smart, setSmart] = useState(false);
-  const [wantAudio, setWantAudio] = useState(true);
+  const [wantAudio, setWantAudio] = useState(initial.wantAudio);
   const [rendering, setRendering] = useState(false);
   const [renderError, setRenderError] = useState<string | null>(null);
   const initialized = useRef(false);
   useEffect(() => {
-    if (initialized.current || !m) return;
-    if (latest) {
-      setTone(latest.toneAuto ? "auto" : latest.tone);
-      setRegister(latest.register);
-      setWantAudio(latest.audioMediaId !== null || latest.audioError !== undefined);
-      initialized.current = true;
-    } else if (!m.contactId || contacts.data) {
-      setTone(contact?.defaultTone ?? settings.defaultTone);
-      setRegister(contact?.defaultRegister ?? settings.defaultRegister);
-      initialized.current = true;
-    }
-  }, [m, latest, contact, contacts.data, settings]);
+    // Wait until the message's person (if any) is known, then apply their defaults once.
+    if (initialized.current || !m || (m.contactId && !contacts.data)) return;
+    const d = replyDefaults(contact, settings);
+    setTone(d.tone);
+    setRegister(d.register);
+    setWantAudio(d.wantAudio);
+    initialized.current = true;
+  }, [m, contact, contacts.data, settings]);
 
   if (msg.loadError && !m) {
     return (
@@ -197,8 +195,21 @@ export function MessageView({ id }: { id: string }) {
         <section className="card render-controls" aria-label="Make a version">
           <h2 className="eyebrow">{latest ? "Try another version" : "Write it"}</h2>
           {intentChanged && latest && <p className="inline-note">You changed the meaning — regenerate to update the wording.</p>}
-          <ToneBar tones={tones} value={tone} onChange={setTone} disabled={rendering} />
-          <RegisterPicker value={register} onChange={setRegister} disabled={rendering} />
+          <div className="row-pair">
+            <div className="field">
+              <label className="label" htmlFor="rc-tone">
+                Tone
+              </label>
+              <ToneSelect id="rc-tone" tones={tones} value={tone} onChange={setTone} disabled={rendering} />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="rc-register">
+                Formality
+              </label>
+              <RegisterSelect id="rc-register" value={register} onChange={setRegister} disabled={rendering} />
+              <p className="hint">{registerHint(register)}</p>
+            </div>
+          </div>
           <div className="toggles">
             <Toggle checked={wantAudio} onChange={setWantAudio} label="Voice version" disabled={rendering} />
             <Toggle checked={smart} onChange={setSmart} label="Stronger model" hint="Slower, more careful" disabled={rendering} />

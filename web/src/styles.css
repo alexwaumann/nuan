@@ -508,6 +508,13 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+/* Two related selects side by side when both fit their longest label, stacked otherwise. */
+.row-pair {
+  display: grid;
+  gap: 14px 10px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: start;
+}
 .list-row {
   display: flex;
   gap: 6px;
@@ -528,52 +535,6 @@ textarea {
   width: 20px;
   height: 20px;
   accent-color: var(--accent);
-}
-
-/* pills */
-.pills {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 18px;
-  margin: 0 -18px;
-  padding: 2px 18px 6px;
-  scrollbar-width: none;
-}
-.pills::-webkit-scrollbar {
-  display: none;
-}
-.pill {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  scroll-snap-align: start;
-}
-.pill.is-on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-.pill-emoji {
-  font-size: 18px;
-}
-@media (min-width: 640px) {
-  .pills {
-    flex-wrap: wrap;
-    overflow: visible;
-    margin: 0;
-    padding: 0;
-  }
 }
 
 /* segmented */
@@ -781,39 +742,32 @@ textarea {
 .direction-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 20px;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
   background: var(--surface-2);
   border: 1px solid var(--line);
 }
 .direction-switch button {
-  display: grid;
-  gap: 0;
-  padding: 10px 8px;
+  min-height: 36px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 9px;
   background: transparent;
   cursor: pointer;
   color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .direction-switch button.is-on {
   background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
-}
-.ds-title {
-  font-size: 18px;
-  font-weight: 700;
-}
-.ds-sub {
-  font-size: 13px;
-}
-.direction-switch button.is-on .ds-title {
   color: var(--accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 .input-row {
   display: flex;
+  flex-wrap: wrap; /* "Attach recording" + "Record" don't fit side by side on the narrowest phones */
   gap: 10px;
   align-items: flex-start;
 }
@@ -1317,14 +1271,6 @@ textarea {
 }
 .render-controls {
   gap: 12px;
-}
-.render-controls .pills {
-  margin: 0 -18px;
-}
-@media (min-width: 640px) {
-  .render-controls .pills {
-    margin: 0;
-  }
 }
 
 /* ---------- history ---------- */

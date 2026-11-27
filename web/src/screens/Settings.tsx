@@ -2,11 +2,11 @@ import { type Settings as SettingsT, SpeakerGender } from "@translate/shared";
 import { useState } from "react";
 import { CopyButton } from "../components/CopyButton";
 import { ErrorBox } from "../components/ErrorBox";
-import { RegisterPicker, Toggle, ToneBar } from "../components/Pickers";
+import { RegisterSelect, Toggle } from "../components/Pickers";
 import { api, errorText } from "../lib/api";
 import { useConfig } from "../lib/config";
 import { useFlash } from "../lib/hooks";
-import { shortcutIngestUrl } from "../lib/format";
+import { registerHint, shortcutIngestUrl } from "../lib/format";
 
 export function Settings() {
   const { config, setSettings } = useConfig();
@@ -84,13 +84,18 @@ export function Settings() {
       <section className="card">
         <h2 className="eyebrow">Replies</h2>
         <div className="field">
-          <span className="label">Default formality</span>
-          <RegisterPicker value={s.defaultRegister} onChange={(r) => set("defaultRegister", r)} />
+          <label className="label" htmlFor="s-register">
+            Default formality
+          </label>
+          <RegisterSelect id="s-register" value={s.defaultRegister} onChange={(r) => set("defaultRegister", r)} />
+          <p className="hint">{registerHint(s.defaultRegister)}</p>
         </div>
-        <div className="field">
-          <span className="label">Default tone</span>
-          <ToneBar tones={config.tones} value={s.defaultTone} onChange={(t) => set("defaultTone", t)} />
-        </div>
+        <Toggle
+          checked={s.defaultWantAudio}
+          onChange={(v) => set("defaultWantAudio", v)}
+          label="Make a voice version"
+          hint="When no person is selected, and the starting point for new people"
+        />
         <div className="field">
           <label className="label" htmlFor="s-voice">
             Voice

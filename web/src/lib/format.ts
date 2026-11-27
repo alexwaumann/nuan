@@ -52,6 +52,12 @@ export const REGISTER_HINT: Record<Register, string> = {
   formal: "official, strangers",
 };
 
+/** The register hint as a sentence-case line, e.g. "Acquaintances, elders". */
+export function registerHint(r: Register): string {
+  const h = REGISTER_HINT[r];
+  return h.charAt(0).toUpperCase() + h.slice(1);
+}
+
 /** The URL an iOS Shortcut posts shared media to. */
 export function shortcutIngestUrl(origin: string, direction: "understand" | "reply" = "understand"): string {
   return `${origin.replace(/\/+$/, "")}/api/shortcuts/ingest?direction=${direction}`;

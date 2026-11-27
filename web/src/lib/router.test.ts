@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { messagePath } from "@translate/shared";
 import { matchRoute } from "./router";
-import { relativeTime, shortcutIngestUrl } from "./format";
+import { registerHint, relativeTime, shortcutIngestUrl } from "./format";
 
 describe("matchRoute", () => {
   it("routes the message path the Shortcut opens", () => {
@@ -32,5 +32,9 @@ describe("format", () => {
     expect(relativeTime("2026-11-25T11:15:00Z", now)).toBe("45 min ago");
     expect(relativeTime("2026-11-25T09:00:00Z", now)).toBe("3 h ago");
     expect(relativeTime("garbage", now)).toBe("");
+  });
+  it("turns a register hint into a sentence-case line", () => {
+    expect(registerHint("casual")).toBe("Friends");
+    expect(registerHint("polite")).toBe("Acquaintances, elders");
   });
 });

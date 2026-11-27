@@ -1,64 +1,31 @@
-import { type Contact, Register, type ToneChoice, type TonePreset } from "@translate/shared";
-import { useEffect, useRef } from "react";
+import { type Contact, Register, ToneChoice, type TonePreset } from "@translate/shared";
 import { REGISTER_HINT, REGISTER_LABEL } from "../lib/format";
 
-/** Horizontally scrolling tone pills: emoji + label, single choice. */
 const AUTO_TONE = { id: "auto" as const, label: "Auto", emoji: "✨", description: "Match the mood of what you wrote or said." };
 
-export function ToneBar({ tones, value, onChange, disabled }: { tones: TonePreset[]; value: ToneChoice; onChange: (t: ToneChoice) => void; disabled?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  // Keep the selected tone visible in the horizontally scrolling row (only scrolls the row, never the page).
-  useEffect(() => {
-    const row = ref.current;
-    const on = row?.querySelector<HTMLElement>(".is-on");
-    if (!row || !on || row.scrollWidth <= row.clientWidth) return;
-    const left = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
-    if (left < row.scrollLeft || left + on.offsetWidth > row.scrollLeft + row.clientWidth) {
-      row.scrollTo({ left: Math.max(0, left - 18), behavior: "smooth" });
-    }
-  }, [value]);
+/** Tone dropdown: "Auto" first, then the presets, each with its emoji. */
+export function ToneSelect({ tones, value, onChange, id, disabled }: { tones: TonePreset[]; value: ToneChoice; onChange: (t: ToneChoice) => void; id?: string; disabled?: boolean }) {
   return (
-    <div className="pills" role="radiogroup" aria-label="Tone" ref={ref}>
+    <select id={id} className="select" value={value} onChange={(e) => onChange(ToneChoice.parse(e.target.value))} disabled={disabled}>
       {[AUTO_TONE, ...tones].map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          role="radio"
-          aria-checked={value === t.id}
-          className={`pill${value === t.id ? " is-on" : ""}`}
-          onClick={() => onChange(t.id)}
-          title={t.description}
-          disabled={disabled}
-        >
-          <span className="pill-emoji" aria-hidden="true">
-            {t.emoji}
-          </span>
-          {t.label}
-        </button>
+        <option key={t.id} value={t.id} title={t.description}>
+          {t.emoji} {t.label}
+        </option>
       ))}
-    </div>
+    </select>
   );
 }
 
-/** Four-step formality control. */
-export function RegisterPicker({ value, onChange, disabled }: { value: Register; onChange: (r: Register) => void; disabled?: boolean }) {
+/** Formality dropdown over the four registers. */
+export function RegisterSelect({ value, onChange, id, disabled }: { value: Register; onChange: (r: Register) => void; id?: string; disabled?: boolean }) {
   return (
-    <div className="segmented" role="radiogroup" aria-label="Formality">
+    <select id={id} className="select" value={value} onChange={(e) => onChange(Register.parse(e.target.value))} disabled={disabled}>
       {Register.options.map((r) => (
-        <button
-          key={r}
-          type="button"
-          role="radio"
-          aria-checked={value === r}
-          className={value === r ? "is-on" : ""}
-          onClick={() => onChange(r)}
-          title={REGISTER_HINT[r]}
-          disabled={disabled}
-        >
+        <option key={r} value={r} title={REGISTER_HINT[r]}>
           {REGISTER_LABEL[r]}
-        </button>
+        </option>
       ))}
-    </div>
+    </select>
   );
 }
 

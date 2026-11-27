@@ -29,7 +29,7 @@ export const config: AppConfig = {
     otherLang: "th",
     ownerGender: "male",
     defaultRegister: "casual",
-    defaultTone: "warm",
+    defaultWantAudio: true,
     voice: "puck",
     confirmIntentFirst: false,
     retentionDays: 90,
@@ -45,8 +45,9 @@ export const contacts: Contact[] = [
     gender: "female",
     relativeAge: "younger",
     relationship: "close friend",
+    origin: "Bangkok, originally from Chiang Mai",
     defaultRegister: "intimate",
-    defaultTone: "affectionate",
+    defaultWantAudio: true,
     notes: "Calls me พี่. Works in Bangkok, lots of 555 and stickers.",
   },
   {
@@ -56,9 +57,22 @@ export const contacts: Contact[] = [
     gender: "male",
     relativeAge: "older",
     relationship: "landlord",
+    origin: "",
     defaultRegister: "polite",
-    defaultTone: "sincere",
+    defaultWantAudio: false,
     notes: "Prefers polite Thai. Rent is due on the 1st.",
+  },
+  {
+    id: "c-nok",
+    name: "Nok",
+    lang: "th",
+    gender: "female",
+    relativeAge: "peer",
+    relationship: "coworker",
+    origin: "Pattaya, originally from Udon Thani",
+    defaultRegister: "casual",
+    defaultWantAudio: false,
+    notes: "Mixes in some Isan words. Mostly texts, rarely listens to voice notes.",
   },
 ];
 
@@ -118,6 +132,7 @@ export const ployIntent: Intent = {
   ],
   literalTranslation: "Older sibling, today finish work what time? If not tired too much, go eat pork-pan together or not? Little one hungry very much. 555",
   speakerGender: "female",
+  suggestedTone: "playful",
   confidence: 0.86,
 };
 
@@ -138,10 +153,15 @@ export const replyIntent: Intent = {
   ambiguities: [],
   literalTranslation: "I get off around 7! Mookata sounds perfect, I'm starving too. Meet at the usual place at 7:30?",
   speakerGender: "male",
+  suggestedTone: "excited",
   confidence: 0.93,
 };
 
-export function makeRender(messageId: string, tone: ToneId, opts: { audio: boolean; audioError?: string; drift?: boolean; register?: Render["register"]; minutesAgo?: number }): Render {
+export function makeRender(
+  messageId: string,
+  tone: ToneId,
+  opts: { audio: boolean; audioError?: string; drift?: boolean; register?: Render["register"]; toneAuto?: boolean; minutesAgo?: number },
+): Render {
   const id = `r-${Math.random().toString(36).slice(2, 10)}`;
   const variants: Partial<Record<ToneId, string>> = {
     playful: "เลิกเจ็ดโมงอะ หมูกระทะเหรอ ไปดิ! พี่ก็หิวจะตายแล้วเหมือนกัน 555 เจอกันที่เดิมทุ่มครึ่งนะ",
@@ -153,6 +173,7 @@ export function makeRender(messageId: string, tone: ToneId, opts: { audio: boole
     messageId,
     targetLang: "th",
     tone,
+    ...(opts.toneAuto ? { toneAuto: true } : {}),
     register: opts.register ?? "intimate",
     text,
     textForSpeech: text.replace("555", "<laugh>"),

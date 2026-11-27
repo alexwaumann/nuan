@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { config, seedMessages } from "../../mock/data";
+import { config, contacts, seedMessages } from "../../mock/data";
 import { ApiError, api, errorMessageFromBody, messageFormFields } from "./api";
 
 function stubFetch(status: number, body: unknown, raw = false) {
@@ -26,6 +26,21 @@ describe("api client parsing", () => {
     const c = await api.config();
     expect(c.tones).toHaveLength(8);
     expect(c.settings.otherLang).toBe("th");
+    expect(c.settings.defaultWantAudio).toBe(true);
+    expect(c.settings).not.toHaveProperty("defaultTone");
+  });
+
+  it("parses people with origin and a voice default, and no tone default", async () => {
+    stubFetch(200, { items: contacts });
+    const res = await api.contacts();
+    expect(res.items.map((c) => [c.origin, c.defaultWantAudio])).toEqual(contacts.map((c) => [c.origin, c.defaultWantAudio]));
+    expect(res.items.every((c) => !("defaultTone" in c))).toBe(true);
+  });
+
+  it("rejects a person without the new fields", async () => {
+    const { origin: _o, defaultWantAudio: _a, ...old } = contacts[0]!;
+    stubFetch(200, { items: [{ ...old, defaultTone: "warm" }] });
+    await expect(api.contacts()).rejects.toMatchObject({ kind: "parse" });
   });
 
   it("parses messages with intents and renders", async () => {
@@ -68,9 +83,9 @@ describe("api client parsing", () => {
 
 describe("messageFormFields", () => {
   it("stringifies booleans and drops undefined", () => {
-    expect(messageFormFields({ direction: "reply", tone: "warm", wantAudio: false, contactId: undefined, register: "casual" })).toEqual([
+    expect(messageFormFields({ direction: "reply", tone: "auto", wantAudio: false, contactId: undefined, register: "casual" })).toEqual([
       ["direction", "reply"],
-      ["tone", "warm"],
+      ["tone", "auto"],
       ["wantAudio", "false"],
       ["register", "casual"],
     ]);

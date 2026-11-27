@@ -1,11 +1,11 @@
-import { type Contact, type ContactInput, SpeakerGender } from "@translate/shared";
+import { type ContactInput, SpeakerGender } from "@translate/shared";
 import { useState } from "react";
 import { ErrorBox } from "../components/ErrorBox";
 import { Icon } from "../components/Icon";
-import { RegisterPicker, ToneBar } from "../components/Pickers";
+import { RegisterSelect, Toggle } from "../components/Pickers";
 import { api, errorText } from "../lib/api";
 import { useConfig } from "../lib/config";
-import { languageName, REGISTER_LABEL } from "../lib/format";
+import { languageName, REGISTER_LABEL, registerHint } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { Link } from "../lib/router";
 
@@ -40,7 +40,7 @@ function ContactForm({ initial, onSave, onCancel, onDelete }: { initial: Contact
           setError("Give them a name.");
           return;
         }
-        void run("save", () => onSave({ ...c, name: c.name.trim(), relationship: c.relationship.trim(), notes: c.notes.trim() }));
+        void run("save", () => onSave({ ...c, name: c.name.trim(), relationship: c.relationship.trim(), origin: c.origin.trim(), notes: c.notes.trim() }));
       }}
     >
       <div className="field">
@@ -97,13 +97,20 @@ function ContactForm({ initial, onSave, onCancel, onDelete }: { initial: Contact
         </div>
       </div>
       <div className="field">
-        <span className="label">Usual formality</span>
-        <RegisterPicker value={c.defaultRegister} onChange={(r) => set("defaultRegister", r)} />
+        <label className="label" htmlFor="c-origin">
+          From / lives in
+        </label>
+        <input id="c-origin" className="input" value={c.origin} placeholder="e.g. Pattaya, originally from Udon Thani" onChange={(e) => set("origin", e.target.value)} autoComplete="off" />
+        <p className="hint">Helps with regional wording and accent.</p>
       </div>
       <div className="field">
-        <span className="label">Usual tone</span>
-        <ToneBar tones={config.tones} value={c.defaultTone} onChange={(t) => set("defaultTone", t)} />
+        <label className="label" htmlFor="c-register">
+          Usual formality
+        </label>
+        <RegisterSelect id="c-register" value={c.defaultRegister} onChange={(r) => set("defaultRegister", r)} />
+        <p className="hint">{registerHint(c.defaultRegister)}</p>
       </div>
+      <Toggle checked={c.defaultWantAudio} onChange={(v) => set("defaultWantAudio", v)} label="Make a voice version" hint="For replies to them, unless you change it for a message" />
       <div className="field">
         <label className="label" htmlFor="c-notes">
           Notes
@@ -147,7 +154,7 @@ function ContactForm({ initial, onSave, onCancel, onDelete }: { initial: Contact
 
 export function Contacts() {
   const { config } = useConfig();
-  const { settings, languages, tones } = config;
+  const { settings, languages } = config;
   const list = useAsync(() => api.contacts(), []);
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const items = list.data?.items ?? [];
@@ -158,8 +165,9 @@ export function Contacts() {
     gender: "neutral",
     relativeAge: "unknown",
     relationship: "",
+    origin: "",
     defaultRegister: settings.defaultRegister,
-    defaultTone: settings.defaultTone,
+    defaultWantAudio: settings.defaultWantAudio,
     notes: "",
   };
 
@@ -178,8 +186,6 @@ export function Contacts() {
     list.setData((prev) => ({ items: (prev?.items ?? []).filter((x) => x.id !== id) }));
     setEditing(null);
   };
-
-  const toneOf = (c: Contact) => tones.find((t) => t.id === c.defaultTone);
 
   return (
     <main className="page">
@@ -204,7 +210,7 @@ export function Contacts() {
       {list.data && items.length === 0 && editing !== "new" && (
         <div className="empty">
           <p className="empty-title">No one here yet</p>
-          <p className="muted">Add the people you talk with so replies use the right formality, pronouns and tone for each of them.</p>
+          <p className="muted">Add the people you talk with so replies use the right formality and pronouns for each of them.</p>
           <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
             Add someone
           </button>
@@ -226,7 +232,7 @@ export function Contacts() {
                 <span className="contact-body">
                   <span className="contact-name">{c.name}</span>
                   <span className="hint">
-                    {[c.relationship, languageName(c.lang, languages), REGISTER_LABEL[c.defaultRegister], c.defaultTone === "auto" ? "✨ Auto tone" : toneOf(c) ? `${toneOf(c)!.emoji} ${toneOf(c)!.label}` : null]
+                    {[c.relationship, c.origin, languageName(c.lang, languages), REGISTER_LABEL[c.defaultRegister]]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>

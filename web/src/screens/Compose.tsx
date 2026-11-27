@@ -2,13 +2,14 @@ import { type CreateMessageBody, type Direction, type Register, type ToneChoice,
 import { type DragEvent, useEffect, useRef, useState } from "react";
 import { ErrorBox } from "../components/ErrorBox";
 import { Icon } from "../components/Icon";
-import { ContactSelect, RegisterPicker, Toggle, ToneBar } from "../components/Pickers";
+import { ContactSelect, RegisterSelect, Toggle, ToneSelect } from "../components/Pickers";
 import { Recorder } from "../components/Recorder";
 import { api, errorText, type UploadProgress, uploadMessage } from "../lib/api";
 import { useConfig } from "../lib/config";
-import { languageName, messageSummary } from "../lib/format";
+import { languageName, messageSummary, registerHint } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { classifyFile, formatBytes, formatDuration } from "../lib/media";
+import { replyDefaults } from "../lib/replyDefaults";
 import { navigate } from "../lib/router";
 
 type Attachment = { file: File; source: "picked" | "recorded"; seconds?: number; url: string };
@@ -32,9 +33,11 @@ export function Compose({ query }: { query: URLSearchParams }) {
 
   const [text, setText] = useState("");
   const [attachment, setAttachment] = useState<Attachment | null>(null);
-  const [tone, setTone] = useState<ToneChoice>(settings.defaultTone);
-  const [register, setRegister] = useState<Register>(settings.defaultRegister);
-  const [wantAudio, setWantAudio] = useState(true);
+  const initial = replyDefaults(null, settings);
+  // Tone is per message: it starts on "auto" and picking a person does not change it.
+  const [tone, setTone] = useState<ToneChoice>(initial.tone);
+  const [register, setRegister] = useState<Register>(initial.register);
+  const [wantAudio, setWantAudio] = useState(initial.wantAudio);
   const [dragging, setDragging] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
 
@@ -73,11 +76,13 @@ export function Compose({ query }: { query: URLSearchParams }) {
     };
   }, []);
 
-  // Contact defaults for tone and formality.
+  // The person's defaults (else the settings) for formality and the voice version; still overridable per message.
   useEffect(() => {
-    setTone(contact?.defaultTone ?? settings.defaultTone);
-    setRegister(contact?.defaultRegister ?? settings.defaultRegister);
-  }, [contact?.id, contact?.defaultTone, contact?.defaultRegister, settings.defaultTone, settings.defaultRegister]);
+    const d = replyDefaults(contact, settings);
+    setRegister(d.register);
+    setWantAudio(d.wantAudio);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contact?.id, contact?.defaultRegister, contact?.defaultWantAudio, settings.defaultRegister, settings.defaultWantAudio]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
   useEffect(() => () => (attachment ? URL.revokeObjectURL(attachment.url) : undefined), [attachment]);
@@ -145,12 +150,10 @@ export function Compose({ query }: { query: URLSearchParams }) {
     <main className="page compose" onDragOver={(e) => (e.preventDefault(), setDragging(true))} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
       <div className="direction-switch" role="tablist" aria-label="What do you want to do?">
         <button type="button" role="tab" aria-selected={!isReply} className={!isReply ? "is-on" : ""} onClick={() => setDirection("understand")}>
-          <span className="ds-title">Understand</span>
-          <span className="ds-sub">what they meant</span>
+          Understand
         </button>
         <button type="button" role="tab" aria-selected={isReply} className={isReply ? "is-on" : ""} onClick={() => setDirection("reply")}>
-          <span className="ds-title">Reply</span>
-          <span className="ds-sub">say it naturally</span>
+          Reply
         </button>
       </div>
 
@@ -241,15 +244,20 @@ export function Compose({ query }: { query: URLSearchParams }) {
 
         {isReply && (
           <>
-            <div className="field">
-              <span className="label" id="tone-label">
-                Tone
-              </span>
-              <ToneBar tones={tones} value={tone} onChange={setTone} />
-            </div>
-            <div className="field">
-              <span className="label">Formality</span>
-              <RegisterPicker value={register} onChange={setRegister} />
+            <div className="row-pair">
+              <div className="field">
+                <label className="label" htmlFor="tone">
+                  Tone
+                </label>
+                <ToneSelect id="tone" tones={tones} value={tone} onChange={setTone} />
+              </div>
+              <div className="field">
+                <label className="label" htmlFor="register">
+                  Formality
+                </label>
+                <RegisterSelect id="register" value={register} onChange={setRegister} />
+                <p className="hint">{registerHint(register)}</p>
+              </div>
             </div>
             <Toggle checked={wantAudio} onChange={setWantAudio} label="Make a voice version" hint="Audio and a video card for apps that can't attach audio" />
           </>

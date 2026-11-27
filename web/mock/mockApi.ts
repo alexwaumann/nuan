@@ -11,6 +11,8 @@
  *   - text containing "fail" fails during understanding
  *   - replies auto-render (unless confirmIntentFirst) ~3s after ready
  *   - renders take ~2.5s (smart: ~4.5s); tone "playful" with audio returns an audioError
+ *   - same fallbacks as the server: tone absent → "auto" (the intent's suggestedTone); register and
+ *     wantAudio absent → the person's default, then the settings default
  *   - SSE /events pushes a snapshot whenever something changes, closes once settled
  */
 import { readFileSync } from "node:fs";
@@ -27,12 +29,14 @@ import {
   messagePath,
   RenderRequest,
   Settings,
+  type ToneChoice,
 } from "@translate/shared";
 import { config as seedConfig, contacts as seedContacts, makeRender, ployIntent, replyIntent, seedMessages } from "./data.ts";
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 
-type Sim = { createdAt: number; failAt?: boolean; intent?: Message["intent"]; autoRender?: { tone: Message["renders"][number]["tone"]; register?: Message["renders"][number]["register"]; wantAudio: boolean }; autoRenderDone?: boolean };
+type RenderChoice = { tone?: ToneChoice; register?: CreateMessageBody["register"]; wantAudio?: boolean };
+type Sim = { createdAt: number; failAt?: boolean; intent?: Message["intent"]; autoRender?: RenderChoice; autoRenderDone?: boolean };
 
 const state = {
   config: structuredClone(seedConfig),
@@ -48,6 +52,30 @@ state.contacts.forEach((c) => Contact.parse(c));
 state.messages.forEach((m) => Message.parse(m));
 
 // ---------- simulation ----------
+
+/** The server's fallbacks: tone absent → "auto"; register and wantAudio absent → the person's default, then settings. */
+function resolveRender(m: Message, req: RenderChoice) {
+  const s = state.config.settings;
+  const contact = state.contacts.find((c) => c.id === m.contactId);
+  const choice = req.tone ?? "auto";
+  return {
+    tone: choice === "auto" ? (m.intent?.suggestedTone ?? "warm") : choice,
+    toneAuto: choice === "auto",
+    register: req.register ?? contact?.defaultRegister ?? s.defaultRegister,
+    wantAudio: req.wantAudio ?? contact?.defaultWantAudio ?? s.defaultWantAudio,
+  };
+}
+
+function mockRender(m: Message, req: RenderChoice) {
+  const r = resolveRender(m, req);
+  return makeRender(m.id, r.tone, {
+    audio: r.wantAudio,
+    register: r.register,
+    toneAuto: r.toneAuto,
+    drift: r.tone === "affectionate",
+    audioError: r.wantAudio && r.tone === "playful" ? "TTS quota exceeded (simulated)." : undefined,
+  });
+}
 
 function advance(m: Message): Message {
   const sim = state.sims.get(m.id);
@@ -73,13 +101,7 @@ function advance(m: Message): Message {
   }
   if (m.status === "ready" && sim.autoRender && !sim.autoRenderDone && t > tReady + 3000) {
     sim.autoRenderDone = true;
-    m.renders.unshift(
-      makeRender(m.id, sim.autoRender.tone, {
-        audio: sim.autoRender.wantAudio,
-        register: sim.autoRender.register,
-        audioError: sim.autoRender.wantAudio && sim.autoRender.tone === "playful" ? "TTS quota exceeded (simulated)." : undefined,
-      }),
-    );
+    m.renders.unshift(mockRender(m, sim.autoRender));
   }
   return m;
 }
@@ -173,10 +195,7 @@ async function createMessage(body: CreateMessageBody, file: { type: string; name
   state.sims.set(m.id, {
     createdAt: Date.now(),
     failAt: /fail/i.test(body.text ?? ""),
-    autoRender:
-      body.direction === "reply" && body.tone && !s.confirmIntentFirst
-        ? { tone: body.tone === "auto" ? ("warm" as const) : body.tone, register: body.register, wantAudio: body.wantAudio ?? true }
-        : undefined,
+    autoRender: body.direction === "reply" && !s.confirmIntentFirst ? { tone: body.tone, register: body.register, wantAudio: body.wantAudio } : undefined,
   });
   return m;
 }
@@ -300,12 +319,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       if (!r.success) return fail(res, 400, `Invalid render request: ${r.error.issues[0]?.message}`);
       if (!m.intent) return fail(res, 409, "Can't write a reply before the meaning is ready.");
       await sleep(r.data.smart ? 4500 : 2500);
-      const render = makeRender(m.id, r.data.tone === "auto" ? "warm" : r.data.tone, {
-        audio: r.data.wantAudio,
-        register: r.data.register ?? "intimate",
-        drift: r.data.tone === "affectionate",
-        audioError: r.data.wantAudio && r.data.tone === "playful" ? "TTS quota exceeded (simulated)." : undefined,
-      });
+      const render = mockRender(m, r.data);
       m.renders.unshift(render);
       return send(res, 201, render);
     }
