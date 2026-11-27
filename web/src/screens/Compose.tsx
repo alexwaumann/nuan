@@ -1,5 +1,5 @@
 import { type CreateMessageBody, type Direction, type Register, type ToneChoice, messagePath } from "@translate/shared";
-import { type DragEvent, useEffect, useRef, useState } from "react";
+import { type DragEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ErrorBox } from "../components/ErrorBox";
 import { Icon } from "../components/Icon";
 import { ContactSelect, RegisterSelect, Toggle, ToneSelect } from "../components/Pickers";
@@ -46,6 +46,7 @@ export function Compose({ query }: { query: URLSearchParams }) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
 
   // Reset when the URL changes (e.g. "Reply to this" from a message while already on compose).
   const qs = query.toString();
@@ -83,6 +84,15 @@ export function Compose({ query }: { query: URLSearchParams }) {
     setWantAudio(d.wantAudio);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contact?.id, contact?.defaultRegister, contact?.defaultWantAudio, settings.defaultRegister, settings.defaultWantAudio]);
+
+  // Grow the text box with its content; CSS caps the height, after which it scrolls.
+  const hasAttachment = attachment !== null;
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + (el.offsetHeight - el.clientHeight)}px`;
+  }, [text, direction, hasAttachment]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
   useEffect(() => () => (attachment ? URL.revokeObjectURL(attachment.url) : undefined), [attachment]);
@@ -205,8 +215,9 @@ export function Compose({ query }: { query: URLSearchParams }) {
               </label>
               <textarea
                 id="text"
-                className={`textarea${isReply ? "" : " lang-other"}`}
-                rows={isReply ? 5 : 3}
+                className={`textarea textarea-auto${isReply ? "" : " lang-other"}`}
+                ref={textRef}
+                rows={2}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={isReply ? "Type it the way you'd say it in English…" : "Paste their text, or attach the voice message below"}

@@ -473,6 +473,12 @@ textarea {
   resize: vertical;
   line-height: 1.55;
 }
+/* Starts at its `rows`, grows with the text (set from script) up to five lines, then scrolls. */
+.textarea-auto {
+  resize: none;
+  max-height: calc(5 * 1.55em + 24px);
+  overflow-y: auto;
+}
 .select {
   appearance: none;
   -webkit-appearance: none;
@@ -508,12 +514,20 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
-/* Two related selects side by side when both fit their longest label, stacked otherwise. */
+/* Two related selects, always side by side; a label too long for its half is cut with an ellipsis. */
 .row-pair {
   display: grid;
-  gap: 14px 10px;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
+}
+.row-pair .select {
+  padding-left: 12px;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+  background-position:
+    calc(100% - 17px) 21px,
+    calc(100% - 12px) 21px;
 }
 .list-row {
   display: flex;
