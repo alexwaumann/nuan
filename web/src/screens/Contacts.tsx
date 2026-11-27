@@ -110,7 +110,7 @@ function ContactForm({ initial, onSave, onCancel, onDelete }: { initial: Contact
         <RegisterSelect id="c-register" value={c.defaultRegister} onChange={(r) => set("defaultRegister", r)} />
         <p className="hint">{registerHint(c.defaultRegister)}</p>
       </div>
-      <Toggle checked={c.defaultWantAudio} onChange={(v) => set("defaultWantAudio", v)} label="Make a voice version" hint="For replies to them, unless you change it for a message" />
+      <Toggle checked={c.defaultWantAudio} onChange={(v) => set("defaultWantAudio", v)} label="Generate audio" hint="For replies to them, unless you change it for a message" />
       <div className="field">
         <label className="label" htmlFor="c-notes">
           Notes

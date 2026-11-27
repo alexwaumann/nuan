@@ -6,7 +6,7 @@ import { ContactSelect, RegisterSelect, Toggle, ToneSelect } from "../components
 import { Recorder } from "../components/Recorder";
 import { api, errorText, type UploadProgress, uploadMessage } from "../lib/api";
 import { useConfig } from "../lib/config";
-import { languageName, messageSummary, registerHint } from "../lib/format";
+import { languageName, messageSummary } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { classifyFile, formatBytes, formatDuration } from "../lib/media";
 import { replyDefaults } from "../lib/replyDefaults";
@@ -267,10 +267,9 @@ export function Compose({ query }: { query: URLSearchParams }) {
                   Formality
                 </label>
                 <RegisterSelect id="register" value={register} onChange={setRegister} />
-                <p className="hint">{registerHint(register)}</p>
               </div>
             </div>
-            <Toggle checked={wantAudio} onChange={setWantAudio} label="Make a voice version" hint="Audio and a video card for apps that can't attach audio" />
+            <Toggle checked={wantAudio} onChange={setWantAudio} label="Generate audio" />
           </>
         )}
       </section>

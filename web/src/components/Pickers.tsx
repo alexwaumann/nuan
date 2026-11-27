@@ -1,15 +1,15 @@
 import { type Contact, Register, ToneChoice, type TonePreset } from "@translate/shared";
 import { REGISTER_HINT, REGISTER_LABEL } from "../lib/format";
 
-const AUTO_TONE = { id: "auto" as const, label: "Auto", emoji: "✨", description: "Match the mood of what you wrote or said." };
+const AUTO_TONE = { id: "auto" as const, label: "Auto", description: "Match the mood of what you wrote or said." };
 
-/** Tone dropdown: "Auto" first, then the presets, each with its emoji. */
+/** Tone dropdown: "Auto" first, then the presets. */
 export function ToneSelect({ tones, value, onChange, id, disabled }: { tones: TonePreset[]; value: ToneChoice; onChange: (t: ToneChoice) => void; id?: string; disabled?: boolean }) {
   return (
     <select id={id} className="select" value={value} onChange={(e) => onChange(ToneChoice.parse(e.target.value))} disabled={disabled}>
       {[AUTO_TONE, ...tones].map((t) => (
         <option key={t.id} value={t.id} title={t.description}>
-          {t.emoji} {t.label}
+          {t.label}
         </option>
       ))}
     </select>

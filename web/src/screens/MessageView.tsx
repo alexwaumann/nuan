@@ -8,7 +8,7 @@ import { RegisterSelect, Toggle, ToneSelect } from "../components/Pickers";
 import { RenderCard } from "../components/RenderCard";
 import { api, errorText } from "../lib/api";
 import { useConfig } from "../lib/config";
-import { fullTime, languageName, registerHint, relativeTime } from "../lib/format";
+import { fullTime, languageName, relativeTime } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { type Stage, stagesFor } from "../lib/progress";
 import { replyDefaults } from "../lib/replyDefaults";
@@ -207,11 +207,10 @@ export function MessageView({ id }: { id: string }) {
                 Formality
               </label>
               <RegisterSelect id="rc-register" value={register} onChange={setRegister} disabled={rendering} />
-              <p className="hint">{registerHint(register)}</p>
             </div>
           </div>
           <div className="toggles">
-            <Toggle checked={wantAudio} onChange={setWantAudio} label="Voice version" disabled={rendering} />
+            <Toggle checked={wantAudio} onChange={setWantAudio} label="Generate audio" disabled={rendering} />
             <Toggle checked={smart} onChange={setSmart} label="Stronger model" hint="Slower, more careful" disabled={rendering} />
           </div>
           {renderError && <ErrorBox error={renderError} onRetry={requestRender} />}

@@ -93,7 +93,7 @@ export function Settings() {
         <Toggle
           checked={s.defaultWantAudio}
           onChange={(v) => set("defaultWantAudio", v)}
-          label="Make a voice version"
+          label="Generate audio"
           hint="When no person is selected, and the starting point for new people"
         />
         <div className="field">
