@@ -1,6 +1,9 @@
 import CoreTransferable
 import SwiftUI
 import TranslateCore
+#if canImport(UIKit)
+import UIKit
+#endif
 import UniformTypeIdentifiers
 
 // MARK: - Media and sharing
@@ -264,18 +267,10 @@ public struct RenderCardView: View {
     @ViewBuilder
     private func mediaShareLinks(audio: ShareableMediaFile?, card: ShareableMediaFile?, fixed: Bool) -> some View {
         if let audio {
-            ShareLink(item: audio, preview: SharePreview(audio.fileName, icon: Image(systemName: "waveform"))) {
-                Label("Share audio", systemImage: "square.and.arrow.up")
-                    .fixedSize(horizontal: fixed, vertical: false)
-                    .frame(maxWidth: .infinity)
-            }
+            MediaShareButton(file: audio, title: "Share audio", systemImage: "square.and.arrow.up", fixed: fixed)
         }
         if let card {
-            ShareLink(item: card, preview: SharePreview(card.fileName, icon: Image(systemName: "film"))) {
-                Label("Share as video", systemImage: "film")
-                    .fixedSize(horizontal: fixed, vertical: false)
-                    .frame(maxWidth: .infinity)
-            }
+            MediaShareButton(file: card, title: "Share as video", systemImage: "film", fixed: fixed)
         }
     }
 
@@ -288,6 +283,77 @@ public struct RenderCardView: View {
         }
     }
 }
+
+/// Shares a media file as a plain file URL through the system share sheet. Apps such as Instagram
+/// only accept a real file URL (what the web app's `navigator.share({ files })` handed over); they
+/// ignore the lazily provided file a `ShareLink` with a custom `Transferable` offers. So the file is
+/// staged first, then the sheet opens with its URL.
+private struct MediaShareButton: View {
+    var file: ShareableMediaFile
+    var title: String
+    var systemImage: String
+    var fixed: Bool
+
+    @State private var preparing = false
+    @State private var failed = false
+    #if canImport(UIKit)
+    @State private var staged: StagedShare?
+    #endif
+
+    var body: some View {
+        #if canImport(UIKit)
+        Button {
+            guard !preparing else { return }
+            preparing = true
+            Task {
+                defer { preparing = false }
+                do {
+                    staged = StagedShare(url: try await file.stagedFile())
+                } catch {
+                    failed = true
+                }
+            }
+        } label: {
+            label
+        }
+        .disabled(preparing)
+        .sheet(item: $staged) { share in
+            ActivitySheet(url: share.url)
+                .presentationDetents([.medium, .large])
+                .ignoresSafeArea()
+        }
+        .alert("Couldn't prepare the file to share.", isPresented: $failed) {
+            Button("OK", role: .cancel) {}
+        }
+        #else
+        ShareLink(item: file, preview: SharePreview(file.fileName, icon: Image(systemName: systemImage))) { label }
+        #endif
+    }
+
+    private var label: some View {
+        Label(title, systemImage: systemImage)
+            .fixedSize(horizontal: fixed, vertical: false)
+            .frame(maxWidth: .infinity)
+            .opacity(preparing ? 0.5 : 1)
+    }
+}
+
+#if canImport(UIKit)
+private struct StagedShare: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+private struct ActivitySheet: UIViewControllerRepresentable {
+    var url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+#endif
 
 private struct AlternateRow: View {
     var alternate: Render.Alternate
