@@ -70,6 +70,10 @@ uses canned model and voice responses and makes no network calls.
    With automatic signing Xcode registers the App IDs and the App Group for your team. If it
    can't, create `group.<prefix>.nuan` in the developer portal and enable it on both App IDs.
 
+**From the terminal.** `ios/scripts/phone.sh` lists your connected phones and simulators, lets you
+pick one, then builds a Release build, installs it and opens it. Pass part of a device name to skip
+the list, for example `ios/scripts/phone.sh "my iphone"`.
+
 ## Tests
 
 The logic lives in the `TranslateKit` Swift package and is tested with Swift Testing:
@@ -94,7 +98,7 @@ ios/
   App/                  the app: onboarding, compose, history, people, settings, background work
   ShareExtension/       the share sheet extension
   Config/               xcconfig files (Base, and your Local copy)
-  scripts/test.sh       runs the package tests
+  scripts/              test.sh runs the package tests; phone.sh installs on a device
   TranslateKit/         Swift package with all the logic
     TranslateCore         models, languages, tones, prompts, JSON schemas and validation
     TranslateGemini       Gemini API client: reasoning, speech, key check
