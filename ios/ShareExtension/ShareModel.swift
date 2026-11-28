@@ -8,7 +8,7 @@ import TranslateStore
 import TranslateUI
 import UniformTypeIdentifiers
 
-/// Wording only the share extension uses (ios/PLAN.md, Share extension).
+/// Wording only the share extension uses.
 enum ShareWording {
     static let noKey = "Add your Gemini API key in the Nuan app first."
     static let offline = "No internet connection. The message is saved; it will finish when you open Nuan."
@@ -94,7 +94,7 @@ final class ShareModel {
     var isReply: Bool { direction == .reply }
     var contact: Contact? { contacts.first { $0.id == contactId } }
 
-    /// Source and target language as the pipeline will derive them (web Compose).
+    /// Source and target language as the pipeline will derive them.
     var languages: (source: String, target: String) {
         let l = Defaults.langs(direction: direction, settings: settings, contactLang: contact?.lang)
         return (l.sourceLang, l.targetLang)
@@ -158,7 +158,7 @@ final class ShareModel {
         settings = (try? env.database.settings.get()) ?? .defaults
         contacts = (try? env.database.contacts.list()) ?? []
         reply = ReplyDefaults(contact: nil, settings: settings)
-        // Default person: whoever the most recent message was with (web Compose).
+        // Default person: whoever the most recent message was with.
         contactId = (try? env.database.contacts.lastUsedId()) ?? nil
         applyPersonDefaults()
         phase = .compose

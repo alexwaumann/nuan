@@ -60,8 +60,7 @@ public struct LevelHistory: Sendable, Equatable {
 
 // MARK: - View
 
-/// Record / pause / stop / discard with a level meter and the time against the cap (web
-/// Recorder.tsx). When a recording finishes, `onRecorded` gets the file and its length and the
+/// Record / pause / stop / discard with a level meter and the time against the cap. When a recording finishes, `onRecorded` gets the file and its length and the
 /// recorder is reset.
 public struct RecorderView: View {
     private let recorder: any RecorderControlling

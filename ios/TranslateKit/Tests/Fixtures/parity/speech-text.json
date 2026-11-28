@@ -1,6 +1,5 @@
 {
   "fixture": "speech-text",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "prepareSpeechText(profile, text) for the given language code. Emoji removal uses \\p{Extended_Pictographic} as in the Node.js ICU tables (Node 24.22.1, ICU 78.3, Unicode 17.0)."
   ],

@@ -7,7 +7,7 @@ import TranslateGemini
 import TranslatePipeline
 import TranslateStore
 
-/// The four tabs (web App.tsx `TABS`).
+/// The four tabs.
 nonisolated enum AppTab: String, Hashable, Sendable {
     case new, history, people, settings
 }
@@ -17,7 +17,8 @@ nonisolated enum Route: Hashable, Sendable {
     case message(String)
 }
 
-/// What the New tab should start with (web `/?direction=reply&contactId=…&replyTo=…`).
+/// What the New tab should start with: a direction, and optionally a person and the message being
+/// replied to.
 struct ComposeRequest: Equatable {
     var id = UUID()
     var direction: Direction

@@ -75,7 +75,7 @@ public struct ShareableMediaFile: Transferable, Sendable {
     }
 }
 
-/// Share items and file names for a render (web RenderCard `ShareButton`).
+/// Share items and file names for a render.
 public enum RenderShare {
     /// "reply-warm-8f2c1a": tone and the first six characters of the render id.
     public static func baseName(_ render: Render) -> String {
@@ -121,7 +121,7 @@ public enum RenderShare {
 
 // MARK: - Card
 
-/// One version of a reply (web RenderCard.tsx): the text to send with Copy and Share, romanization,
+/// One version of a reply: the text to send with Copy and Share, romanization,
 /// back-translation, drift notes, audio with sharing, alternates and the reasons for the wording.
 public struct RenderCardView: View {
     private let render: Render
@@ -285,9 +285,8 @@ public struct RenderCardView: View {
 }
 
 /// Shares a media file as a plain file URL through the system share sheet. Apps such as Instagram
-/// only accept a real file URL (what the web app's `navigator.share({ files })` handed over); they
-/// ignore the lazily provided file a `ShareLink` with a custom `Transferable` offers. So the file is
-/// staged first, then the sheet opens with its URL.
+/// only accept a real file URL; they ignore the lazily provided file a `ShareLink` with a custom
+/// `Transferable` offers. So the file is staged first, then the sheet opens with its URL.
 private struct MediaShareButton: View {
     var file: ShareableMediaFile
     var title: String

@@ -4,10 +4,10 @@ import CoreVideo
 import Foundation
 import TranslateCore
 
-/// Port of `audioCard`: a 720x720 H.264 (Main) video of one still (background, box, waveform)
-/// with the AAC audio passed through untouched, so chat apps accept it as a video. Unlike the server's
-/// 2 fps card it is 30 fps and at least 3 seconds long: Instagram and similar apps reject videos with
-/// a frame rate under about 23 fps or shorter than 3 seconds.
+/// The audio card: a 720x720 H.264 (Main) video of one still (background, box, waveform) with the
+/// AAC audio passed through untouched, so chat apps accept it as a video. It is 30 fps and at least
+/// 3 seconds long: Instagram and similar apps reject videos with a frame rate under about 23 fps or
+/// shorter than 3 seconds.
 public enum AudioCardRenderer {
     public static let size = 720
     public static let framesPerSecond: Int32 = 30

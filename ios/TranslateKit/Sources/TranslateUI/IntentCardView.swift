@@ -1,8 +1,7 @@
 import SwiftUI
 import TranslateCore
 
-/// The meaning of a message (web IntentCard.tsx): "theirs" for Understand, "mine" for a reply's
-/// extracted intent. Every part shows under the same conditions as on the web.
+/// The meaning of a message: "theirs" for Understand, "mine" for a reply's extracted intent.
 public struct IntentCardView: View {
     private let intent: Intent
     private let whose: IntentPerspective

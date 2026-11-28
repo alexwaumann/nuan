@@ -1,6 +1,6 @@
 import Foundation
 
-/// The editable slice of an intent, as held in the edit form (web/src/lib/intentPatch.ts).
+/// The editable slice of an intent, as held in the edit form.
 public struct IntentDraft: Sendable, Hashable {
     public var gist: String
     public var speechActs: [SpeechAct]

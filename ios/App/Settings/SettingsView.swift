@@ -5,7 +5,7 @@ import TranslatePipeline
 import TranslateStore
 import TranslateUI
 
-/// The Settings tab (web Settings.tsx minus the Shortcut section): every change is saved at once.
+/// The Settings tab: every change is saved at once.
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @State private var saveError: String?

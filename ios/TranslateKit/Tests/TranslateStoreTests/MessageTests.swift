@@ -106,7 +106,7 @@ import TranslateCore
         // Stable when new messages arrive between pages.
         try db.messages.create(Sample.newMessage(createdAt: "2026-01-01T00:00:04.000Z", id: "newer"))
         #expect(try db.messages.list(limit: 3, before: MessageCursor(createdAt: t2, id: "d")).map(\.id) == ["c", "b", "a"])
-        // Cursor as a message id (server `before=<id>`); unknown id = no cursor.
+        // Cursor as a message id; unknown id = no cursor.
         #expect(try db.messages.list(limit: 2, beforeId: "c").map(\.id) == ["b", "a"])
         #expect(try db.messages.list(limit: 1, beforeId: "nope").map(\.id) == ["newer"])
         // Limit clamp 1...200.
@@ -142,7 +142,7 @@ import TranslateCore
         clock.advance(1)
         try db.messages.create(Sample.newMessage(contactId: nil, text: "unrelated"))
         let current = ids[5]
-        // Server: newest n+1 rows, drop the current one and those without an intent, keep n, oldest first.
+        // Newest n+1 rows, drop the current one and those without an intent, keep n, oldest first.
         let h = try db.messages.recentWithContact(c.id, excluding: current, limit: 3)
         #expect(h.map(\.inputText) == ["m3", "m4"])
         let h2 = try db.messages.recentWithContact(c.id, excluding: "none", limit: 3)

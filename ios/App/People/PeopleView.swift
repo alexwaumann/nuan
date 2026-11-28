@@ -4,7 +4,7 @@ import TranslatePipeline
 import TranslateStore
 import TranslateUI
 
-/// The People tab (web Contacts.tsx): everyone, add and edit in a sheet, history per person.
+/// The People tab: everyone, add and edit in a sheet, history per person.
 struct PeopleView: View {
     @Environment(AppModel.self) private var app
     @State private var editing: EditTarget?
@@ -75,7 +75,7 @@ struct PeopleView: View {
         }
     }
 
-    /// A new person starts from the settings (web Contacts.tsx `blank`).
+    /// A new person starts from the settings.
     private var blank: ContactInput {
         ContactInput(
             name: "", lang: app.settings.otherLang, gender: .neutral, relativeAge: .unknown, relationship: "", origin: "",
@@ -121,7 +121,7 @@ extension String {
     func ifEmpty(_ fallback: String) -> String { isEmpty ? fallback : self }
 }
 
-/// Add or edit a person (web Contacts.tsx `ContactForm`), every field with the web labels and hints.
+/// Add or edit a person, every field with its label and hint.
 struct ContactEditor: View {
     let contact: Contact?
     @Environment(AppModel.self) private var app

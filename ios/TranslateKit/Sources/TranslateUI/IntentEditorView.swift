@@ -2,13 +2,13 @@ import Observation
 import SwiftUI
 import TranslateCore
 
-/// State of the intent editor: the draft, validation and saving (web IntentEditor.tsx).
+/// State of the intent editor: the draft, validation and saving.
 @MainActor
 @Observable
 public final class IntentEditorModel {
     /// What a save attempt led to.
     public enum Outcome: Sendable, Equatable {
-        /// Nothing changed; the editor should simply close (the web calls `onCancel`).
+        /// Nothing changed; the editor should simply close.
         case unchanged
         /// The patch was saved; close the editor.
         case saved(IntentPatch)
@@ -245,7 +245,7 @@ struct IntentEditorForm: View {
     }
 }
 
-/// An editable list of strings with remove buttons and "Add" (web `StringList`).
+/// An editable list of strings with remove buttons and "Add".
 private struct StringListSection: View {
     var label: String
     var placeholder: String

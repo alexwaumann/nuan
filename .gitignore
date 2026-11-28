@@ -1,18 +1,16 @@
-node_modules/
-dist/
+.DS_Store
+*.log
+
+# Secrets (API keys, local overrides); never commit these.
 .env
 .env.*
-!.env.example
-data/
-*.log
-.DS_Store
 
 # iOS app (ios/)
 ios/Config/Local.xcconfig
 ios/build/
 ios/TranslateKit/.build/
 ios/TranslateKit/.swiftpm/
+ios/TranslateKit/build/
 xcuserdata/
 *.xcuserstate
 DerivedData/
-ios/TranslateKit/build/

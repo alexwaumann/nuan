@@ -3,8 +3,8 @@ import Testing
 import TranslateCore
 import TranslateTestSupport
 
-// Model decoding/validation and the JSON layer. Expected issue strings were produced by zod 4.6.7
-// (`${path.join(".") || "(root)"}: ${message}`) against the TypeScript schemas.
+// Model decoding/validation and the JSON layer. Expected issue strings use zod 4.6.7's wording
+// (`${path.join(".") || "(root)"}: ${message}`), which `ValidationIssue` reproduces.
 
 @Suite struct ValidationTests {
     func issues<T: ModelOutput>(_ type: T.Type, _ json: String) throws -> String {
@@ -132,9 +132,9 @@ import TranslateTestSupport
         #expect(ToneChoice.allCases.count == 9)
     }
 
-    @Test func messageRoundTripsTheTypeScriptShape() throws {
-        // A TypeScript message (with connectorId) decodes; encoding writes nulls for nullable fields
-        // and keeps the TypeScript key order.
+    @Test func messageRoundTripsTheStoredShape() throws {
+        // A stored message (with a legacy connectorId) decodes; encoding writes nulls for nullable
+        // fields and keeps the stored key order.
         let cases = try fixtureJSON("understand-prompts")["cases"]?.arrayValue ?? []
         let historyCase = try #require(cases.first { $0["name"] == .string("understand.history.withOrigin") })
         let history = try #require(historyCase["input"]?["history"]?[1])
@@ -258,7 +258,7 @@ import TranslateTestSupport
     }
 
     @Test func byteComparisonCatchesCanonicallyEqualStrings() {
-        // Swift's String == treats these as equal; the parity helper must not.
+        // Swift's String == treats these as equal; the byte comparison helper must not.
         #expect("é" == "e\u{301}")
         withKnownIssue { expectBytes("é", "e\u{301}", "nfc vs nfd") }
     }

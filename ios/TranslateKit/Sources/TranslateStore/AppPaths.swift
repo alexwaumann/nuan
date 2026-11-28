@@ -129,7 +129,7 @@ public struct AppPaths: Sendable, Hashable {
     }
 }
 
-/// A random 20-character id (server `newId`: a UUID without dashes, first 20 hex characters).
+/// A random 20-character id: a UUID without dashes, first 20 hex characters.
 public func newStoreId() -> String {
     String(UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased().prefix(20))
 }

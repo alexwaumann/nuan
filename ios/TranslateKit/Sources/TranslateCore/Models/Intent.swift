@@ -1,6 +1,6 @@
 import Foundation
 
-// Stage 1 output (shared/src/index.ts `Intent`). Property order is the schema order: the prompts
+// Stage 1 output (`Intent`). Property order is the schema order: the prompts
 // serialize these with `JSONValue(encoding:)`, which keeps declaration order.
 
 /// One thing a message does.

@@ -1,9 +1,8 @@
 import GRDB
 
-/// Database schema. Tables follow server/src/db/schema.ts minus `connector_id`; messages gain
-/// `pendingInputPath` (replaces `pending_upload`), `pendingRenderJSON` (replaces `auto_render_json`)
-/// and the lease columns. Column names are the TypeScript field names. Add new migrations at the
-/// end; never edit a shipped one.
+/// Database schema. Messages carry `pendingInputPath` (a shared-in file waiting to be ingested),
+/// `pendingRenderJSON` (a render request waiting to run) and the lease columns. Column names are
+/// the camelCase model field names. Add new migrations at the end; never edit a shipped one.
 enum Schema {
     static var migrator: DatabaseMigrator {
         var m = DatabaseMigrator()

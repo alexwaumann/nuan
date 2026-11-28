@@ -176,7 +176,7 @@ enum TestMedia {
     enum MovieAudio { case none, tone, silent }
 
     /// A short "screen recording": H.264 160x120 at 10 fps plus stereo 44.1 kHz AAC (tone or
-    /// digital silence), like `makeScreenRecording` in server/test/helpers.ts.
+    /// digital silence).
     static func movie(seconds: Double = 1, audio: MovieAudio) async throws -> URL {
         let url = try tempDir().appending(path: "rec.mp4")
         let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)

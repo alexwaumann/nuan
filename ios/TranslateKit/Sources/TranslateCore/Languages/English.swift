@@ -1,6 +1,6 @@
 import Foundation
 
-/// English (server/src/languages/en.ts).
+/// English.
 public struct EnglishProfile: LanguageProfile {
     public init() {}
 

@@ -1,7 +1,7 @@
 import SwiftUI
 import TranslateCore
 
-/// The staged progress list (web MessageView `StageList`), from Core's `Progress.stages`.
+/// The staged progress list, from Core's `Progress.stages`.
 public struct StageListView: View {
     private let stages: [Stage]
     private let hint: String?

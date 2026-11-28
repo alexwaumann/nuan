@@ -1,6 +1,5 @@
 {
   "fixture": "drift-prompts",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "driftPrompt(): every tone once, registers rotating, both language directions."
   ],

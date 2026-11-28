@@ -7,7 +7,7 @@ import TranslateStore
 import TranslateTestSupport
 @testable import TranslatePipeline
 
-/// Jobs, leases, cancellation, suspension and recovery (PLAN.md "Jobs, suspension, recovery").
+/// Jobs, leases, cancellation, suspension and recovery.
 @Suite("Jobs and recovery")
 struct JobTests {
     /// A later launch: its clock is past the dead process's lease.

@@ -101,8 +101,7 @@ public struct MessageRow: Sendable, Hashable, Codable, FetchableRecord, Persista
         self.updatedAt = updatedAt
     }
 
-    /// The stored intent; nil when absent or when the stored JSON no longer validates
-    /// (server `Intent.safeParse`).
+    /// The stored intent; nil when absent or when the stored JSON no longer validates.
     public var intent: Intent? {
         get { intentJSON.flatMap { try? Intent.validated(from: Data($0.utf8)) } }
         set { intentJSON = newValue.flatMap(StoreJSON.encode) }
@@ -260,7 +259,7 @@ public struct MessageCursor: Sendable, Hashable, Codable {
     }
 }
 
-/// A message to insert (server `insertMessage` minus the connector).
+/// A message to insert.
 public struct NewMessage: Sendable, Hashable {
     public var id: String?
     public var contactId: String?

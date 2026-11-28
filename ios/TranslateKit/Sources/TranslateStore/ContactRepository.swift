@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 import TranslateCore
 
-/// People (server contacts routes and `Store` contact methods). Stored as JSON blobs without the
+/// People. Stored as JSON blobs without the
 /// id; rows written before newer fields existed load with `Contact.fieldDefaults`.
 public struct ContactRepository: Sendable {
     let db: AppDatabase
@@ -27,7 +27,7 @@ public struct ContactRepository: Sendable {
         return parse(id: id, json: json)
     }
 
-    /// Creates a contact. Throws `.invalid` for an unsupported language (server wording).
+    /// Creates a contact. Throws `.invalid` for an unsupported language.
     @discardableResult
     public func create(_ input: ContactInput, id: String? = nil) throws -> Contact {
         try Self.validate(input)
@@ -47,7 +47,7 @@ public struct ContactRepository: Sendable {
         try update(id) { $0 = input }
     }
 
-    /// Reads, changes and stores a contact in one transaction (server PUT with a partial body).
+    /// Reads, changes and stores a contact in one transaction.
     @discardableResult
     public func update(_ id: String, _ change: (inout ContactInput) -> Void) throws -> Contact {
         try db.writer.write { db in
@@ -60,7 +60,7 @@ public struct ContactRepository: Sendable {
         }
     }
 
-    /// Deletes a contact; its messages stay and lose the link (server `deleteContact`).
+    /// Deletes a contact; its messages stay and lose the link.
     /// Throws `.notFound` when there is no such contact.
     public func delete(_ id: String) throws {
         try db.writer.write { db in
@@ -71,7 +71,7 @@ public struct ContactRepository: Sendable {
     }
 
     /// The person of the most recent message, when there is one and they still exist (the compose
-    /// screen and the share extension default to them; web Compose).
+    /// screen and the share extension default to them).
     public func lastUsedId() throws -> String? {
         try db.writer.read { db in
             try String.fetchOne(
@@ -100,7 +100,7 @@ public struct ContactRepository: Sendable {
         return json
     }
 
-    /// Stored JSON -> Contact (server `parseContact`); nil when the row no longer decodes.
+    /// Stored JSON -> Contact; nil when the row no longer decodes.
     static func parse(id: String, json: String) -> Contact? {
         StoreJSON.decode(ContactInput.self, json).map { Contact(id: id, $0) }
     }

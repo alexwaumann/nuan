@@ -18,7 +18,7 @@ public enum PreparedAudio: Sendable, Equatable {
     }
 }
 
-/// Probe -> require audio -> extract (or pass through), in the order the server's ingest uses.
+/// Probe -> require audio -> extract (or pass through).
 /// The caller deletes the original afterwards (unless it was passed through), stores the result,
 /// then applies the silence check and `MediaLimits.checkRequestSize`.
 public enum MediaIngest {

@@ -1,7 +1,7 @@
 import SwiftUI
 import TranslateCore
 
-// TranslateUI: SwiftUI views shared by the app and the share extension (ios/PLAN.md, WP6a).
+// TranslateUI: SwiftUI views shared by the app and the share extension.
 // Views take plain values and closures; they never reach for a store or the pipeline.
 
 public enum TranslateUIModule {
@@ -9,7 +9,7 @@ public enum TranslateUIModule {
     public static let dependsOn = [TranslateCoreModule.name]
 }
 
-/// Temporary root shown by the app and the share extension until their real screens exist (WP6b, WP7).
+/// A titled "Coming soon" placeholder screen. Neither the app nor the share extension shows it.
 public struct ScaffoldPlaceholderView: View {
     private let title: String
 

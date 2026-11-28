@@ -1,6 +1,6 @@
 import Foundation
 
-/// A prebuilt Gemini TTS voice (server/src/voices.ts). `sound` is a by-ear hint for picking, not a gender.
+/// A prebuilt Gemini TTS voice. `sound` is a by-ear hint for picking, not a gender.
 public struct Voice: Sendable, Codable, Hashable, Identifiable {
     public enum Sound: String, Sendable, Codable, Hashable {
         case male, female

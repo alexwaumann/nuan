@@ -1,6 +1,5 @@
 // swift-tools-version: 6.2
-// TranslateKit: all logic for the Nuan iPhone app. See ios/PLAN.md.
-// Only WP0 edits this file; later packages report needed changes instead.
+// TranslateKit: all logic for the Nuan iPhone app, shared by the app and its share extension.
 import PackageDescription
 
 let package = Package(

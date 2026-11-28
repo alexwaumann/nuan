@@ -1,8 +1,8 @@
 import Foundation
 
-// Messages, renders and render requests (shared/src/index.ts). `connectorId` is dropped; decoding
-// TypeScript JSON that still has it ignores it. Nullable TypeScript fields encode as `null`,
-// optional ones are omitted when nil, as JSON.stringify does.
+// Messages, renders and render requests. A legacy `connectorId` key in stored JSON is ignored when
+// decoding. Nullable fields encode as `null`, optional ones are omitted when nil, as
+// JSON.stringify does.
 
 public struct RenderRequest: Sendable, Codable, Hashable {
     public var targetLang: String
@@ -208,8 +208,7 @@ public struct Message: Sendable, Codable, Hashable, Identifiable {
     }
 }
 
-/// A new message as the UI or share extension asks for it (TypeScript `CreateMessageBody`, minus
-/// the HTTP transport). Media input travels separately as a file.
+/// A new message as the UI or share extension asks for it. Media input travels separately as a file.
 public struct CreateMessageInput: Sendable, Codable, Hashable {
     public var direction: Direction
     /// Default: `Defaults.langs`.
@@ -246,7 +245,7 @@ public struct CreateMessageInput: Sendable, Codable, Hashable {
     }
 }
 
-/// Timestamps as the TypeScript code writes them: `new Date().toISOString()`,
+/// Timestamps in JavaScript's `Date.toISOString()` form (UTC, milliseconds),
 /// e.g. "2026-01-01T10:00:00.000Z". They sort lexicographically.
 public enum Timestamp {
     public static func string(from date: Date) -> String {

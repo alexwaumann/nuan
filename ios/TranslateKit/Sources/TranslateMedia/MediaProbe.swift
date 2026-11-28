@@ -25,7 +25,7 @@ public struct MediaProbeResult: Sendable, Equatable {
         self.route = route
     }
 
-    /// Throws the server's wording when there is nothing to translate.
+    /// Throws `MediaMessages` wording when there is nothing to translate.
     public func requireAudio() throws(MediaError) {
         if !hasAudio {
             throw MediaError(hasVideo ? MediaMessages.videoWithoutAudio : MediaMessages.noAudioTrack)
@@ -34,7 +34,7 @@ public struct MediaProbeResult: Sendable, Equatable {
 }
 
 public enum MediaProbe {
-    /// Decides audio / video / neither (port of `probe` in server/src/media/ffmpeg.ts).
+    /// Decides audio / video / neither.
     /// Unreadable files throw `MediaError(MediaMessages.unreadable)`; WebM/Matroska that AVFoundation
     /// cannot decode throws `MediaError(MediaMessages.unsupportedFormat)`.
     public static func probe(_ url: URL) async throws -> MediaProbeResult {

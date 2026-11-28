@@ -2,8 +2,7 @@ import SwiftUI
 import TranslateCore
 import TranslateUI
 
-/// First run (ios/PLAN.md, "Onboarding and key"): consent, the key, then the owner's languages and
-/// gender.
+/// First run: consent, the key, then the owner's languages and gender.
 struct OnboardingView: View {
     enum Step: Int { case welcome, key, you }
 

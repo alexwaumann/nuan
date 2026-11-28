@@ -1,7 +1,7 @@
 import SwiftUI
 import TranslateUI
 
-/// Onboarding until there is a key, then the four tabs (web App.tsx).
+/// Onboarding until there is a key, then the four tabs.
 struct RootView: View {
     @Environment(AppModel.self) private var model
 

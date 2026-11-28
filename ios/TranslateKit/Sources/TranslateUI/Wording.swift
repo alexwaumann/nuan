@@ -10,7 +10,7 @@ public enum IntentPerspective: String, Sendable, Hashable, CaseIterable {
     }
 }
 
-/// User-visible wording for intents (web IntentCard.tsx / IntentEditor.tsx), kept here so it can be tested.
+/// User-visible wording for intents (card and editor), kept here so it can be tested.
 public enum IntentWording {
     /// Below this the card warns that the reading is uncertain.
     public static let lowConfidence = 0.6
@@ -90,7 +90,7 @@ public enum IntentWording {
         !intent.transcript.isEmpty && !(inputKind == .text && whose == .mine)
     }
 
-    /// Chip text for directness/sincerity (first letter uppercased, as the web CSS does).
+    /// Chip text for directness/sincerity (first letter uppercased).
     public static func stanceChip(_ raw: String) -> String { raw.capitalizedFirst }
 
     public static func directnessLabel(_ d: Intent.Directness) -> String {
@@ -123,7 +123,7 @@ public enum IntentWording {
     public static func intensityDots(_ n: Int) -> String { String(repeating: "●", count: max(0, n)) }
 }
 
-/// User-visible wording for renders (web RenderCard.tsx).
+/// User-visible wording for renders.
 public enum RenderWording {
     /// "Auto · Warm" when the tone was picked automatically, else "Warm".
     public static func toneSummary(_ render: Render) -> String {
@@ -155,7 +155,7 @@ public enum RenderWording {
 
 /// Small formatting helpers.
 public enum UIFormat {
-    /// "1:05" from seconds (web `formatDuration`): floors, never negative.
+    /// "1:05" from seconds: floors, never negative.
     public static func clock(_ seconds: TimeInterval) -> String {
         let s = seconds.isFinite ? max(0, Int(seconds.rounded(.down))) : 0
         return "\(s / 60):" + String(format: "%02d", s % 60)
@@ -170,7 +170,7 @@ public enum UIFormat {
         return f.string(from: TimeInterval(s)) ?? clock(seconds)
     }
 
-    /// The working hint under the stage list (MessageView.tsx).
+    /// The working hint under the stage list.
     public static func workingHint(inputKind: InputKind) -> String {
         inputKind == .video ? "Long screen recordings take a little longer." : "This usually takes a few seconds."
     }

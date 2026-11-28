@@ -4,7 +4,7 @@ import TranslateCore
 import TranslateTestSupport
 
 /// Every case of every golden file in Fixtures/parity, compared byte for byte.
-@Suite struct ParityTests {
+@Suite struct GoldenFileTests {
     // MARK: prompts
 
     struct UnderstandInput: Decodable, Sendable {
@@ -196,7 +196,7 @@ import TranslateTestSupport
             let schema = try #require(ModelSchema(rawValue: c.name))
             #expect(c.input.resource == "Schemas/\(schema.rawValue).json")
             #expect(schema.compactJSON == Data(c.expected.utf8), "\(c.name)")
-            // The pretty resource re-serializes to exactly what the exporter wrote.
+            // The pretty resource is exactly the compact schema re-serialized with a 2-space indent.
             let pretty = try String(contentsOf: schema.url, encoding: .utf8)
             expectBytes(try JSONValue(parsing: schema.compactJSON).stringify(indent: 2) + "\n", pretty, "\(c.name) pretty")
         }

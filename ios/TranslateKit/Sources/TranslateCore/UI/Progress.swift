@@ -1,6 +1,6 @@
 import Foundation
 
-/// One step in the staged progress list (web/src/lib/progress.ts).
+/// One step in the staged progress list.
 public struct Stage: Sendable, Codable, Hashable {
     public enum Key: String, Sendable, Codable, CaseIterable, Hashable {
         case received

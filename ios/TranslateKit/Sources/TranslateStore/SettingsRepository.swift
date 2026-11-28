@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 import TranslateCore
 
-/// App settings, one JSON row (server `getSettings` / `saveSettings` and the settings route).
+/// App settings, one JSON row.
 public struct SettingsRepository: Sendable {
     let db: AppDatabase
 
@@ -30,8 +30,8 @@ public struct SettingsRepository: Sendable {
         return settings
     }
 
-    /// Reads, changes and stores the settings in one transaction (server PUT /api/settings:
-    /// a partial update merged over the current values, then validated).
+    /// Reads, changes and stores the settings in one transaction (a partial update merged over the
+    /// current values, then validated).
     @discardableResult
     public func update(_ change: (inout Settings) -> Void) throws -> Settings {
         try db.writer.write { db in
@@ -47,7 +47,7 @@ public struct SettingsRepository: Sendable {
     }
 
     /// The settings route's checks: supported languages, a known voice, `retentionDays >= 0`.
-    /// Throws `StoreError(.invalid, ...)` with the server's wording.
+    /// Throws `StoreError(.invalid, ...)` with user-facing wording.
     public static func validate(_ s: Settings) throws {
         for code in [s.ownerLang, s.otherLang] {
             if code.count < 2 { throw StoreError(.invalid, "Language codes need at least 2 characters.") }

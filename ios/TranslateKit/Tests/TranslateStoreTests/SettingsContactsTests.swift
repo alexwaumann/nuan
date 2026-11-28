@@ -21,7 +21,7 @@ import TranslateCore
         #expect(try db.settings.get() == u)
     }
 
-    /// Server "settings partial update + validation".
+    /// Settings partial update + validation.
     @Test func validationWording() throws {
         let db = try AppDatabase.inMemory()
         #expect(throws: StoreError(.invalid, "Unknown voice \"Nope\".")) { try db.settings.update { $0.voice = "Nope" } }
@@ -45,7 +45,7 @@ import TranslateCore
         #expect(try db.settings.update { $0.retentionDays = 2 }.retentionDays == 2)
     }
 
-    /// Server "old contact and settings rows load with the new defaults and drop defaultTone".
+    /// Old contact and settings rows load with the new defaults and drop defaultTone.
     @Test func oldRowsLoadWithNewDefaults() throws {
         let db = try AppDatabase.inMemory()
         let oldSettings = #"{"ownerLang":"en","otherLang":"th","ownerGender":"male","defaultRegister":"polite","defaultTone":"playful","voice":"Achird","confirmIntentFirst":false,"retentionDays":3}"#
@@ -101,7 +101,7 @@ import TranslateCore
 }
 
 @Suite struct ContactTests {
-    /// Server "contacts CRUD ... delete" (store side).
+    /// Contacts CRUD, including delete.
     @Test func crud() throws {
         let clock = TestClock()
         let db = try AppDatabase.inMemory(clock: clock.closure)
@@ -160,7 +160,7 @@ import TranslateCore
         try db.messages.create(Sample.newMessage(contactId: b.id))
         #expect(try db.contacts.lastUsedId() == b.id)
         #expect(try db.contacts.lastUsed()?.name == "B")
-        // The most recent message without a person means no default (web Compose).
+        // The most recent message without a person means no default.
         clock.advance(1)
         try db.messages.create(Sample.newMessage(contactId: nil))
         #expect(try db.contacts.lastUsedId() == nil)

@@ -1,4 +1,4 @@
-// Shared build settings for the Nuan app and its share extension (see ios/PLAN.md).
+// Shared build settings for the Nuan app and its share extension.
 // Per-developer values (DEVELOPMENT_TEAM, a different BUNDLE_PREFIX) go in Local.xcconfig,
 // which is gitignored; copy Local.xcconfig.example to start.
 

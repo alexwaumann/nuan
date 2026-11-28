@@ -6,8 +6,7 @@ import TranslateCore
 import TranslatePipeline
 import UIKit
 
-/// Keeps pipeline jobs running when the app leaves the screen (ios/PLAN.md, "Jobs, suspension,
-/// recovery").
+/// Keeps pipeline jobs running when the app leaves the screen.
 ///
 /// Every job gets a `UIApplication.beginBackgroundTask` assertion at once (it covers the first
 /// seconds and is the fallback). A user-started job also submits a `BGContinuedProcessingTaskRequest`

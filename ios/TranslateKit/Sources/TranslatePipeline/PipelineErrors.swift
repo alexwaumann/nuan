@@ -3,16 +3,16 @@ import TranslateCore
 import TranslateGemini
 import TranslateStore
 
-/// A refused action or a failed stage, with user-facing wording (server `HttpError`).
+/// A refused action or a failed stage, with user-facing wording.
 public struct PipelineError: Error, LocalizedError, Sendable, Equatable {
     public enum Kind: String, Sendable, Equatable {
-        /// Bad input (server 400).
+        /// Bad input.
         case invalid
-        /// No such message / voice (server 404).
+        /// No such message / voice.
         case notFound
-        /// Not possible right now, e.g. still being processed (server 409).
+        /// Not possible right now, e.g. still being processed.
         case conflict
-        /// The needed file is gone (server 410).
+        /// The needed file is gone.
         case gone
     }
 
@@ -27,8 +27,7 @@ public struct PipelineError: Error, LocalizedError, Sendable, Equatable {
     public var errorDescription: String? { message }
 }
 
-/// The wording used by the pipeline (server/src/pipeline/index.ts and server/src/http/app.ts, plus
-/// the iOS-only recovery messages from ios/PLAN.md).
+/// The wording used by the pipeline, including the recovery messages for interrupted jobs.
 public enum PipelineMessages {
     public static let messageNotFound = "Message not found"
     public static let unknownContact = "Unknown contactId."
@@ -37,8 +36,7 @@ public enum PipelineMessages {
     public static let intentNotReady = "The intent is not ready yet."
     public static let sourceAudioPurged =
         "The source audio is no longer stored (retention), so it cannot be analyzed again."
-    /// The server's "original upload is gone" in this app's terms: the shared-in file disappeared
-    /// before it was processed.
+    /// The shared-in file disappeared before it was processed.
     public static let originalGone =
         "The original file is gone (it was removed before it could be processed). Please share it again."
     public static let nothingToUnderstand = "Nothing to understand: no audio and no text."
@@ -59,7 +57,7 @@ public enum PipelineMessages {
     }
 }
 
-/// Text to show for any error (server `userMessage`).
+/// Text to show for any error.
 public func userMessage(_ error: any Error) -> String {
     switch error {
     case let e as PipelineError: return e.message

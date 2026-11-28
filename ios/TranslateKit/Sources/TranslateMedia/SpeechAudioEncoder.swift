@@ -24,7 +24,7 @@ public enum SpeechAudioEncoder {
     }
 
     /// Encodes raw signed 16-bit PCM. Gemini labels its output `audio/L16;codec=pcm;rate=24000` but the
-    /// bytes are little-endian (the server wraps them as s16le WAV), hence the default.
+    /// bytes are little-endian (s16le), hence the default.
     public static func encode(
         pcm16 data: Data, sampleRate: Double, channels: Int = 1, littleEndian: Bool = true, to output: URL
     ) async throws -> Output {

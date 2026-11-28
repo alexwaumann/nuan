@@ -1,6 +1,5 @@
 {
   "fixture": "render-guidance",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "LanguageProfile.renderGuidance(ctx) for every language x speaker gender x register x contact relative age."
   ],

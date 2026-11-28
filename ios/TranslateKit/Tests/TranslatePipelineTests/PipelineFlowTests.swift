@@ -7,9 +7,10 @@ import TranslateStore
 import TranslateTestSupport
 @testable import TranslatePipeline
 
-/// Ports of the pipeline cases in server/test/http.test.ts.
-@Suite("Server parity (http.test.ts)")
-struct ServerParityTests {
+/// End-to-end pipeline flows with fake providers: create, understand, render, media input, edits,
+/// refusals and failures.
+@Suite("Pipeline flows")
+struct PipelineFlowTests {
     @Test func textUnderstandEndsReadyWithIntentAndNoRender() async throws {
         let h = try Harness()
         let created = try await h.create(CreateMessageInput(direction: .understand, text: "คิดถึงเหมือนกันนะ"))
@@ -164,7 +165,7 @@ struct ServerParityTests {
         let m = try await h.settled(created.id)
         #expect(m.status == .failed)
         #expect(m.error == MediaMessages.silent)
-        #expect(m.audioMediaId != nil)  // stored before the check, like the server
+        #expect(m.audioMediaId != nil)  // stored before the check
         #expect(h.files(in: h.paths.inbox).isEmpty)
         #expect(h.reasoning.calls.isEmpty)
         #expect(await h.runner.lastOutcome(m.id) == .failed(MediaMessages.silent))
@@ -284,7 +285,7 @@ struct ServerParityTests {
         #expect(render.system.contains("Do NOT imitate the contact's regional dialect"))
         let bt = try #require(h.reasoning.calls("back-translation").first)
         #expect((bt.system + bt.prompt).range(of: #"Udon|Pattaya|regional"#, options: [.regularExpression, .caseInsensitive]) == nil)
-        // Back-translation addresses the recipient by name for replies, as the server does.
+        // Back-translation addresses the recipient by name for replies.
         #expect(bt.system.contains("The message is written TO a person called \"Mew\""))
         let drift = try #require(h.reasoning.calls("drift-check").first)
         #expect((drift.system + drift.prompt).range(of: #"Udon|Pattaya"#, options: [.regularExpression, .caseInsensitive]) == nil)

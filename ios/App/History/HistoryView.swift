@@ -181,7 +181,7 @@ struct HistoryView: View {
     }
 }
 
-/// One History row (web History.tsx): direction badge, who, when, the summary and a non-ready status.
+/// One History row: direction badge, who, when, the summary and a non-ready status.
 struct HistoryRow: View {
     let message: Message
     let contactName: String?

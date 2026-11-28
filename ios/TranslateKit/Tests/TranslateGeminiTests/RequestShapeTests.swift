@@ -13,7 +13,7 @@ import TranslateTestSupport
         NSArray(array: [a]).isEqual(NSArray(array: [b]))
     }
 
-    @Test func textRequestMatchesServer() async throws {
+    @Test func textRequestShape() async throws {
         let stub = Stub(replies: [Replies.text(#"{"ok":true}"#)])
         _ = try await reasoning(stub).generateJSON(textRequest())
 
@@ -136,7 +136,7 @@ import TranslateTestSupport
         #expect(encoded == bytes.base64EncodedString())
     }
 
-    @Test func speechRequestMatchesServer() async throws {
+    @Test func speechRequestShape() async throws {
         let wav = WAV.wrapPCM16(Data(repeating: 1, count: 8), sampleRate: 24_000, channels: 1)
         let stub = Stub(replies: [Replies.audio(wav, mimeType: "audio/wav")])
         let speech = GeminiSpeech(client: stub.makeClient(), models: { GeminiModels(tts: "tts-model") })

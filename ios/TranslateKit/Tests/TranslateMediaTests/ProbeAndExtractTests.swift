@@ -6,7 +6,7 @@ import TranslateTestSupport
 
 @testable import TranslateMedia
 
-/// Ports of server/test/media.test.ts ("ffmpeg media") plus peak accuracy.
+/// Probing and audio extraction of audio files and screen recordings, plus peak accuracy.
 @Suite("Probe and extract")
 struct ProbeAndExtractTests {
     @Test func probesAScreenRecordingAsVideoWithAudio() async throws {

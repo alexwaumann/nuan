@@ -1,6 +1,6 @@
 import Foundation
 
-/// Display helpers (web/src/lib/format.ts).
+/// Display helpers.
 public enum Format {
     /// The language's English name, matching the code or its region form ("th-TH"); else the code uppercased.
     public static func languageName(_ code: String, languages: [LanguageInfo] = Languages.list()) -> String {

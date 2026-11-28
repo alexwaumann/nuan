@@ -85,7 +85,7 @@ enum SyntheticMedia {
     }
 
     /// A short "screen recording": H.264 320x240 at 10 fps plus stereo 44.1 kHz AAC (440 Hz tone or
-    /// digital silence), like `makeScreenRecording` in server/test/helpers.ts.
+    /// digital silence).
     static func writeMovie(_ url: URL, seconds: Double = 2, audio: MovieAudio = .tone) async throws {
         try? FileManager.default.removeItem(at: url)
         let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)

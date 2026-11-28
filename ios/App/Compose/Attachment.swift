@@ -18,7 +18,7 @@ struct Attachment: Equatable {
     var seconds: Double?
     var size: Int64
 
-    /// "Your recording" or the file name (web Compose).
+    /// "Your recording" or the file name.
     var title: String { source == .recorded ? "Your recording" : name }
 
     /// "0:12 · 120 KB".
@@ -30,7 +30,7 @@ struct Attachment: Equatable {
 
     static let notMediaMessage = "That doesn't look like an audio or video file."
 
-    /// Audio or video by file type (web `classifyFile`); nil for anything else.
+    /// Audio or video by file type; nil for anything else.
     static func kind(of url: URL) -> Kind? {
         let ext = url.pathExtension.lowercased()
         if let type = UTType(filenameExtension: ext) {

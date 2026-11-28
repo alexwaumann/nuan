@@ -3,7 +3,7 @@ import Testing
 import TranslateCore
 import TranslateTestSupport
 
-// Ports of the applicable cases in server/test/unit.test.ts (HTTP, auth and form parsing are gone).
+// Defaults, languages, tones and voices, the model schemas and the prompt builders.
 
 @Suite struct DefaultsTests {
     let settings = Settings.defaults

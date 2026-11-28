@@ -1,6 +1,5 @@
 {
   "fixture": "tts-style",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "ttsStyleFor(tone, register) for every tone and register."
   ],

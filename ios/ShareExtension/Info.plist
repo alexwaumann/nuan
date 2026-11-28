@@ -2,14 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Read at runtime to find the shared container (ios/PLAN.md, Layout: App Group id). -->
+	<!-- Read at runtime to find the shared container (the App Group id). -->
 	<key>NuanAppGroup</key>
 	<string>group.$(BUNDLE_PREFIX).nuan</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>
 		<dict>
-			<!-- Exactly one shared attachment that is audio, a movie or plain text (ios/PLAN.md, Share extension). -->
+			<!-- Exactly one shared attachment that is audio, a movie or plain text. -->
 			<key>NSExtensionActivationRule</key>
 			<string>SUBQUERY (
     extensionItems,

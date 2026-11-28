@@ -1,7 +1,8 @@
 import Foundation
 
-// Enumerations from shared/src/index.ts. Raw values are the TypeScript wire spellings, so stored
-// JSON and the parity fixtures decode unchanged. `allCases` is in the TypeScript declaration order.
+// Shared enumerations. Raw values are the wire spellings (snake_case where it applies), so stored
+// JSON and the golden fixtures decode unchanged. `allCases` order is significant: the golden
+// catalog follows it.
 
 /// Formality of a message.
 public enum Register: String, Sendable, Codable, CaseIterable, Hashable {
@@ -84,7 +85,7 @@ public enum MessageStatus: String, Sendable, Codable, CaseIterable, Hashable {
     case ready
     case failed
 
-    /// Short label (web `STATUS_LABEL`).
+    /// Short label for the status.
     public var label: String {
         switch self {
         case .queued: "Waiting"

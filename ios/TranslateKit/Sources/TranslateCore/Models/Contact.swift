@@ -16,8 +16,7 @@ public struct Contact: Sendable, Codable, Hashable, Identifiable {
     public var defaultWantAudio: Bool
     public var notes: String
 
-    /// Values for fields added after the first release, used when stored JSON lacks them
-    /// (server `CONTACT_FIELD_DEFAULTS`).
+    /// Values for fields added after the first release, used when stored JSON lacks them.
     public static let fieldDefaults = (origin: "", defaultWantAudio: true)
 
     public init(
@@ -132,7 +131,7 @@ public struct Settings: Sendable, Codable, Hashable {
     /// Media older than this many days is deleted; 0 keeps everything.
     public var retentionDays: Int
 
-    /// Settings of a new install (server `DEFAULT_SETTINGS`).
+    /// Settings of a new install.
     public static let defaults = Settings(
         ownerLang: "en",
         otherLang: "th",
@@ -164,9 +163,9 @@ public struct Settings: Sendable, Codable, Hashable {
         self.retentionDays = retentionDays
     }
 
-    /// Missing keys take their value from `Settings.defaults` (the server merges stored settings
-    /// over the defaults). Wrong types or values still throw; a store falls back to `defaults` then.
-    /// A negative `retentionDays` throws, as the server schema rejects it.
+    /// Missing keys take their value from `Settings.defaults` (stored settings are merged over the
+    /// defaults). Wrong types or values still throw; a store falls back to `defaults` then.
+    /// A negative `retentionDays` throws.
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = Settings.defaults

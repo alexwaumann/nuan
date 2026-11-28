@@ -1,6 +1,6 @@
 import Foundation
 
-/// Thai (server/src/languages/th.ts).
+/// Thai.
 public struct ThaiProfile: LanguageProfile {
     public init() {}
 

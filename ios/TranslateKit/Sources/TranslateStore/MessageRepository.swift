@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 import TranslateCore
 
-/// Messages and their renders (server `Store` message/render methods), plus the cross-process
+/// Messages and their renders, plus the cross-process
 /// leases and the recovery queries the job runner needs.
 public struct MessageRepository: Sendable {
     let db: AppDatabase
@@ -40,7 +40,7 @@ public struct MessageRepository: Sendable {
         try db.writer.read { try Self.fetchSnapshot($0, id: id) }
     }
 
-    /// History, newest first, ordered by `(createdAt, id)` descending (server `listMessages`).
+    /// History, newest first, ordered by `(createdAt, id)` descending.
     /// - Parameters:
     ///   - contactId: only messages with this person.
     ///   - limit: clamped to 1...200 (default 50).
@@ -49,7 +49,7 @@ public struct MessageRepository: Sendable {
         try db.writer.read { try Self.fetchList($0, contactId: contactId, limit: limit, before: before) }
     }
 
-    /// `list` with the cursor given as a message id (server `before=<id>`); an unknown id means no
+    /// `list` with the cursor given as a message id; an unknown id means no
     /// cursor.
     public func list(contactId: String? = nil, limit: Int = 50, beforeId: String) throws -> [Message] {
         try db.writer.read { db in
@@ -60,7 +60,7 @@ public struct MessageRepository: Sendable {
     }
 
     /// Most recent messages with `contactId` that have an intent, excluding `excludeId`, oldest first
-    /// (prompt history; server `recentWithContact`).
+    /// (prompt history).
     public func recentWithContact(_ contactId: String, excluding excludeId: String, limit n: Int) throws -> [Message] {
         try db.writer.read { db in
             let rows = try MessageRow.fetchAll(
@@ -90,7 +90,7 @@ public struct MessageRepository: Sendable {
         }
     }
 
-    /// Deletes the message and its renders (server `deleteMessage`). Media files and rows go through
+    /// Deletes the message and its renders. Media files and rows go through
     /// `MediaStore.deleteForMessage` (call it first). Returns false when there was no such message.
     @discardableResult
     public func delete(_ id: String) throws -> Bool {
@@ -113,8 +113,7 @@ public struct MessageRepository: Sendable {
         try db.writer.write { try Self.insertRender($0, render) }
     }
 
-    /// Inserts the render and clears the message's pending render request in one transaction
-    /// (PLAN.md: "A render row is inserted atomically and then the pending request is cleared").
+    /// Inserts the render and clears the message's pending render request in one transaction.
     public func completeRender(_ render: Render) throws {
         let now = db.nowString()
         try db.writer.write { db in
@@ -209,7 +208,7 @@ public struct MessageRepository: Sendable {
         }
     }
 
-    /// Messages with a render request waiting (server `pendingAutoRenders`). Oldest first.
+    /// Messages with a render request waiting. Oldest first.
     public func pendingRenders() throws -> [MessageRow] {
         try db.writer.read { db in
             try MessageRow.fetchAll(db, sql: "SELECT * FROM messages WHERE pendingRenderJSON IS NOT NULL ORDER BY createdAt, id")

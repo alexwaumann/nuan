@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import TranslateCore
 
-// Ports of web/src/lib/progress.test.ts, intentPatch.test.ts and replyDefaults.test.ts, plus format.ts.
+// UI helpers in TranslateCore: progress stages, intent patches, reply defaults and display formatting.
 
 @Suite struct ProgressTests {
     let ploy = Sample.ploy

@@ -1,6 +1,5 @@
 {
   "fixture": "back-translation-prompts",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "backTranslationPrompt({ text, from, to, recipientName }): fromLang/toLang name the profiles; recipientName is absent when not given. An empty name counts as none."
   ],

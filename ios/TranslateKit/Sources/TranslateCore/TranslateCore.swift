@@ -1,7 +1,7 @@
 import Foundation
 
 // TranslateCore: models, validation, languages, tones, voices, defaults, prompts, schemas, provider
-// protocols and pure UI helpers. Foundation only; every public type is Sendable. See ios/PLAN.md.
+// protocols and pure UI helpers. Foundation only; every public type is Sendable.
 
 public enum TranslateCoreModule {
     public static let name = "TranslateCore"

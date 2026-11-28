@@ -21,7 +21,7 @@ public enum JobOutcome: Sendable, Equatable {
     case skipped
 }
 
-/// Lease timing (PLAN.md: 30 s, renewed every 10 s).
+/// Lease timing (by default 30 s, renewed every 10 s).
 public struct LeaseTiming: Sendable, Equatable {
     public var duration: TimeInterval
     public var renewInterval: TimeInterval

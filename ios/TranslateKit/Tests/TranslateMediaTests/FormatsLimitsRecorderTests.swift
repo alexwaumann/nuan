@@ -24,7 +24,7 @@ struct RequestSizeTests {
         #expect(MediaLimits.maxRequestBytes == Int(19.5 * 1024 * 1024))
     }
 
-    @Test func guardUsesTheServerWording() throws {
+    @Test func guardUsesTheTooLargeWording() throws {
         // 16 MB of audio is 21.3 MB of base64: over the limit.
         #expect(throws: MediaError("Request too large for the model (over 20 MB). Try a shorter recording.")) {
             try MediaLimits.checkRequestSize(audioByteCount: 16_000_000)

@@ -7,7 +7,7 @@ import TranslateStore
 import TranslateUI
 import UniformTypeIdentifiers
 
-/// The New tab (web Compose.tsx): Understand / Reply, the person, text or a recording or a file,
+/// The New tab: Understand / Reply, the person, text or a recording or a file,
 /// the reply controls, and the button that creates the message and opens it.
 struct ComposeView: View {
     @Environment(AppModel.self) private var model

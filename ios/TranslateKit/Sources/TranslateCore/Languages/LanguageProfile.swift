@@ -16,7 +16,7 @@ public struct RenderContext: Sendable, Hashable {
     }
 }
 
-/// One type per language (server/src/languages). Adding a language means adding a profile and
+/// One type per language. Adding a language means adding a profile and
 /// listing it in `Languages.all`; no other code may special-case a language.
 public protocol LanguageProfile: Sendable {
     var code: String { get }
@@ -42,7 +42,7 @@ extension LanguageProfile {
     public var info: LanguageInfo { LanguageInfo(code: code, name: name, nativeName: nativeName) }
 }
 
-/// Thrown by `Languages.require` (server wording).
+/// Thrown by `Languages.require`.
 public struct UnsupportedLanguageError: Error, LocalizedError, Sendable, Equatable {
     public var code: String
     public var message: String

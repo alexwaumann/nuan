@@ -35,7 +35,7 @@ public final class AppDatabase: Sendable {
     private let dataVersion = Mutex<Int>(0)
     private let darwin = Mutex<DarwinChannel?>(nil)
 
-    /// Lease duration (PLAN.md: leases are 30 s, renewed every 10 s).
+    /// Lease duration: leases are 30 s, renewed every 10 s.
     public static let leaseDuration: TimeInterval = 30
     public static let leaseRenewInterval: TimeInterval = 10
 

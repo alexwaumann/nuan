@@ -1,6 +1,5 @@
 {
   "fixture": "json-string",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "JSON.stringify(string): the escaping an ordered JSON writer must reproduce (\"/\" and non-ASCII stay literal; controls below 0x20 use short escapes or lowercase \\u00xx)."
   ],

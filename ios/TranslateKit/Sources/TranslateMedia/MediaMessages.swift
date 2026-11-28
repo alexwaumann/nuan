@@ -1,9 +1,7 @@
 import Foundation
 import TranslateCore
 
-/// User-facing media wording. Copied word for word from the server (`server/src/http/app.ts`,
-/// `server/src/pipeline/index.ts`, `server/src/media/ffmpeg.ts`, `server/src/providers/gemini.ts`)
-/// plus the two iOS-only messages from ios/PLAN.md.
+/// User-facing media wording. Tests compare these strings exactly, so change them deliberately.
 public enum MediaMessages {
     /// `probe` could not read the file.
     public static let unreadable = "Could not read this file as audio or video (unsupported or corrupt format)."
@@ -26,9 +24,9 @@ public enum MediaMessages {
 
 /// Limits shared by the media helpers and the pipeline.
 public enum MediaLimits {
-    /// Peak below this (dBFS) means the track is effectively silent (server `SILENCE_DB`).
+    /// Peak below this (dBFS) means the track is effectively silent.
     public static let silenceThresholdDB: Double = -70
-    /// Largest request body the model accepts (server `MAX_REQUEST_BYTES`, 19.5 MiB).
+    /// Largest request body the model accepts (19.5 MiB).
     public static let maxRequestBytes = 20_447_232
     /// Allowance for everything in a request besides the audio: JSON envelope, system prompt, context.
     /// Generous on purpose; the Gemini client still checks the real body size.
@@ -51,7 +49,7 @@ public enum MediaLimits {
         return estimatedRequestBytes(audioByteCount: size, overheadBytes: overheadBytes)
     }
 
-    /// Throws the server's "too large" message when the estimated body is over the limit.
+    /// Throws the "too large" message when the estimated body is over the limit.
     public static func checkRequestSize(
         audioByteCount: Int, overheadBytes: Int = defaultRequestOverheadBytes
     ) throws(MediaError) {
@@ -60,7 +58,7 @@ public enum MediaLimits {
         }
     }
 
-    /// Throws the server's "too large" message when the file would make the body too large.
+    /// Throws the "too large" message when the file would make the body too large.
     public static func checkRequestSize(
         audioFile: URL, overheadBytes: Int = defaultRequestOverheadBytes
     ) throws {
@@ -68,7 +66,7 @@ public enum MediaLimits {
         try checkRequestSize(audioByteCount: size, overheadBytes: overheadBytes)
     }
 
-    /// Throws the server's silent-track message when `peakDBFS` is below -70 dBFS.
+    /// Throws the silent-track message when `peakDBFS` is below -70 dBFS.
     public static func checkNotSilent(peakDBFS: Double) throws(MediaError) {
         if peakDBFS < silenceThresholdDB { throw MediaError(MediaMessages.silent) }
     }

@@ -3,8 +3,7 @@ import GRDB
 import TranslateCore
 
 // TranslateStore: the GRDB database shared by the app and the share extension, its repositories,
-// observation, cross-process leases, MediaStore, KeychainStore and AppPaths. See ios/PLAN.md
-// ("Persistence", "Jobs, suspension, recovery").
+// observation, cross-process leases, MediaStore, KeychainStore and AppPaths.
 
 public enum TranslateStoreModule {
     public static let name = "TranslateStore"
@@ -17,12 +16,12 @@ public enum TranslateStoreModule {
     }
 }
 
-/// A store failure with user-facing wording (server `HttpError` messages where they exist).
+/// A store failure with user-facing wording.
 public struct StoreError: Error, LocalizedError, Sendable, Equatable {
     public enum Kind: String, Sendable, Equatable {
-        /// The input is invalid (server 400).
+        /// The input is invalid.
         case invalid
-        /// The row does not exist (server 404).
+        /// The row does not exist.
         case notFound
     }
 

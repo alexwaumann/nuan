@@ -6,14 +6,14 @@ import TranslateGemini
 import TranslateMedia
 import TranslateStore
 
-/// Tunables (defaults are the server's and PLAN.md's values).
+/// Tunables.
 public struct PipelineOptions: Sendable, Equatable {
     /// Leave a message resumable instead of failing it when the network is offline (the share
     /// extension: "The message is saved; it will finish when you open Nuan").
     public var deferWhenOffline: Bool
-    /// Messages of prompt history (server `HISTORY_SIZE`).
+    /// Messages of prompt history.
     public var historySize: Int
-    /// Rough guard for the TTS input limit, in UTF-16 units (server `MAX_TTS_CHARS`).
+    /// Rough guard for the TTS input limit, in UTF-16 units.
     public var maxSpeechCharacters: Int
     public var maxConcurrentJobs: Int
     public var lease: LeaseTiming
@@ -54,7 +54,7 @@ public struct RecoveryReport: Sendable, Equatable {
     }
 }
 
-/// The message pipeline (port of server/src/pipeline/index.ts) plus the user actions the UI calls.
+/// The message pipeline plus the user actions the UI calls.
 ///
 /// One job per message runs, in order: ingest when `pendingInputPath` is set, understand while the
 /// status is still in flight, render when `pendingRenderJSON` is set. Every stage writes its result
@@ -115,14 +115,14 @@ public final class Pipeline: Sendable {
 
     // MARK: - Actions
 
-    /// Creates a message and starts its job (server POST /api/messages).
+    /// Creates a message and starts its job.
     ///
     /// - Parameters:
-    ///   - input: direction, optional languages (derived like the server), person, text and, for
+    ///   - input: direction, optional languages (see `Defaults.langs`), person, text and, for
     ///     replies, tone / formality / audio (resolved at render time).
     ///   - file: audio or video to translate. A file inside `paths.inbox` is taken over (and deleted
     ///     when creation fails); a file elsewhere is copied into Inbox first.
-    /// - Throws: `PipelineError` (`.invalid`) or `MediaError` with the server's wording, before
+    /// - Throws: `PipelineError` (`.invalid`) or `MediaError` with user-facing wording, before
     ///   anything is stored.
     @discardableResult
     public func createMessage(_ input: CreateMessageInput, file: URL? = nil) async throws -> Message {
@@ -206,7 +206,7 @@ public final class Pipeline: Sendable {
         await runner.enqueue(messageId)
     }
 
-    /// Applies the user's edit to the intent (server PATCH /intent). Returns the updated message.
+    /// Applies the user's edit to the intent. Returns the updated message.
     @discardableResult
     public func patchIntent(_ messageId: String, _ patch: IntentPatch) throws -> Message {
         let patchIssues = IntentPatch.issues(in: try JSONValue(encoding: patch))
@@ -230,7 +230,7 @@ public final class Pipeline: Sendable {
         return try database.messages.get(messageId) ?? message
     }
 
-    /// Asks for a render (server POST /renders): stored as the pending render, then run by the job.
+    /// Asks for a render: stored as the pending render, then run by the job.
     /// Observe the message for the result; a failure lands in `message.error`.
     public func requestRender(_ messageId: String, _ request: RenderRequest) async throws {
         guard let row = try database.messages.row(messageId) else {
@@ -251,7 +251,7 @@ public final class Pipeline: Sendable {
     }
 
     /// Cancels the message's job, waits for it, then removes its media files, its pending input and
-    /// its rows (server DELETE /api/messages/:id).
+    /// its rows.
     public func deleteMessage(_ messageId: String) async throws {
         guard try database.messages.row(messageId) != nil else {
             throw PipelineError(.notFound, PipelineMessages.messageNotFound)
@@ -350,7 +350,7 @@ public final class Pipeline: Sendable {
         }
     }
 
-    /// Retention (PLAN.md): media older than `retentionDays` is purged (text stays) and Inbox/Tmp
+    /// Retention: media older than `retentionDays` is purged (text stays) and Inbox/Tmp
     /// entries older than 6 hours are removed. Runs at most hourly unless `force` (use force when
     /// the setting changes). Returns the number of media files purged, or nil when skipped.
     @discardableResult
@@ -469,7 +469,7 @@ public final class Pipeline: Sendable {
         } catch {
             try? fm.removeItem(at: scratch)
             if isCancellation(error) { throw CancellationError() }
-            // Like the server, the original goes even when extraction fails.
+            // The original goes even when extraction fails.
             try? fm.removeItem(at: input)
             _ = try? database.messages.update(id) { $0.pendingInputPath = nil }
             throw error
@@ -502,7 +502,7 @@ public final class Pipeline: Sendable {
         try MediaLimits.checkRequestSize(audioFile: allocation.url)
     }
 
-    /// Stage 1 (server `understand`).
+    /// Stage 1: understand the message.
     private func understand(_ row: MessageRow) async throws {
         let id = row.id
         _ = try database.messages.update(id) {
@@ -550,7 +550,7 @@ public final class Pipeline: Sendable {
         state.withLock { $0.smart[id] = nil }
     }
 
-    /// The pending render: the automatic one (server `autoRender`) or a manual one.
+    /// The pending render: the automatic one or a manual one.
     private func renderPending(_ row: MessageRow, _ context: JobContext) async throws {
         let id = row.id
         guard let pending = PendingRender.of(row) else {
@@ -578,7 +578,7 @@ public final class Pipeline: Sendable {
         }
     }
 
-    /// Stages 2 and 3 (server `render`): draft, then back-translation + drift check in parallel with
+    /// Stages 2 and 3: draft, then back-translation + drift check in parallel with
     /// speech. The render row is inserted and the pending request cleared in one transaction.
     func render(messageId id: String, request req: RenderRequest) async throws -> Render {
         guard let message = try database.messages.get(id) else {
@@ -739,7 +739,7 @@ public final class Pipeline: Sendable {
     // MARK: - Structured generation
 
     /// One structured call, validated; on invalid output (or "invalid JSON" / "no text" from the
-    /// provider) a single retry with the problem appended to the prompt (server `generateValidated`).
+    /// provider) a single retry with the problem appended to the prompt.
     public func generateValidated<T: ModelOutput>(_ type: T.Type, _ request: StructuredRequest) async throws -> T {
         var lastProblem = ""
         for attempt in 0..<2 {

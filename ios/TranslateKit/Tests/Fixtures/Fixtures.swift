@@ -1,7 +1,7 @@
 import Foundation
 
-/// Access to the shared test fixtures: `parity/` (golden files written by
-/// ios/scripts/export-parity-fixtures.ts) and `media/` (sample audio and video).
+/// Access to the shared test fixtures: `parity/` (golden files: expected prompts, schemas, speech
+/// text and other outputs, compared byte for byte) and `media/` (sample audio and video).
 public enum Fixtures {
     /// URL of a parity file, e.g. `parity("render-prompts")` or `parity("schemas/intent")`.
     public static func parity(_ name: String) -> URL {
@@ -13,7 +13,7 @@ public enum Fixtures {
         url("media/\(fileName)")
     }
 
-    /// Decodes a parity file with the common envelope `{ fixture, generatedBy, notes, cases }`.
+    /// Decodes a parity file with the common envelope `{ fixture, notes, cases }`.
     public static func parityCases<Input: Decodable & Sendable, Expected: Decodable & Sendable>(
         _ name: String, input: Input.Type = Input.self, expected: Expected.Type = Expected.self
     ) throws -> ParityFile<Input, Expected> {
@@ -31,7 +31,6 @@ public enum Fixtures {
 /// One golden file: named cases, each with its inputs and the expected output.
 public struct ParityFile<Input: Decodable & Sendable, Expected: Decodable & Sendable>: Decodable, Sendable {
     public let fixture: String
-    public let generatedBy: String
     public let notes: [String]
     public let cases: [ParityCase<Input, Expected>]
 }
@@ -42,14 +41,14 @@ public struct ParityCase<Input: Decodable & Sendable, Expected: Decodable & Send
     public let name: String
     public let input: Input
     public let expected: Expected
-    /// The TypeScript output had a lone UTF-16 surrogate, replaced by U+FFFD in `expected`.
+    /// The raw output had a lone UTF-16 surrogate, replaced by U+FFFD in `expected`.
     public let loneSurrogateReplaced: Bool?
 
     /// Shown by Swift Testing for parameterized cases.
     public var description: String { name }
 }
 
-/// `{ system, prompt }` as returned by the TypeScript prompt builders.
+/// `{ system, prompt }` as returned by the prompt builders.
 public struct ExpectedPrompt: Decodable, Sendable, Equatable {
     public let system: String
     public let prompt: String

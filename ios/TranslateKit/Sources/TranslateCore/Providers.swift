@@ -1,9 +1,8 @@
 import Foundation
 
-// Provider seams (port of server/src/providers/types.ts). The pipeline only talks to these
-// protocols; TranslateGemini holds the reasoning implementation and Gemini speech, TranslateElevenLabs
-// the optional ElevenLabs speech. This file is a frozen interface
-// shared by several work packages: do not change signatures without coordinating.
+// Provider seams. The pipeline only talks to these protocols; TranslateGemini holds the reasoning
+// implementation and Gemini speech, TranslateElevenLabs the optional ElevenLabs speech. Several
+// modules and the fake providers implement them, so signature changes ripple widely.
 
 public struct AudioInput: Sendable, Equatable {
     /// A compact audio file on disk. Read in chunks; never loaded whole by the client.
@@ -58,7 +57,7 @@ public protocol ReasoningProvider: Sendable {
     var id: String { get }
     /// Returns the model's JSON object as UTF-8 JSON text (unvalidated; callers decode and validate).
     /// Throws `ProviderError` with a message containing "invalid JSON" or "no text" when the
-    /// output is not a JSON object, as the server does.
+    /// output is not a JSON object.
     func generateJSON(_ request: StructuredRequest) async throws -> Data
 }
 
@@ -102,7 +101,7 @@ public struct ProviderError: Error, LocalizedError, Sendable, Equatable {
     public var errorDescription: String? { message }
 }
 
-/// Media failures with user-facing wording (port of MediaError in server/src/media/ffmpeg.ts).
+/// Media failures with user-facing wording (see `MediaMessages` in TranslateMedia).
 public struct MediaError: Error, LocalizedError, Sendable, Equatable {
     public var message: String
 

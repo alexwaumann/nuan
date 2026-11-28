@@ -7,7 +7,7 @@ import TranslateTestSupport
 
 @Suite("Wording")
 struct WordingTests {
-    @Test func actLabelsFollowTheWebTable() {
+    @Test func actLabelsDependOnWhose() {
         #expect(IntentWording.actLabel(.inform, .theirs) == "Telling you")
         #expect(IntentWording.actLabel(.inform, .mine) == "Telling them")
         #expect(IntentWording.actLabel(.request, .theirs) == "Asking you to")
@@ -152,7 +152,7 @@ struct IntentEditorModelTests {
         #expect(await m.save { _ in true } == .unchanged)
     }
 
-    @Test func emptyGistIsRejectedWithWebWording() async {
+    @Test func emptyGistIsRejectedWithItsWording() async {
         let m = IntentEditorModel(intent: PreviewData.thaiVoiceIntent, whose: .theirs)
         m.draft.gist = "   "
         #expect(await m.save { _ in true } == .invalid)
@@ -222,7 +222,7 @@ struct IntentEditorModelTests {
 
 @Suite("Sharing")
 struct ShareTests {
-    @Test func fileNamesFollowTheWeb() {
+    @Test func fileNamesUseToneAndRenderId() {
         let r = PreviewData.replyRender
         #expect(RenderShare.baseName(r) == "reply-affectionate-r_8f2c")
         #expect(RenderShare.audioFileName(r) == "reply-affectionate-r_8f2c.m4a")

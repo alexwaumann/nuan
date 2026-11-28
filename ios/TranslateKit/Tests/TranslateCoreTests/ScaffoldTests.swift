@@ -3,15 +3,15 @@ import Testing
 import TranslateCore
 import TranslateTestSupport
 
-/// WP0 smoke tests: the module builds, its schema resources ship, and they match the parity copies.
+/// Smoke tests: the module builds, its schema resources ship, and they match the golden copies.
 @Suite struct ScaffoldTests {
     @Test(arguments: ["intent", "render", "back-translation", "drift"])
-    func schemaResourceMatchesParityFixture(name: String) throws {
+    func schemaResourceMatchesGoldenCopy(name: String) throws {
         let shipped = try #require(TranslateCoreModule.schemaURL(name))
         #expect(try Data(contentsOf: shipped) == Data(contentsOf: Fixtures.parity("schemas/\(name)")))
     }
 
-    @Test func parityFilesDecode() throws {
+    @Test func goldenFilesDecode() throws {
         let tts = try Fixtures.parityCases("tts-style", input: [String: String].self, expected: String.self)
         #expect(tts.cases.count == 32)
         let prompts = try Fixtures.parityCases("back-translation-prompts", input: AnyInput.self, expected: ExpectedPrompt.self)

@@ -5,7 +5,7 @@ public struct GeminiModels: Sendable, Equatable, Codable {
     public static let defaultReasoningSmart = "gemini-4-neon"
     public static let defaultTTS = "gemini-3.8-flash-tts"
 
-    /// The server's defaults (server/src/config.ts).
+    /// The built-in model ids, used until the owner overrides them.
     public static let defaults = GeminiModels()
 
     public var reasoning: String

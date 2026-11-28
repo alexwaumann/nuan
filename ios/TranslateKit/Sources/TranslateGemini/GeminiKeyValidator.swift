@@ -1,7 +1,7 @@
 import Foundation
 import TranslateCore
 
-/// Outcome of checking a key during onboarding or from Settings > Test (ios/PLAN.md, "Onboarding and key").
+/// Outcome of checking a key during onboarding or from Settings > Test.
 public enum KeyValidationResult: Sendable, Equatable {
     case valid
     /// The key works but is over its rate limit; save it anyway.

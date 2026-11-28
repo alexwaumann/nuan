@@ -1,7 +1,6 @@
 import Foundation
 
-// Model output shapes (server/src/pipeline/schemas.ts) and the frozen JSON Schemas sent as the
-// response format.
+// Model output shapes and the frozen JSON Schemas sent as the response format.
 
 /// Stage 2 output: the rendered message.
 public struct RenderDraft: ModelOutput, Codable, Hashable {
@@ -46,7 +45,8 @@ public struct DriftCheck: ModelOutput, Codable, Hashable {
     public static let validationShape: ValidationShape = .object([.init("driftNotes", .array(.string()))])
 }
 
-/// The four model JSON Schemas, shipped as resources frozen from the TypeScript (`Resources/Schemas`).
+/// The four model JSON Schemas, shipped as frozen resources (`Resources/Schemas`). Tests check them
+/// against the validation shapes and the golden copies in Tests/Fixtures/parity/schemas.
 public enum ModelSchema: String, CaseIterable, Sendable {
     /// Intent, with `suggestedTone` required (the model must always pick one).
     case intent

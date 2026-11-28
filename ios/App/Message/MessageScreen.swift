@@ -5,7 +5,7 @@ import TranslatePipeline
 import TranslateStore
 import TranslateUI
 
-/// One message (web MessageView.tsx): progress, errors, the meaning, the reply versions with
+/// One message: progress, errors, the meaning, the reply versions with
 /// their controls, the original recording, and "Reply to this".
 struct MessageScreen: View {
     let messageId: String

@@ -32,7 +32,7 @@ extension EnvironmentValues {
     @Entry public var clipboard: ClipboardAction = .system
 }
 
-/// Copy with a brief "Copied" confirmation (web CopyButton.tsx).
+/// Copy with a brief "Copied" confirmation.
 public struct CopyButton: View {
     /// How prominent the button is.
     public enum Prominence: Sendable {
@@ -44,7 +44,7 @@ public struct CopyButton: View {
         case small
     }
 
-    /// How long "Copied" stays (web `useFlash` default).
+    /// How long "Copied" stays.
     public static let confirmationDuration: Duration = .milliseconds(1800)
 
     private let text: String

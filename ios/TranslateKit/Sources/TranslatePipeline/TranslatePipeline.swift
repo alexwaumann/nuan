@@ -5,8 +5,7 @@ import TranslateStore
 
 // TranslatePipeline: the message pipeline (ingest -> understand -> render), the job runner with
 // cross-process leases, recovery, the user actions the UI calls, fake providers for tests/previews,
-// and the `AppEnvironment` factory used by the app and the share extension. See ios/PLAN.md
-// ("Jobs, suspension, recovery").
+// and the `AppEnvironment` factory used by the app and the share extension.
 
 public enum TranslatePipelineModule {
     public static let name = "TranslatePipeline"

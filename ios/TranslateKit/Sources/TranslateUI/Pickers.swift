@@ -1,7 +1,7 @@
 import SwiftUI
 import TranslateCore
 
-// Pickers as the web app has them (web Pickers.tsx): menus with the current value as their label.
+// Pickers: menus with the current value as their label.
 // Each takes a title for VoiceOver and Forms; `ReplyControlsView` lays out the reply controls.
 
 /// The tone options: "Auto" first, then the eight presets (no emoji).
@@ -304,7 +304,7 @@ public struct ReplyControlsView: View {
     }
 }
 
-/// A small label above a menu, the menu drawn as a full-width field (web `.field` + `.select`).
+/// A small label above a menu, the menu drawn as a full-width field.
 public struct LabeledField<Content: View>: View {
     private let label: String
     private let content: Content

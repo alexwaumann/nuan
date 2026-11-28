@@ -5,8 +5,8 @@ import TranslateElevenLabs
 import TranslateGemini
 
 /// A scriptable, deterministic `ReasoningProvider` for tests, previews and the app's
-/// `-UseFakeProviders` UI-test mode. Unscripted calls answer with valid sample outputs (the server
-/// test helpers' `fakeProviders`), keyed by `StructuredRequest.label`.
+/// `-UseFakeProviders` UI-test mode. Unscripted calls answer with valid sample outputs, keyed by
+/// `StructuredRequest.label`.
 public final class FakeReasoning: ReasoningProvider {
     public enum Step: Sendable {
         /// The built-in valid sample for the label.
@@ -35,9 +35,9 @@ public final class FakeReasoning: ReasoningProvider {
 
     /// - Parameters:
     ///   - delay: how long every call takes (cancellable).
-    ///   - suggestedTone: the sample intent's `suggestedTone` (nil, like the server's fake).
+    ///   - suggestedTone: the sample intent's `suggestedTone` (nil by default).
     ///   - englishRenders: renders into English answer with an English sample instead of the Thai
-    ///     one (the app's UI-test mode, to hear English speech); off for the parity tests.
+    ///     one (the app's UI-test mode, to hear English speech); off for the pipeline tests.
     public init(delay: Duration? = nil, suggestedTone: ToneID? = nil, englishRenders: Bool = false) {
         state.withLock {
             $0.delay = delay
@@ -164,7 +164,7 @@ public final class FakeReasoning: ReasoningProvider {
         }
     }
 
-    /// `fakeIntent` from server/test/helpers.ts. The source language is the one the prompt expects,
+    /// A valid sample intent. The source language is the one the prompt expects,
     /// and the transcript is the message text when there is one.
     public static func sampleIntent(for request: StructuredRequest, suggestedTone: ToneID? = nil) -> Intent {
         let expected = request.system.firstMatch(of: #/\(expected "([A-Za-z-]+)"\)/#).map { String($0.1) } ?? "th"

@@ -1,6 +1,6 @@
 import Foundation
 
-/// How unset message and render options are resolved (server/src/defaults.ts and web replyDefaults.ts).
+/// How unset message and render options are resolved.
 public enum Defaults {
     /// Source/target language for a new message when not given. "understand": their language ->
     /// the owner's; "reply": the owner's -> theirs. The contact's language beats `settings.otherLang`.

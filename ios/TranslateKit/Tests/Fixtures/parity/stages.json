@@ -1,9 +1,8 @@
 {
   "fixture": "stages",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
-    "stagesFor(message, renderPending) from web/src/lib/progress.ts. Only the fields stagesFor reads are given: hasIntent (intent != null), hasRenders (renders.length > 0), hasAudioMedia (audioMediaId != null).",
-    "status and stage key use the TypeScript spellings (extracting_audio)."
+    "Progress.stages(message, renderPending). Only the fields it reads are given: hasIntent (intent != null), hasRenders (renders.length > 0), hasAudioMedia (audioMediaId != null).",
+    "status and stage key use the snake_case wire spellings (extracting_audio)."
   ],
   "cases": [
     {

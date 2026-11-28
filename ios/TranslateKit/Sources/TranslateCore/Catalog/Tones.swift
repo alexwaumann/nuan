@@ -1,6 +1,6 @@
 import Foundation
 
-/// A tone preset with its prompt and speech styles (server/src/tones.ts).
+/// A tone preset with its prompt and speech styles.
 public struct Tone: Sendable, Codable, Hashable, Identifiable {
     public var id: ToneID
     public var label: String
@@ -63,12 +63,12 @@ public enum Tones {
             ttsStyle: "clear and matter-of-fact, friendly, even pace"),
     ]
 
-    /// The tone for an id (server `getTone`).
+    /// The tone for an id; unknown ids fall back to the first tone.
     public static func tone(_ id: ToneID) -> Tone {
         all.first { $0.id == id } ?? all[0]
     }
 
-    /// Display data only (server `tonePresets`).
+    /// Display data only.
     public static var presets: [TonePreset] { all.map(\.preset) }
 
     /// Register descriptions shared by prompts (language-neutral).

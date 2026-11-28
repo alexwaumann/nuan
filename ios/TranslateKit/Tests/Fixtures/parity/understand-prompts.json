@@ -1,10 +1,9 @@
 {
   "fixture": "understand-prompts",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "understandPrompt(): input.sourceLang/ownerLang/targetLang name the LanguageProfiles passed as source/owner/target.",
     "Matrix: owner language (en, th) x direction x owner gender x contact (none / with origin / without origin) x text or audio, plus history cases.",
-    "history entries are full Message objects (TypeScript shape, includes connectorId); describeHistory only reads direction, inputText, intent.transcript, intent.gist and the last render's text."
+    "history entries are full Message objects (stored shape, includes a legacy connectorId); describeHistory only reads direction, inputText, intent.transcript, intent.gist and the last render's text."
   ],
   "cases": [
     {

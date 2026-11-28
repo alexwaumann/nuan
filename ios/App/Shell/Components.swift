@@ -2,7 +2,7 @@ import SwiftUI
 import TranslateCore
 import TranslateUI
 
-/// Secondary small text under a field (web `.hint`).
+/// Secondary small text under a field.
 struct HintText: View {
     var text: String
     init(_ text: String) { self.text = text }
@@ -15,7 +15,7 @@ struct HintText: View {
     }
 }
 
-/// Small uppercase section title (web `.eyebrow`), a heading for VoiceOver.
+/// Small uppercase section title, a heading for VoiceOver.
 struct Eyebrow: View {
     var text: String
     init(_ text: String) { self.text = text }
@@ -29,7 +29,7 @@ struct Eyebrow: View {
     }
 }
 
-/// A switch with a second line under its label (web `Toggle` with `hint`).
+/// A switch with a second line under its label.
 struct HintToggle: View {
     var title: String
     var hint: String?
@@ -75,7 +75,7 @@ struct PrimaryButton: View {
 }
 
 extension SpeakerGender {
-    /// Contact form labels (web Contacts.tsx `GENDER_LABEL`).
+    /// Contact form labels.
     var contactLabel: String {
         switch self {
         case .female: "Female"
@@ -84,7 +84,7 @@ extension SpeakerGender {
         }
     }
 
-    /// Settings labels (web Settings.tsx).
+    /// Settings labels.
     var ownerLabel: String {
         switch self {
         case .female: "Female"
@@ -95,7 +95,7 @@ extension SpeakerGender {
 }
 
 extension RelativeAge {
-    /// Web Contacts.tsx `AGE_LABEL`.
+    /// Contact form labels.
     var label: String {
         switch self {
         case .older: "Older"

@@ -5,14 +5,14 @@ import os
 /// Supplies the API key for one request (read from the Keychain each time). nil or empty means no key.
 public typealias GeminiKeyProvider = @Sendable () async throws -> String?
 
-/// Thin client for the Interactions API (port of `GeminiClient` in server/src/providers/gemini.ts).
+/// Thin client for the Gemini Interactions API.
 ///
 /// The request body is written to a temp file (audio base64-encoded in chunks) and sent with
 /// `upload(for:fromFile:)`, so a 20 MB body is never held in memory. Never logs request bodies,
 /// responses or the key, and the key never appears in an error message.
 public final class GeminiClient: Sendable {
     public static let interactionsURL = URL(string: "https://generativelanguage.googleapis.com/v1beta/interactions")!
-    /// Same limit as the server: 19.5 MB of JSON.
+    /// Largest request body sent: 19.5 MB of JSON.
     public static let maxRequestBytes = Int(19.5 * 1024 * 1024)
     public static let defaultRetryDelays: [Duration] = [.milliseconds(1500), .seconds(4)]
     /// A `Retry-After` longer than this is ignored and the normal delay is used.
@@ -116,7 +116,7 @@ public final class GeminiClient: Sendable {
             throw AttemptFailure.http(status: status, body: raw, response: response, label: label, key: key)
         }
         guard let json = try? JSONDecoder().decode(InteractionResponse.self, from: raw) else {
-            // A 200 that isn't JSON: the server's JSON.parse throws a non-ProviderError, which it retries.
+            // A 200 that isn't JSON is treated as a transient failure and retried.
             throw AttemptFailure(ProviderError("Model API returned an unreadable response (\(label))", retryable: true), logCode: "unreadable")
         }
         if let s = json.status, s != "completed" {
@@ -237,7 +237,7 @@ extension URLError {
 }
 
 extension URLError.Code {
-    /// A readable name for messages, like the server's `err.name`.
+    /// A readable name for the error, used in messages.
     var name: String {
         switch self {
         case .secureConnectionFailed: return "secure connection failed"

@@ -1,6 +1,5 @@
 {
   "fixture": "schemas-compact",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "expected is JSON.stringify(schema) with no whitespace: the exact bytes the API request embeds as response_format."
   ],

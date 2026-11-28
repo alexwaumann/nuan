@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 import TranslateCore
 
-/// `media` rows (server `Store` media methods).
+/// `media` rows.
 public struct MediaRepository: Sendable {
     let db: AppDatabase
 
@@ -44,7 +44,7 @@ public struct MediaRepository: Sendable {
     }
 }
 
-/// Media files under `AppPaths.media` (port of server/src/media/store.ts). Rows store paths
+/// Media files under `AppPaths.media`. Rows store paths
 /// relative to `Media/` ("audio/<id>.m4a"), so a restored container still resolves.
 public struct MediaStore: Sendable {
     public let paths: AppPaths
@@ -76,7 +76,7 @@ public struct MediaStore: Sendable {
         public var kind: MediaKind
     }
 
-    /// Mime type by extension (server `EXT_MIME`).
+    /// Mime type by extension.
     public static func mime(forExtension ext: String) -> String {
         switch ext.lowercased() {
         case "m4a": "audio/mp4"
@@ -114,7 +114,7 @@ public struct MediaStore: Sendable {
         return Resolved(id: row.id, url: url, mime: row.mime, size: size, kind: row.kind)
     }
 
-    /// Removes every file and row of a message (server `deleteForMessage`).
+    /// Removes every file and row of a message.
     public func deleteForMessage(_ messageId: String) throws {
         for row in try db.mediaRows.forMessage(messageId) {
             try? FileManager.default.removeItem(at: paths.media.appending(path: row.file, directoryHint: .notDirectory))
@@ -147,7 +147,7 @@ public struct MediaStore: Sendable {
 
     // MARK: Retention
 
-    /// Retention (server `sweep`): media files whose row is older than `retentionDays` are removed
+    /// Retention: media files whose row is older than `retentionDays` are removed
     /// and their rows marked purged (0 keeps everything; text stays). `Inbox`/`Tmp` entries older
     /// than 6 hours always go, except an `Inbox` file a message still waits to ingest. Returns
     /// the number of media files purged.

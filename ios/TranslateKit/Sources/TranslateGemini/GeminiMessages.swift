@@ -1,8 +1,7 @@
 import TranslateCore
 
 /// User-facing wording that callers may need to recognise (the share extension shows its own text
-/// for a missing key and for offline). Other messages are built inline and match
-/// server/src/providers/gemini.ts.
+/// for a missing key and for offline). Other messages are built inline in `GeminiClient`.
 public enum GeminiMessages {
     public static let missingKey = "Add your Gemini API key in Settings first."
     public static let rejectedKey = "Your Gemini API key was rejected. Update it in Settings."

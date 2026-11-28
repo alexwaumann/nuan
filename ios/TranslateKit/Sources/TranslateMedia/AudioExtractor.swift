@@ -23,7 +23,7 @@ public struct AudioExtraction: Sendable, Equatable {
     /// Below -70 dBFS.
     public var isSilent: Bool { peakDBFS < MediaLimits.silenceThresholdDB }
 
-    /// Throws the server's silent-track message.
+    /// Throws `MediaMessages.silent` when the track is effectively silent.
     public func checkNotSilent() throws(MediaError) {
         try MediaLimits.checkNotSilent(peakDBFS: peakDBFS)
     }

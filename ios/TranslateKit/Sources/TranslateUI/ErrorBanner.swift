@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// An error with an optional retry button (web ErrorBox.tsx).
+/// An error with an optional retry button.
 public struct ErrorBanner: View {
     private let message: String
     private let retryLabel: String

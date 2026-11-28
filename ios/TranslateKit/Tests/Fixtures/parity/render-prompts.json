@@ -1,6 +1,5 @@
 {
   "fixture": "render-prompts",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "renderPrompt(): input.ownerLang/targetLang name the LanguageProfiles passed as owner/target.",
     "Matrix: owner language x speaker gender x register x contact (none / with origin / without origin); tone rotates through every ToneId; the intent alternates between the owner's language and the target language.",

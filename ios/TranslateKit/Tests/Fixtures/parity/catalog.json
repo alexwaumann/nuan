@@ -1,6 +1,5 @@
 {
   "fixture": "catalog",
-  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
   "notes": [
     "Static data the Swift port must reproduce: tones (in order; the first is the fallback), register descriptions, speech tags, voices, defaults, language profile texts."
   ],

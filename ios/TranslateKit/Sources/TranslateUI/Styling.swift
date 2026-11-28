@@ -37,11 +37,11 @@ public enum Palette {
         #endif
     }
 
-    /// Text and icons on a warning background (web `--warn-ink`).
+    /// Text and icons on a warning background.
     public static let warnInk = dynamic(light: (0x6E, 0x46, 0x00), dark: (0xF2, 0xCD, 0x86))
-    /// Warning background (web `--warn-bg`).
+    /// Warning background.
     public static let warnBackground = dynamic(light: (0xFB, 0xF0, 0xDA), dark: (0x35, 0x2A, 0x15))
-    /// Warning border (web `--warn-line`).
+    /// Warning border.
     public static let warnLine = dynamic(light: (0xEC, 0xD2, 0x9C), dark: (0x5C, 0x47, 0x20))
     /// Recording indicator.
     public static let recording = Color.red
@@ -98,7 +98,7 @@ extension View {
 
 // MARK: - Section title ("eyebrow")
 
-/// Small uppercase section title (web `.eyebrow`). A heading for VoiceOver.
+/// Small uppercase section title. A heading for VoiceOver.
 struct SectionTitle: View {
     var text: String
 
@@ -115,7 +115,7 @@ struct SectionTitle: View {
 
 // MARK: - Chips and tags
 
-/// A rounded chip (web `.chip`).
+/// A rounded chip.
 struct Chip: View {
     enum Style { case normal, quiet, warn }
 
@@ -144,7 +144,7 @@ struct Chip: View {
     }
 }
 
-/// A small accent label (web `.tag`); `quiet` is the grey variant.
+/// A small accent label; `quiet` is the grey variant.
 struct Tag: View {
     var text: String
     var quiet: Bool = false
@@ -159,7 +159,7 @@ struct Tag: View {
     }
 }
 
-/// A bulleted list (web `.notes`). `marker` replaces the bullet (cultural notes use "✦").
+/// A bulleted list. `marker` replaces the bullet (cultural notes use "✦").
 struct BulletList: View {
     var items: [String]
     var marker: String = "•"
@@ -182,7 +182,7 @@ struct BulletList: View {
     }
 }
 
-/// A line with a warning symbol (web `.inline-warning`).
+/// A line with a warning symbol.
 struct InlineWarning: View {
     var text: String
 
@@ -201,7 +201,7 @@ struct InlineWarning: View {
     }
 }
 
-/// Secondary small text (web `.hint`).
+/// Secondary small text.
 struct Hint: View {
     var text: String
 

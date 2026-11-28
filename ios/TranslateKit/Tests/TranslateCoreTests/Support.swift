@@ -33,7 +33,7 @@ func fixtureJSON(_ name: String) throws -> JSONValue {
     try JSONValue(parsing: Data(contentsOf: Fixtures.parity(name)))
 }
 
-// MARK: - Sample data (ports of web/mock/data.ts pieces used by the web tests)
+// MARK: - Sample data
 
 enum Sample {
     static let replyIntent = Intent(
@@ -90,7 +90,7 @@ enum Sample {
         id: "c1", name: "Mew", lang: "th", gender: .female, relativeAge: .younger, relationship: "friend",
         origin: "Pattaya, originally from Udon Thani", defaultRegister: .casual, defaultWantAudio: true, notes: "")
 
-    /// The bare intent used by server/test/unit.test.ts.
+    /// A bare intent with almost nothing filled in.
     static let hiIntent = Intent(
         sourceLang: "en", transcript: "hi", tokens: [], gist: "hi", speechActs: [],
         emotion: .init(primary: "joy", intensity: 2, evidence: ""),

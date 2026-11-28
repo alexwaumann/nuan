@@ -33,7 +33,7 @@ public struct ValidationError: Error, LocalizedError, Sendable, Hashable {
     public var errorDescription: String? { summary }
 }
 
-/// The subset of zod used by the model-output schemas.
+/// A zod-style shape: the subset of zod's types and checks that the model-output types need.
 public indirect enum ValidationShape: Sendable {
     case string(minLength: Int? = nil)
     /// `z.number()`, optionally `.int()`, `.min()`, `.max()`.
@@ -162,7 +162,7 @@ extension ModelOutput {
     }
 }
 
-// MARK: - Shapes of the model-facing types (shared/src/index.ts, server/src/pipeline/schemas.ts)
+// MARK: - Shapes of the model-facing types
 
 extension SpeechAct {
     static let validationShape: ValidationShape = .object([

@@ -73,8 +73,8 @@ import TranslateCore
         #expect(resolved.url.path(percentEncoded: false).hasPrefix(moved.root.path(percentEncoded: false)))
     }
 
-    /// Server "retention sweep: removes old media files but keeps rows, never touches fresh ones;
-    /// 0 keeps forever".
+    /// Retention sweep: removes old media files but keeps rows, never touches fresh ones;
+    /// 0 keeps forever.
     @Test func retentionSweep() throws {
         let env = try TempEnv()
         let media = env.media
