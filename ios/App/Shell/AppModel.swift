@@ -176,6 +176,7 @@ final class AppModel {
         guard let env else { return }
         env.database.checkForExternalChanges()
         refreshKey()
+        continueSharedReply()
         Task {
             do {
                 let report = try await env.pipeline.recover()
@@ -290,6 +291,16 @@ final class AppModel {
         composeRequest = request
         newPath = []
         selectedTab = .new
+    }
+
+    /// The share extension's "Reply in Nuan": start a reply to the message it left a note about.
+    /// Called on every activation as well as for the nuan:// link, so it also works when the
+    /// extension could not open the app and the owner opened it by hand.
+    func continueSharedReply() {
+        guard phase == .ready, let env, let id = ReplyHandoff.take(from: env.paths) else { return }
+        env.database.checkForExternalChanges()
+        guard let message = try? env.database.messages.get(id) else { return }
+        compose(ComposeRequest(direction: .reply, contactId: message.contactId, replyTo: message.id))
     }
 
     func showHistory(contactId: String?) {

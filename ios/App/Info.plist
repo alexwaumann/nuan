@@ -6,6 +6,17 @@
 	<array>
 		<string>$(BUNDLE_PREFIX).nuan.pipeline.*</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(BUNDLE_PREFIX).nuan</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>nuan</string>
+			</array>
+		</dict>
+	</array>
 	<key>NuanAppGroup</key>
 	<string>group.$(BUNDLE_PREFIX).nuan</string>
 	<key>NuanKeychainGroup</key>

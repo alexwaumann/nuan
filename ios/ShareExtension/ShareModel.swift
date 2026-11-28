@@ -15,6 +15,7 @@ enum ShareWording {
     static let setup = "Nuan couldn't open its data. Open the Nuan app once, then try again."
     static let unreadable = "Nuan can't read what was shared. Share an audio file, a video or some text."
     static let saved = "Saved in History."
+    static let openAppYourself = "Open the Nuan app to write your reply. It will start with this message."
 }
 
 /// State and actions of the share sheet. Everything runs through the shared pipeline; the message
@@ -75,6 +76,8 @@ final class ShareModel {
     private(set) var deferred = false
     private(set) var actionError: String?
     private(set) var actionBusy = false
+    /// "Reply in Nuan" could not open the app; the owner is told to open it.
+    private(set) var appDidNotOpen = false
     /// Files for the latest render.
     private(set) var renderMedia = RenderMedia.none
 
@@ -387,6 +390,22 @@ final class ShareModel {
             }
         }
     }
+
+    // MARK: Reply in the app
+
+    /// Leaves the note the app reads to start a reply to this message. False when it could not.
+    func leaveReplyHandoff() -> Bool {
+        guard let env, let id = messageId else { return false }
+        do {
+            try ReplyHandoff.leave(messageId: id, in: env.paths)
+            return true
+        } catch {
+            actionError = "Couldn't hand this message to the Nuan app. Open it from History there."
+            return false
+        }
+    }
+
+    func noteAppDidNotOpen() { appDidNotOpen = true }
 
     /// The sheet is closing: stop observing, cancel the jobs (the message stays resumable and the
     /// app finishes it), drop an unused Inbox copy, suspend the database.

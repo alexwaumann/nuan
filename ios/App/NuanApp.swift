@@ -9,6 +9,8 @@ struct NuanApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                // The share extension's "Reply in Nuan" opens nuan://reply.
+                .onOpenURL { _ in model.continueSharedReply() }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {

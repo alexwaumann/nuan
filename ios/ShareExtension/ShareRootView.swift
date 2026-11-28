@@ -8,6 +8,8 @@ import TranslateUI
 struct ShareRootView: View {
     @Bindable var model: ShareModel
     var onClose: () -> Void
+    /// "Reply in Nuan": continue in the app with a reply to the understood message.
+    var onReplyInApp: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -32,7 +34,7 @@ struct ShareRootView: View {
             ComposeView(model: model)
         case .message:
             if let snapshot = model.snapshot {
-                MessageResultView(model: model, snapshot: snapshot)
+                MessageResultView(model: model, snapshot: snapshot, onReplyInApp: onReplyInApp)
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -223,6 +225,7 @@ private struct SharedItemCard: View {
 private struct MessageResultView: View {
     @Bindable var model: ShareModel
     var snapshot: MessageSnapshot
+    var onReplyInApp: () -> Void
 
     private var m: Message { snapshot.message }
     private var isReply: Bool { m.direction == .reply }
@@ -295,6 +298,28 @@ private struct MessageResultView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
             .animation(.default, value: m.status)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if !isReply, m.intent != nil, !working {
+                VStack(spacing: 8) {
+                    if model.appDidNotOpen {
+                        Text(ShareWording.openAppYourself)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .accessibilityIdentifier("share.openAppYourself")
+                    }
+                    Button(action: onReplyInApp) {
+                        Label("Reply in Nuan", systemImage: "arrowshape.turn.up.left")
+                            .frame(maxWidth: .infinity, minHeight: 32)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("share.replyInApp")
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 8)
+            }
         }
     }
 

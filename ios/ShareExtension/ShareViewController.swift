@@ -2,15 +2,19 @@ import SwiftUI
 import UIKit
 
 /// Share extension entry point (NSExtensionPrincipalClass). Hosts the SwiftUI sheet, hands it the
-/// shared attachments and handles the host's lifecycle. The extension never opens the app; "Done"
-/// closes the sheet and the message is already in History.
+/// shared attachments and handles the host's lifecycle. "Done" closes the sheet and the message is
+/// already in History; "Reply in Nuan" opens the app on a reply to it.
 final class ShareViewController: UIViewController {
     private let model = ShareModel()
     private var closed = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        let root = ShareRootView(model: model) { [weak self] in self?.close() }
+        let root = ShareRootView(model: model) { [weak self] in
+            self?.close()
+        } onReplyInApp: { [weak self] in
+            self?.replyInApp()
+        }
         let host = UIHostingController(rootView: root)
         addChild(host)
         host.view.frame = view.bounds
@@ -40,6 +44,26 @@ final class ShareViewController: UIViewController {
 
     @objc private func hostDidBecomeActive() {
         model.hostDidBecomeActive()
+    }
+
+    /// Leaves the note for the app, then asks the host application to open nuan://reply. Extensions
+    /// have no supported way to open their app, so this walks up to the host's UIApplication; when
+    /// that does not work the sheet stays and says to open Nuan, where the note still applies.
+    private func replyInApp() {
+        guard model.leaveReplyHandoff(), let url = URL(string: "nuan://reply") else { return }
+        var responder: UIResponder? = self
+        while let current = responder {
+            if let application = current as? UIApplication {
+                application.open(url, options: [:]) { [weak self] opened in
+                    Task { @MainActor in
+                        if opened { self?.close() } else { self?.model.noteAppDidNotOpen() }
+                    }
+                }
+                return
+            }
+            responder = current.next
+        }
+        model.noteAppDidNotOpen()
     }
 
     private func close() {
