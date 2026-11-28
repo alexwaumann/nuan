@@ -113,7 +113,7 @@ struct SettingsView: View {
             Button("Remove", role: .destructive) { removeKey() }
             Button("Keep", role: .cancel) {}
         } message: {
-            Text("Between can't read or write messages until you add a key again.")
+            Text("Nuan can't read or write messages until you add a key again.")
         }
     }
 

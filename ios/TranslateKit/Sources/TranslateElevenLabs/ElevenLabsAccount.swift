@@ -90,7 +90,7 @@ public struct ElevenLabsAccount: Sendable {
     public static let timeout: Duration = .seconds(20)
     /// A voice id that does not exist. Text to speech for it answers 404 (nothing generated, no
     /// credits) when the key may use text to speech, and "missing permission" when it may not.
-    static let probeVoiceID = "BetweenPermissionCheck0"
+    static let probeVoiceID = "NuanPermissionCheck0"
 
     let client: ElevenLabsClient
 

@@ -44,9 +44,9 @@ nonisolated final class ContinuedProcessingActivity: BackgroundActivity {
 
     private let state = Mutex(State())
     private let identifierPrefix: String
-    private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Between", category: "background")
+    private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Nuan", category: "background")
 
-    /// - Parameter identifierPrefix: "<bundle prefix>.between.pipeline"; each request gets
+    /// - Parameter identifierPrefix: "<bundle prefix>.nuan.pipeline"; each request gets
     ///   "<prefix>.<uuid>", covered by the wildcard in `BGTaskSchedulerPermittedIdentifiers`.
     init(identifierPrefix: String) {
         self.identifierPrefix = identifierPrefix

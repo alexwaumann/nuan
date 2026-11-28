@@ -3,8 +3,8 @@
 <plist version="1.0">
 <dict>
 	<!-- Read at runtime to find the shared container (ios/PLAN.md, Layout: App Group id). -->
-	<key>BetweenAppGroup</key>
-	<string>group.$(BUNDLE_PREFIX).between</string>
+	<key>NuanAppGroup</key>
+	<string>group.$(BUNDLE_PREFIX).nuan</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>

@@ -4,11 +4,11 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.$(BUNDLE_PREFIX).between</string>
+		<string>group.$(BUNDLE_PREFIX).nuan</string>
 	</array>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)$(BUNDLE_PREFIX).between.shared</string>
+		<string>$(AppIdentifierPrefix)$(BUNDLE_PREFIX).nuan.shared</string>
 	</array>
 </dict>
 </plist>

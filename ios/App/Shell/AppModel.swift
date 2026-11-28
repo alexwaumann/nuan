@@ -65,7 +65,7 @@ final class AppModel {
     @ObservationIgnored let activity: ContinuedProcessingActivity
     @ObservationIgnored let lifecycle: Lifecycle
     @ObservationIgnored private var observers: [Task<Void, Never>] = []
-    @ObservationIgnored private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Between", category: "app")
+    @ObservationIgnored private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Nuan", category: "app")
 
     init(options: LaunchOptions = .current) {
         self.options = options

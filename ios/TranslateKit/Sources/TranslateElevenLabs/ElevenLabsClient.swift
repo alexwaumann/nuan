@@ -18,7 +18,7 @@ public final class ElevenLabsClient: Sendable {
     let retryDelays: [Duration]
     let sleep: @Sendable (Duration) async throws -> Void
 
-    private static let log = Logger(subsystem: "between.TranslateElevenLabs", category: "client")
+    private static let log = Logger(subsystem: "nuan.TranslateElevenLabs", category: "client")
 
     /// - Parameters:
     ///   - configuration: session configuration; defaults to `.ephemeral` (tests inject a stub protocol).

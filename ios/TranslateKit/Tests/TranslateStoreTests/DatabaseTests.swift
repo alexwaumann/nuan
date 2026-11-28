@@ -49,11 +49,11 @@ import TranslateCore
     @Test func pathsLayoutAndBackupFlags() throws {
         let env = try TempEnv()
         let p = env.paths
-        #expect(p.root.path().hasSuffix("/Library/Application%20Support/Between/") || p.root.path(percentEncoded: false).hasSuffix("/Library/Application Support/Between/"))
+        #expect(p.root.path().hasSuffix("/Library/Application%20Support/Nuan/") || p.root.path(percentEncoded: false).hasSuffix("/Library/Application Support/Nuan/"))
         #expect(p.database.lastPathComponent == "app.db")
-        #expect(p.mediaSource.path(percentEncoded: false).hasSuffix("Between/Media/source/"))
-        #expect(p.mediaAudio.path(percentEncoded: false).hasSuffix("Between/Media/audio/"))
-        #expect(p.mediaCards.path(percentEncoded: false).hasSuffix("Between/Media/cards/"))
+        #expect(p.mediaSource.path(percentEncoded: false).hasSuffix("Nuan/Media/source/"))
+        #expect(p.mediaAudio.path(percentEncoded: false).hasSuffix("Nuan/Media/audio/"))
+        #expect(p.mediaCards.path(percentEncoded: false).hasSuffix("Nuan/Media/cards/"))
         let expected: [URL: Bool] = [
             p.root: false, p.media: false, p.mediaSource: false, p.mediaAudio: false,
             p.mediaCards: true, p.inbox: true, p.tmp: true, p.voiceSamples: true,

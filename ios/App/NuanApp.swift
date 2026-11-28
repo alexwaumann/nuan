@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct BetweenApp: App {
+struct NuanApp: App {
     @State private var model = AppModel()
     @Environment(\.scenePhase) private var scenePhase
 

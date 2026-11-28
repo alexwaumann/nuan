@@ -5,20 +5,20 @@ import TranslateGemini
 
 private let liveGeminiKey: String? = {
     let env = ProcessInfo.processInfo.environment
-    return (env["BETWEEN_LIVE_GEMINI_KEY"] ?? env["TEST_RUNNER_BETWEEN_LIVE_GEMINI_KEY"]).flatMap { $0.isEmpty ? nil : $0 }
+    return (env["NUAN_LIVE_GEMINI_KEY"] ?? env["TEST_RUNNER_NUAN_LIVE_GEMINI_KEY"]).flatMap { $0.isEmpty ? nil : $0 }
 }()
 
-/// Opt-in check against the real API. Runs only when `BETWEEN_LIVE_GEMINI_KEY` is set
-/// (for xcodebuild, export `TEST_RUNNER_BETWEEN_LIVE_GEMINI_KEY`). Optional overrides:
-/// `BETWEEN_LIVE_MODEL_REASONING`, `BETWEEN_LIVE_MODEL_TTS`.
-@Suite(.enabled(if: liveGeminiKey != nil, "set BETWEEN_LIVE_GEMINI_KEY to run"))
+/// Opt-in check against the real API. Runs only when `NUAN_LIVE_GEMINI_KEY` is set
+/// (for xcodebuild, export `TEST_RUNNER_NUAN_LIVE_GEMINI_KEY`). Optional overrides:
+/// `NUAN_LIVE_MODEL_REASONING`, `NUAN_LIVE_MODEL_TTS`.
+@Suite(.enabled(if: liveGeminiKey != nil, "set NUAN_LIVE_GEMINI_KEY to run"))
 struct LiveSmokeTests {
 
     static var models: GeminiModels {
         let env = ProcessInfo.processInfo.environment
         var m = GeminiModels.defaults
-        if let r = env["BETWEEN_LIVE_MODEL_REASONING"], !r.isEmpty { m.reasoning = r; m.reasoningSmart = r }
-        if let t = env["BETWEEN_LIVE_MODEL_TTS"], !t.isEmpty { m.tts = t }
+        if let r = env["NUAN_LIVE_MODEL_REASONING"], !r.isEmpty { m.reasoning = r; m.reasoningSmart = r }
+        if let t = env["NUAN_LIVE_MODEL_TTS"], !t.isEmpty { m.tts = t }
         return m
     }
 

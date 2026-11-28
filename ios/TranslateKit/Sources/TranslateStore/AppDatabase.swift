@@ -47,7 +47,7 @@ public final class AppDatabase: Sendable {
         var c = Configuration()
         c.busyMode = .timeout(5)
         c.observesSuspensionNotifications = true
-        c.label = "Between"
+        c.label = "Nuan"
         return c
     }
 
@@ -212,7 +212,7 @@ final class CommitObserver: TransactionObserver, @unchecked Sendable {
 final class DarwinChannel: Sendable {
     let name: String
     private let token = Mutex<Int32?>(nil)
-    private let queue = DispatchQueue(label: "Between.AppDatabase.darwin")
+    private let queue = DispatchQueue(label: "Nuan.AppDatabase.darwin")
 
     init(name: String) {
         self.name = name

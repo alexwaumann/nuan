@@ -25,7 +25,7 @@ final class TempEnv: @unchecked Sendable {
     init() throws {
         paths = AppPaths.temporary()
         try paths.prepare()
-        darwinName = "test.between.\(UUID().uuidString).db-changed"
+        darwinName = "test.nuan.\(UUID().uuidString).db-changed"
         db = try AppDatabase.open(paths: paths, darwinName: darwinName, clock: clock.closure)
     }
 

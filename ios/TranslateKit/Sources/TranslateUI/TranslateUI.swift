@@ -23,5 +23,5 @@ public struct ScaffoldPlaceholderView: View {
 }
 
 #Preview {
-    ScaffoldPlaceholderView(title: "Between")
+    ScaffoldPlaceholderView(title: "Nuan")
 }

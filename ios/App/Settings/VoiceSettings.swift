@@ -366,7 +366,7 @@ struct ElevenLabsKeySheet: View {
                     HintText(
                         replacing
                             ? "The new key replaces the one stored on this iPhone once ElevenLabs accepts it."
-                            : "Between uses your own ElevenLabs key only to voice replies. It is stored in this iPhone's Keychain and only sent to ElevenLabs."
+                            : "Nuan uses your own ElevenLabs key only to voice replies. It is stored in this iPhone's Keychain and only sent to ElevenLabs."
                     )
                     HStack(spacing: 10) {
                         SecureField("Paste your key", text: $key)

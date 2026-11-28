@@ -11,7 +11,7 @@ struct RootView: View {
             ProgressView()
         case .unavailable(let message):
             ContentUnavailableView {
-                Label("Between can't open its storage", systemImage: "externaldrive.badge.exclamationmark")
+                Label("Nuan can't open its storage", systemImage: "externaldrive.badge.exclamationmark")
             } description: {
                 Text(message)
             }

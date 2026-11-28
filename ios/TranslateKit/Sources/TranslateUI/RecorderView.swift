@@ -349,7 +349,7 @@ public struct PreviewRecorderError: Error, LocalizedError, Sendable {
 }
 
 #Preview("Mic denied") {
-    RecorderView(recorder: PreviewRecorder(phase: .failed(message: "Microphone access is off. Turn it on in Settings > Between > Microphone."))) { _, _ in }
+    RecorderView(recorder: PreviewRecorder(phase: .failed(message: "Microphone access is off. Turn it on in Settings > Nuan > Microphone."))) { _, _ in }
         .padding()
 }
 

@@ -15,7 +15,7 @@ final class Lifecycle {
     private let activity: ContinuedProcessingActivity
     private(set) var inBackground = false
     private var suspended = false
-    private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Between", category: "lifecycle")
+    private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Nuan", category: "lifecycle")
 
     init(activity: ContinuedProcessingActivity) {
         self.activity = activity

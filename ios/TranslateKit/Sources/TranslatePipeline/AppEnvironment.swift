@@ -125,8 +125,8 @@ public struct AppEnvironment: Sendable {
     /// Keychain key in the shared access group, and Gemini.
     ///
     /// - Parameters:
-    ///   - appGroup: "group.$(BUNDLE_PREFIX).between".
-    ///   - keychainAccessGroup: "$(AppIdentifierPrefix)$(BUNDLE_PREFIX).between.shared".
+    ///   - appGroup: "group.$(BUNDLE_PREFIX).nuan".
+    ///   - keychainAccessGroup: "$(AppIdentifierPrefix)$(BUNDLE_PREFIX).nuan.shared".
     public static func production(
         appGroup: String,
         keychainAccessGroup: String?,

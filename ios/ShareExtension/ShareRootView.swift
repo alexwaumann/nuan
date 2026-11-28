@@ -13,7 +13,7 @@ struct ShareRootView: View {
         NavigationStack {
             content
                 .background(Palette.pageBackground)
-                .navigationTitle("Between")
+                .navigationTitle("Nuan")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { closeButton }
         }
@@ -75,7 +75,7 @@ private struct BlockedView: View {
     private var title: String {
         switch blocker {
         case .noKey: "Gemini key needed"
-        case .setup: "Can't open Between"
+        case .setup: "Can't open Nuan"
         case .unreadable, .media: "Can't translate this"
         }
     }

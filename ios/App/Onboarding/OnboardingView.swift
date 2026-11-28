@@ -56,7 +56,7 @@ struct OnboardingView: View {
                     .accessibilityHidden(true)
                     .padding(.top, 40)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Between")
+                    Text("Nuan")
                         .font(.largeTitle.bold())
                     Text("Understand what people mean, and say what you mean back.")
                         .font(.title3)
@@ -91,7 +91,7 @@ struct OnboardingView: View {
                     Text("Your Gemini API key")
                         .font(.title.bold())
                         .accessibilityAddTraits(.isHeader)
-                    Text("Between uses your own key from Google AI Studio. It is stored in this iPhone's Keychain and only sent to Google.")
+                    Text("Nuan uses your own key from Google AI Studio. It is stored in this iPhone's Keychain and only sent to Google.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -24,7 +24,7 @@ public final class GeminiClient: Sendable {
     let retryDelays: [Duration]
     let sleep: @Sendable (Duration) async throws -> Void
 
-    private static let log = Logger(subsystem: "between.TranslateGemini", category: "client")
+    private static let log = Logger(subsystem: "nuan.TranslateGemini", category: "client")
 
     /// - Parameters:
     ///   - configuration: session configuration; defaults to `.ephemeral` (tests inject a stub protocol).

@@ -9,7 +9,7 @@ import TranslateStore
 /// providers when the fake-provider marker file is present (Debug builds only).
 ///
 /// Fake-provider marker: a file named `UseFakeProviders` in `AppPaths.root`
-/// (`<App Group>/Library/Application Support/Between/UseFakeProviders`). Extensions get no launch
+/// (`<App Group>/Library/Application Support/Nuan/UseFakeProviders`). Extensions get no launch
 /// arguments, so the app (launched with `-UseFakeProviders`) or a test script writes this file.
 /// It may be empty; each non-empty line is an option:
 ///
@@ -21,8 +21,8 @@ import TranslateStore
 /// Like the app's `-UseFakeProviders` mode, the key check still reads the real Keychain (the app's
 /// `-SkipOnboarding` stores a placeholder key there), so only the models are fake.
 nonisolated enum ShareEnvironment {
-    /// Info.plist key holding "group.$(BUNDLE_PREFIX).between".
-    static let appGroupInfoKey = "BetweenAppGroup"
+    /// Info.plist key holding "group.$(BUNDLE_PREFIX).nuan".
+    static let appGroupInfoKey = "NuanAppGroup"
     /// Marker file name in `AppPaths.root`.
     static let fakeMarkerName = "UseFakeProviders"
 

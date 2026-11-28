@@ -4,17 +4,17 @@ import TranslateCore
 import TranslateElevenLabs
 
 /// Path of a file holding an ElevenLabs key (never the key itself, so it stays out of logs and
-/// build settings). For xcodebuild, export `TEST_RUNNER_BETWEEN_LIVE_ELEVENLABS_KEY_FILE`.
+/// build settings). For xcodebuild, export `TEST_RUNNER_NUAN_LIVE_ELEVENLABS_KEY_FILE`.
 private let liveKeyFile: String? = {
     let env = ProcessInfo.processInfo.environment
-    return (env["BETWEEN_LIVE_ELEVENLABS_KEY_FILE"] ?? env["TEST_RUNNER_BETWEEN_LIVE_ELEVENLABS_KEY_FILE"])
+    return (env["NUAN_LIVE_ELEVENLABS_KEY_FILE"] ?? env["TEST_RUNNER_NUAN_LIVE_ELEVENLABS_KEY_FILE"])
         .flatMap { $0.isEmpty ? nil : $0 }
 }()
 
 /// Opt-in check against the real API: the key check, the voice list, then one short Thai and one
 /// short English line with a premade voice (about 60 credits). Optional:
-/// `BETWEEN_LIVE_ELEVENLABS_OUT_DIR` keeps the two WAV files there.
-@Suite(.enabled(if: liveKeyFile != nil, "set BETWEEN_LIVE_ELEVENLABS_KEY_FILE to run"), .serialized)
+/// `NUAN_LIVE_ELEVENLABS_OUT_DIR` keeps the two WAV files there.
+@Suite(.enabled(if: liveKeyFile != nil, "set NUAN_LIVE_ELEVENLABS_KEY_FILE to run"), .serialized)
 struct LiveSmokeTests {
     static let roger = "CwhRBWXzGAHq8TQ4Fs17"
 
@@ -43,8 +43,8 @@ struct LiveSmokeTests {
             ("th", "วันนี้เป็นยังไงบ้าง <laugh> คิดถึงนะ", .warm),
             ("en", "Hey, how was your day? <short pause> I'll call you tonight.", .playful),
         ]
-        let outDir = ProcessInfo.processInfo.environment["BETWEEN_LIVE_ELEVENLABS_OUT_DIR"]
-            ?? ProcessInfo.processInfo.environment["TEST_RUNNER_BETWEEN_LIVE_ELEVENLABS_OUT_DIR"]
+        let outDir = ProcessInfo.processInfo.environment["NUAN_LIVE_ELEVENLABS_OUT_DIR"]
+            ?? ProcessInfo.processInfo.environment["TEST_RUNNER_NUAN_LIVE_ELEVENLABS_OUT_DIR"]
         for line in lines {
             let wav = try await speech.synthesize(
                 SpeechRequest(text: line.text, style: "", voice: Self.roger, lang: line.lang, tone: line.tone, register: .casual))

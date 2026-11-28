@@ -3,25 +3,25 @@ import TranslateGemini
 
 /// Identifiers read from Info.plist (filled from build settings), so no prefix is hard-coded.
 nonisolated enum AppConfig {
-    /// "group.$(BUNDLE_PREFIX).between".
-    static var appGroup: String? { value("BetweenAppGroup") }
+    /// "group.$(BUNDLE_PREFIX).nuan".
+    static var appGroup: String? { value("NuanAppGroup") }
 
-    /// "$(AppIdentifierPrefix)$(BUNDLE_PREFIX).between.shared". Nil when the build has no value; the
+    /// "$(AppIdentifierPrefix)$(BUNDLE_PREFIX).nuan.shared". Nil when the build has no value; the
     /// Keychain then uses the first entry of `keychain-access-groups`, which is the same group.
-    static var keychainGroup: String? { value("BetweenKeychainGroup") }
+    static var keychainGroup: String? { value("NuanKeychainGroup") }
 
-    /// The prefix of the continued-processing task ids ("<bundle prefix>.between.pipeline"), from the
+    /// The prefix of the continued-processing task ids ("<bundle prefix>.nuan.pipeline"), from the
     /// wildcard in `BGTaskSchedulerPermittedIdentifiers`.
     static var backgroundTaskPrefix: String {
         let ids = Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String] ?? []
         if let wildcard = ids.first(where: { $0.hasSuffix(".*") }) { return String(wildcard.dropLast(2)) }
-        return (Bundle.main.bundleIdentifier ?? "between") + ".pipeline"
+        return (Bundle.main.bundleIdentifier ?? "nuan") + ".pipeline"
     }
 
     private static func value(_ key: String) -> String? {
         guard let s = Bundle.main.object(forInfoDictionaryKey: key) as? String else { return nil }
         let trimmed = s.trimmingCharacters(in: .whitespacesAndNewlines)
-        // An unexpanded build setting or an empty prefix ("…between.shared" without a team) is still usable;
+        // An unexpanded build setting or an empty prefix ("…nuan.shared" without a team) is still usable;
         // only reject what clearly is not an identifier.
         if trimmed.isEmpty || trimmed.contains("$(") { return nil }
         return trimmed

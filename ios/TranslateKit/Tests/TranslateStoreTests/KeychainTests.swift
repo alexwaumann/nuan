@@ -30,7 +30,7 @@ import Testing
     /// running the tests on a Mac never writes to the login keychain.
     @Test func realKeychain() throws {
         #if os(iOS)
-        let store = KeychainStore(service: "Between.Tests.\(UUID().uuidString)")
+        let store = KeychainStore(service: "Nuan.Tests.\(UUID().uuidString)")
         do {
             try store.deleteKey()
         } catch let e as KeychainError where e.isMissingEntitlement {

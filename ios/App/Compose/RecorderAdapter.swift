@@ -9,7 +9,7 @@ import TranslateUI
 @MainActor
 @Observable
 final class RecorderAdapter: RecorderControlling {
-    static let deniedMessage = "Microphone access is off. Turn it on in Settings > Between > Microphone."
+    static let deniedMessage = "Microphone access is off. Turn it on in Settings > Nuan > Microphone."
 
     private let recorder = AudioRecorder()
     private let directory: URL

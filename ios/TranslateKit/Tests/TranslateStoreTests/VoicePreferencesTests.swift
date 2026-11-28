@@ -81,7 +81,7 @@ import TranslateCore
     @Test func secondKeychainItemIsSeparate() {
         let gemini = KeychainStore(accessGroup: "G")
         let eleven = KeychainStore.elevenLabs(accessGroup: "G")
-        #expect(eleven.service == "Between.ElevenLabsAPIKey")
+        #expect(eleven.service == "Nuan.ElevenLabsAPIKey")
         #expect(eleven.account == "elevenlabs")
         #expect(eleven.accessGroup == gemini.accessGroup)
         #expect(eleven.service != gemini.service)

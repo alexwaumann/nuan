@@ -1,4 +1,4 @@
-# Between for iPhone: build plan
+# Nuan for iPhone: build plan
 
 Port of the web app + server in this repo to a fully native iPhone app. This file is the contract for
 everyone working on the port. The TypeScript code (`server/`, `web/`, `shared/`) is the reference for
@@ -15,7 +15,7 @@ behavior and wording until it is deleted in WP10.
 - Optional ElevenLabs voices (`TranslateElevenLabs`): Settings > Voice picks Gemini (default) or
   ElevenLabs for the audio of replies and voice samples. Gemini stays the only provider for
   understanding and writing. The ElevenLabs key is a second Keychain item (service
-  `Between.ElevenLabsAPIKey`, same access group); the choice, voice and model live in the
+  `Nuan.ElevenLabsAPIKey`, same access group); the choice, voice and model live in the
   `voicePreferences` table. With ElevenLabs on, the text of each reply the owner generates audio for
   (and the fixed voice-sample sentences) is sent to ElevenLabs with the owner's own key and is kept in
   their ElevenLabs history; nothing else is sent there. A missing ElevenLabs key or voice gives an
@@ -36,7 +36,7 @@ ios/
   PLAN.md
   Config/Base.xcconfig        BUNDLE_PREFIX, MARKETING_VERSION, IPHONEOS_DEPLOYMENT_TARGET = 26.0
   Config/Local.xcconfig       gitignored; DEVELOPMENT_TEAM (Local.xcconfig.example is committed)
-  Between.xcodeproj           checked in; folder-synchronized groups so adding files never edits it
+  Nuan.xcodeproj              checked in; folder-synchronized groups so adding files never edits it
   App/                        app target: @main, screens, Info.plist, entitlements, PrivacyInfo.xcprivacy
   ShareExtension/             share extension target
   TranslateKit/               local Swift package holding all logic
@@ -53,9 +53,9 @@ ios/
   scripts/export-parity-fixtures.ts   regenerates golden files from the TypeScript code
 ```
 
-Ids: app `$(BUNDLE_PREFIX).between`, extension `$(BUNDLE_PREFIX).between.share`, App Group
-`group.$(BUNDLE_PREFIX).between`, keychain group `$(AppIdentifierPrefix)$(BUNDLE_PREFIX).between.shared`,
-background task ids `$(BUNDLE_PREFIX).between.pipeline.*`. Only WP0 edits `Package.swift` and the
+Ids: app `$(BUNDLE_PREFIX).nuan`, extension `$(BUNDLE_PREFIX).nuan.share`, App Group
+`group.$(BUNDLE_PREFIX).nuan`, keychain group `$(AppIdentifierPrefix)$(BUNDLE_PREFIX).nuan.shared`,
+background task ids `$(BUNDLE_PREFIX).nuan.pipeline.*`. Only WP0 edits `Package.swift` and the
 `.pbxproj`; if a later package needs a change there, report it instead of editing.
 
 ## Parity fixtures
@@ -70,7 +70,7 @@ resources frozen from this output. Prompts embed JSON, so Core needs an ordered 
 
 ## Persistence
 
-GRDB `DatabasePool` (WAL) at `<group>/Library/Application Support/Between/app.db`, used by both
+GRDB `DatabasePool` (WAL) at `<group>/Library/Application Support/Nuan/app.db`, used by both
 processes: busy timeout 5 s, short transactions, `observesSuspensionNotifications = true` with the
 suspend notification posted on app background and on extension resign-active (avoids the 0xdead10cc
 kill). After every commit post a Darwin notification so the other process refetches. Tables follow
@@ -137,8 +137,8 @@ Accepts at most one item: `public.audio`, `public.movie` or plain text. Copies t
 to the last one used), and for replies tone, formality and "Generate audio". Runs the pipeline in the
 extension and shows the stage list, then the intent card or render card with Copy and Share. If the
 sheet is dismissed mid-job the lease expires and the app resumes it later. Failure wording:
-- No key: "Add your Gemini API key in the Between app first."
-- Offline: "No internet connection. The message is saved; it will finish when you open Between."
+- No key: "Add your Gemini API key in the Nuan app first."
+- Offline: "No internet connection. The message is saved; it will finish when you open Nuan."
 - Too large / unsupported / silent: the media messages above, before any network call.
 
 ## Onboarding and key

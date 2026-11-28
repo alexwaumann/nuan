@@ -1,11 +1,11 @@
 import Foundation
 
 /// Every on-disk location the app and the share extension use, under one root folder:
-/// `<container>/Library/Application Support/Between`. In production the container is the App Group
+/// `<container>/Library/Application Support/Nuan`. In production the container is the App Group
 /// container; tests pass a temporary directory.
 ///
 /// ```
-/// Between/
+/// Nuan/
 ///   app.db (+ -wal, -shm)
 ///   Media/source   source audio (backed up)
 ///   Media/audio    render audio (backed up)
@@ -20,7 +20,7 @@ import Foundation
 public struct AppPaths: Sendable, Hashable {
     /// The App Group / test container this was built from.
     public let container: URL
-    /// `<container>/Library/Application Support/Between`.
+    /// `<container>/Library/Application Support/Nuan`.
     public let root: URL
 
     public init(container: URL) {
@@ -28,10 +28,10 @@ public struct AppPaths: Sendable, Hashable {
         self.root = self.container
             .appending(path: "Library", directoryHint: .isDirectory)
             .appending(path: "Application Support", directoryHint: .isDirectory)
-            .appending(path: "Between", directoryHint: .isDirectory)
+            .appending(path: "Nuan", directoryHint: .isDirectory)
     }
 
-    /// The App Group container for `groupIdentifier` (e.g. "group.com.example.between").
+    /// The App Group container for `groupIdentifier` (e.g. "group.com.example.nuan").
     /// Throws when the entitlement is missing.
     public static func appGroup(_ groupIdentifier: String) throws -> AppPaths {
         guard let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier) else {
@@ -43,7 +43,7 @@ public struct AppPaths: Sendable, Hashable {
     /// A fresh container in the temporary directory (tests, previews).
     public static func temporary() -> AppPaths {
         AppPaths(container: FileManager.default.temporaryDirectory
-            .appending(path: "between-\(UUID().uuidString)", directoryHint: .isDirectory))
+            .appending(path: "nuan-\(UUID().uuidString)", directoryHint: .isDirectory))
     }
 
     // MARK: Locations

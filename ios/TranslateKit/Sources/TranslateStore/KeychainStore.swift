@@ -45,9 +45,9 @@ public struct KeychainError: Error, LocalizedError, Sendable, Equatable {
 /// An API key as a generic password (Gemini by default, see `elevenLabs(accessGroup:)`): `kSecAttrAccessibleAfterFirstUnlock`, not synchronizable,
 /// in the shared access group so the share extension can read it.
 public struct KeychainStore: APIKeyStore {
-    public static let defaultService = "Between.GeminiAPIKey"
+    public static let defaultService = "Nuan.GeminiAPIKey"
     public static let defaultAccount = "gemini"
-    public static let elevenLabsService = "Between.ElevenLabsAPIKey"
+    public static let elevenLabsService = "Nuan.ElevenLabsAPIKey"
     public static let elevenLabsAccount = "elevenlabs"
 
     /// The ElevenLabs key: a second item in the same shared access group (the share extension reads it).
@@ -57,7 +57,7 @@ public struct KeychainStore: APIKeyStore {
 
     public let service: String
     public let account: String
-    /// "$(AppIdentifierPrefix)$(BUNDLE_PREFIX).between.shared" in the app and extension; nil uses
+    /// "$(AppIdentifierPrefix)$(BUNDLE_PREFIX).nuan.shared" in the app and extension; nil uses
     /// the process's default group.
     public let accessGroup: String?
 

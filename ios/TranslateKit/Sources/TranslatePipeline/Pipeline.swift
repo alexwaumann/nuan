@@ -9,7 +9,7 @@ import TranslateStore
 /// Tunables (defaults are the server's and PLAN.md's values).
 public struct PipelineOptions: Sendable, Equatable {
     /// Leave a message resumable instead of failing it when the network is offline (the share
-    /// extension: "The message is saved; it will finish when you open Between").
+    /// extension: "The message is saved; it will finish when you open Nuan").
     public var deferWhenOffline: Bool
     /// Messages of prompt history (server `HISTORY_SIZE`).
     public var historySize: Int

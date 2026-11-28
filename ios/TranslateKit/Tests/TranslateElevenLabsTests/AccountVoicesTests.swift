@@ -8,7 +8,7 @@ nonisolated(unsafe) private let subscriptionJSON: [String: Any] = [
     "next_character_count_reset_unix": 1798433275,
 ]
 nonisolated(unsafe) private let voicesPage: [String: Any] = ["voices": [], "has_more": false, "total_count": 0]
-private let probeNotFound = StubReply.detail(404, "voice_not_found", "A voice with voice_id 'BetweenPermissionCheck0' was not found.")
+private let probeNotFound = StubReply.detail(404, "voice_not_found", "A voice with voice_id 'NuanPermissionCheck0' was not found.")
 
 @Suite struct AccountTests {
     @Test func subscriptionDecodes() async throws {
@@ -30,7 +30,7 @@ private let probeNotFound = StubReply.detail(404, "voice_not_found", "A voice wi
         #expect(result.canSave)
         #expect(result.message == nil)
         let paths = stub.requests.map { "\($0.method) \($0.url.path())" }
-        #expect(paths == ["GET /v1/user/subscription", "GET /v2/voices", "POST /v1/text-to-speech/BetweenPermissionCheck0"])
+        #expect(paths == ["GET /v1/user/subscription", "GET /v2/voices", "POST /v1/text-to-speech/NuanPermissionCheck0"])
         #expect(stub.requests[1].query("page_size") == "1")
         #expect(stub.requests.allSatisfy { $0.header("xi-api-key") == stub.key }, "the checked key is sent trimmed")
         #expect(stub.sleeps.isEmpty, "no retries")

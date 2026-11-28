@@ -10,10 +10,10 @@ import UniformTypeIdentifiers
 
 /// Wording only the share extension uses (ios/PLAN.md, Share extension).
 enum ShareWording {
-    static let noKey = "Add your Gemini API key in the Between app first."
-    static let offline = "No internet connection. The message is saved; it will finish when you open Between."
-    static let setup = "Between couldn't open its data. Open the Between app once, then try again."
-    static let unreadable = "Between can't read what was shared. Share an audio file, a video or some text."
+    static let noKey = "Add your Gemini API key in the Nuan app first."
+    static let offline = "No internet connection. The message is saved; it will finish when you open Nuan."
+    static let setup = "Nuan couldn't open its data. Open the Nuan app once, then try again."
+    static let unreadable = "Nuan can't read what was shared. Share an audio file, a video or some text."
     static let saved = "Saved in History."
 }
 

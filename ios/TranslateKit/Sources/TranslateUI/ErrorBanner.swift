@@ -50,7 +50,7 @@ public struct ErrorBanner: View {
     VStack(spacing: 16) {
         ErrorBanner("Something went wrong while processing this message.") {}
         ErrorBanner("Your Gemini API key was rejected. Update it in Settings.")
-        ErrorBanner("No internet connection. The message is saved; it will finish when you open Between.", retryLabel: "Retrying…", busy: true) {}
+        ErrorBanner("No internet connection. The message is saved; it will finish when you open Nuan.", retryLabel: "Retrying…", busy: true) {}
     }
     .padding()
 }
