@@ -1,0 +1,265 @@
+{
+  "fixture": "tts-style",
+  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
+  "notes": [
+    "ttsStyleFor(tone, register) for every tone and register."
+  ],
+  "cases": [
+    {
+      "name": "warm.intimate",
+      "input": {
+        "tone": "warm",
+        "register": "intimate"
+      },
+      "expected": "warm and gentle, smiling, casual, relaxed pace; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "warm.casual",
+      "input": {
+        "tone": "warm",
+        "register": "casual"
+      },
+      "expected": "warm and gentle, smiling, casual, relaxed pace; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "warm.polite",
+      "input": {
+        "tone": "warm",
+        "register": "polite"
+      },
+      "expected": "warm and gentle, smiling, casual, relaxed pace; polite, natural conversational"
+    },
+    {
+      "name": "warm.formal",
+      "input": {
+        "tone": "warm",
+        "register": "formal"
+      },
+      "expected": "warm and gentle, smiling, casual, relaxed pace; polite, natural conversational"
+    },
+    {
+      "name": "chill.intimate",
+      "input": {
+        "tone": "chill",
+        "register": "intimate"
+      },
+      "expected": "relaxed and easygoing, unhurried, slightly lazy casual delivery; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "chill.casual",
+      "input": {
+        "tone": "chill",
+        "register": "casual"
+      },
+      "expected": "relaxed and easygoing, unhurried, slightly lazy casual delivery; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "chill.polite",
+      "input": {
+        "tone": "chill",
+        "register": "polite"
+      },
+      "expected": "relaxed and easygoing, unhurried, slightly lazy casual delivery; polite, natural conversational"
+    },
+    {
+      "name": "chill.formal",
+      "input": {
+        "tone": "chill",
+        "register": "formal"
+      },
+      "expected": "relaxed and easygoing, unhurried, slightly lazy casual delivery; polite, natural conversational"
+    },
+    {
+      "name": "excited.intimate",
+      "input": {
+        "tone": "excited",
+        "register": "intimate"
+      },
+      "expected": "excited and upbeat, bright energetic voice, a little faster; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "excited.casual",
+      "input": {
+        "tone": "excited",
+        "register": "casual"
+      },
+      "expected": "excited and upbeat, bright energetic voice, a little faster; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "excited.polite",
+      "input": {
+        "tone": "excited",
+        "register": "polite"
+      },
+      "expected": "excited and upbeat, bright energetic voice, a little faster; polite, natural conversational"
+    },
+    {
+      "name": "excited.formal",
+      "input": {
+        "tone": "excited",
+        "register": "formal"
+      },
+      "expected": "excited and upbeat, bright energetic voice, a little faster; polite, natural conversational"
+    },
+    {
+      "name": "playful.intimate",
+      "input": {
+        "tone": "playful",
+        "register": "intimate"
+      },
+      "expected": "playful and teasing, grinning, light bouncy delivery with a hint of laughter; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "playful.casual",
+      "input": {
+        "tone": "playful",
+        "register": "casual"
+      },
+      "expected": "playful and teasing, grinning, light bouncy delivery with a hint of laughter; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "playful.polite",
+      "input": {
+        "tone": "playful",
+        "register": "polite"
+      },
+      "expected": "playful and teasing, grinning, light bouncy delivery with a hint of laughter; polite, natural conversational"
+    },
+    {
+      "name": "playful.formal",
+      "input": {
+        "tone": "playful",
+        "register": "formal"
+      },
+      "expected": "playful and teasing, grinning, light bouncy delivery with a hint of laughter; polite, natural conversational"
+    },
+    {
+      "name": "affectionate.intimate",
+      "input": {
+        "tone": "affectionate",
+        "register": "intimate"
+      },
+      "expected": "soft, tender and affectionate, intimate and sweet, slow and warm; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "affectionate.casual",
+      "input": {
+        "tone": "affectionate",
+        "register": "casual"
+      },
+      "expected": "soft, tender and affectionate, intimate and sweet, slow and warm; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "affectionate.polite",
+      "input": {
+        "tone": "affectionate",
+        "register": "polite"
+      },
+      "expected": "soft, tender and affectionate, intimate and sweet, slow and warm; polite, natural conversational"
+    },
+    {
+      "name": "affectionate.formal",
+      "input": {
+        "tone": "affectionate",
+        "register": "formal"
+      },
+      "expected": "soft, tender and affectionate, intimate and sweet, slow and warm; polite, natural conversational"
+    },
+    {
+      "name": "sincere.intimate",
+      "input": {
+        "tone": "sincere",
+        "register": "intimate"
+      },
+      "expected": "sincere and heartfelt, calm, earnest and steady; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "sincere.casual",
+      "input": {
+        "tone": "sincere",
+        "register": "casual"
+      },
+      "expected": "sincere and heartfelt, calm, earnest and steady; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "sincere.polite",
+      "input": {
+        "tone": "sincere",
+        "register": "polite"
+      },
+      "expected": "sincere and heartfelt, calm, earnest and steady; polite, natural conversational"
+    },
+    {
+      "name": "sincere.formal",
+      "input": {
+        "tone": "sincere",
+        "register": "formal"
+      },
+      "expected": "sincere and heartfelt, calm, earnest and steady; polite, natural conversational"
+    },
+    {
+      "name": "reassuring.intimate",
+      "input": {
+        "tone": "reassuring",
+        "register": "intimate"
+      },
+      "expected": "calm, soothing and reassuring, gentle slow pace; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "reassuring.casual",
+      "input": {
+        "tone": "reassuring",
+        "register": "casual"
+      },
+      "expected": "calm, soothing and reassuring, gentle slow pace; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "reassuring.polite",
+      "input": {
+        "tone": "reassuring",
+        "register": "polite"
+      },
+      "expected": "calm, soothing and reassuring, gentle slow pace; polite, natural conversational"
+    },
+    {
+      "name": "reassuring.formal",
+      "input": {
+        "tone": "reassuring",
+        "register": "formal"
+      },
+      "expected": "calm, soothing and reassuring, gentle slow pace; polite, natural conversational"
+    },
+    {
+      "name": "direct.intimate",
+      "input": {
+        "tone": "direct",
+        "register": "intimate"
+      },
+      "expected": "clear and matter-of-fact, friendly, even pace; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "direct.casual",
+      "input": {
+        "tone": "direct",
+        "register": "casual"
+      },
+      "expected": "clear and matter-of-fact, friendly, even pace; natural conversational, like talking to someone close"
+    },
+    {
+      "name": "direct.polite",
+      "input": {
+        "tone": "direct",
+        "register": "polite"
+      },
+      "expected": "clear and matter-of-fact, friendly, even pace; polite, natural conversational"
+    },
+    {
+      "name": "direct.formal",
+      "input": {
+        "tone": "direct",
+        "register": "formal"
+      },
+      "expected": "clear and matter-of-fact, friendly, even pace; polite, natural conversational"
+    }
+  ]
+}

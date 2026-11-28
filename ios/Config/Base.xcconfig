@@ -1,0 +1,30 @@
+// Shared build settings for the Between app and its share extension (see ios/PLAN.md).
+// Per-developer values (DEVELOPMENT_TEAM, a different BUNDLE_PREFIX) go in Local.xcconfig,
+// which is gitignored; copy Local.xcconfig.example to start.
+
+// Reverse-DNS prefix for every identifier:
+//   app                $(BUNDLE_PREFIX).between
+//   share extension    $(BUNDLE_PREFIX).between.share
+//   App Group          group.$(BUNDLE_PREFIX).between
+//   keychain group     $(AppIdentifierPrefix)$(BUNDLE_PREFIX).between.shared
+//   background tasks   $(BUNDLE_PREFIX).between.pipeline.*
+BUNDLE_PREFIX = com.complexjty
+
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+// iPhone only, iOS 26, Swift 6 language mode.
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+TARGETED_DEVICE_FAMILY = 1
+SUPPORTS_MACCATALYST = NO
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO
+SWIFT_VERSION = 6.0
+
+// Signing: automatic with the team from Local.xcconfig. Simulator builds need no team.
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "backTranslation": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "backTranslation"
+  ],
+  "additionalProperties": false
+}

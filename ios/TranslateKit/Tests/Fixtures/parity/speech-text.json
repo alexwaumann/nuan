@@ -1,0 +1,241 @@
+{
+  "fixture": "speech-text",
+  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
+  "notes": [
+    "prepareSpeechText(profile, text) for the given language code. Emoji removal uses \\p{Extended_Pictographic} as in the Node.js ICU tables (Node 24.22.1, ICU 78.3, Unicode 17.0)."
+  ],
+  "cases": [
+    {
+      "name": "th.01",
+      "input": {
+        "lang": "th",
+        "text": "คิดถึงมากกกก 555 😘 <wink>นะ"
+      },
+      "expected": "คิดถึงมาก <laugh> นะ"
+    },
+    {
+      "name": "th.02",
+      "input": {
+        "lang": "th",
+        "text": "ราคา 5555 บาท"
+      },
+      "expected": "ราคา <laugh> บาท"
+    },
+    {
+      "name": "th.03",
+      "input": {
+        "lang": "th",
+        "text": "ราคา 1,555 บาท"
+      },
+      "expected": "ราคา 1,555 บาท"
+    },
+    {
+      "name": "th.04",
+      "input": {
+        "lang": "th",
+        "text": "<short pause> โอเค <LAUGH>"
+      },
+      "expected": "<short pause> โอเค <laugh>"
+    },
+    {
+      "name": "th.05",
+      "input": {
+        "lang": "th",
+        "text": "ฮ่าๆๆๆ อิอิอิ น้าาาา"
+      },
+      "expected": "ฮ่าๆ <laugh> น้า"
+    },
+    {
+      "name": "th.06",
+      "input": {
+        "lang": "th",
+        "text": "55555+ ตลกมาก"
+      },
+      "expected": "<laugh> ตลกมาก"
+    },
+    {
+      "name": "th.07",
+      "input": {
+        "lang": "th",
+        "text": "5.555 และ 555.5 และ 5555,"
+      },
+      "expected": "5.555 และ 555.5 และ 5555,"
+    },
+    {
+      "name": "th.08",
+      "input": {
+        "lang": "th",
+        "text": "ไปด้วยกันนะ 🥰🥰 👨‍👩‍👧 ❤️"
+      },
+      "expected": "ไปด้วยกันนะ"
+    },
+    {
+      "name": "th.09",
+      "input": {
+        "lang": "th",
+        "text": "ธงชาติ 🇹🇭 และ 👍🏽"
+      },
+      "expected": "ธงชาติ 🇹🇭 และ 🏽"
+    },
+    {
+      "name": "th.10",
+      "input": {
+        "lang": "th",
+        "text": "  <Long Pause>   เดี๋ยว\tก่อน\t\tนะ  "
+      },
+      "expected": "<long pause> เดี๋ยว\tก่อน นะ"
+    },
+    {
+      "name": "th.11",
+      "input": {
+        "lang": "th",
+        "text": "บรรทัดหนึ่ง\n\nบรรทัดสอง  "
+      },
+      "expected": "บรรทัดหนึ่ง\n\nบรรทัดสอง"
+    },
+    {
+      "name": "th.12",
+      "input": {
+        "lang": "th",
+        "text": "<b>ตัวหนา</b> <sigh><breath>"
+      },
+      "expected": "ตัวหนา <sigh><breath>"
+    },
+    {
+      "name": "th.13",
+      "input": {
+        "lang": "th",
+        "text": " เว้นวรรค "
+      },
+      "expected": "เว้นวรรค"
+    },
+    {
+      "name": "th.14",
+      "input": {
+        "lang": "th",
+        "text": "﻿BOM ข้างหน้า"
+      },
+      "expected": "BOM ข้างหน้า"
+    },
+    {
+      "name": "th.15",
+      "input": {
+        "lang": "th",
+        "text": "เกมมม"
+      },
+      "expected": "เกม"
+    },
+    {
+      "name": "th.16",
+      "input": {
+        "lang": "th",
+        "text": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "th.17",
+      "input": {
+        "lang": "th",
+        "text": "😘"
+      },
+      "expected": ""
+    },
+    {
+      "name": "en.01",
+      "input": {
+        "lang": "en",
+        "text": "hahaha sooo good lol"
+      },
+      "expected": "<laugh> so good <laugh>"
+    },
+    {
+      "name": "en.02",
+      "input": {
+        "lang": "en",
+        "text": "Hahaha LOL loool LMAO lmaoo"
+      },
+      "expected": "<laugh> <laugh> <laugh> <laugh> lmaoo"
+    },
+    {
+      "name": "en.03",
+      "input": {
+        "lang": "en",
+        "text": "haha ha hah hahah"
+      },
+      "expected": "<laugh> ha hah <laugh>"
+    },
+    {
+      "name": "en.04",
+      "input": {
+        "lang": "en",
+        "text": "aaa wait whaaat cooool"
+      },
+      "expected": "a wait what col"
+    },
+    {
+      "name": "en.05",
+      "input": {
+        "lang": "en",
+        "text": "Yesss!!! 😂😂 <Laugh> <giggle>"
+      },
+      "expected": "Yes!!! <laugh>"
+    },
+    {
+      "name": "en.06",
+      "input": {
+        "lang": "en",
+        "text": "see you <short pause> tomorrow <long pause> ok"
+      },
+      "expected": "see you <short pause> tomorrow <long pause> ok"
+    },
+    {
+      "name": "en.07",
+      "input": {
+        "lang": "en",
+        "text": "multi   spaces\tand\t\ttabs\nnew line"
+      },
+      "expected": "multi spaces\tand tabs\nnew line"
+    },
+    {
+      "name": "en.08",
+      "input": {
+        "lang": "en",
+        "text": "café naïve ééé"
+      },
+      "expected": "café naïve ééé"
+    },
+    {
+      "name": "en.09",
+      "input": {
+        "lang": "en",
+        "text": "  trailing <unknown tag>  "
+      },
+      "expected": "trailing"
+    },
+    {
+      "name": "en.10",
+      "input": {
+        "lang": "en",
+        "text": "100 lols lol. lol!"
+      },
+      "expected": "100 lols <laugh> . <laugh> !"
+    },
+    {
+      "name": "en.11",
+      "input": {
+        "lang": "en",
+        "text": " nbsp em space "
+      },
+      "expected": "nbsp em space"
+    },
+    {
+      "name": "en.12",
+      "input": {
+        "lang": "en",
+        "text": ""
+      },
+      "expected": ""
+    }
+  ]
+}

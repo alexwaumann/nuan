@@ -1,0 +1,192 @@
+{
+  "fixture": "catalog",
+  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
+  "notes": [
+    "Static data the Swift port must reproduce: tones (in order; the first is the fallback), register descriptions, speech tags, voices, defaults, language profile texts."
+  ],
+  "tones": [
+    {
+      "id": "warm",
+      "label": "Warm",
+      "description": "Friendly and caring.",
+      "emoji": "☺️",
+      "textStyle": "Friendly, caring and relaxed. Soft particles, nothing over the top.",
+      "ttsStyle": "warm and gentle, smiling, casual, relaxed pace"
+    },
+    {
+      "id": "chill",
+      "label": "Chill",
+      "description": "Laid-back, low-key, no big deal.",
+      "emoji": "😎",
+      "textStyle": "Laid-back and low-key. Short, easygoing phrasing; understatement over enthusiasm.",
+      "ttsStyle": "relaxed and easygoing, unhurried, slightly lazy casual delivery"
+    },
+    {
+      "id": "excited",
+      "label": "Excited",
+      "description": "Upbeat and enthusiastic.",
+      "emoji": "🤩",
+      "textStyle": "Upbeat and enthusiastic. Energetic word choice and intensifiers; an exclamation or elongated word is fine.",
+      "ttsStyle": "excited and upbeat, bright energetic voice, a little faster"
+    },
+    {
+      "id": "playful",
+      "label": "Playful",
+      "description": "Teasing, fun, a wink in it.",
+      "emoji": "😜",
+      "textStyle": "Playful and teasing, light-hearted; a little cheeky wordplay or a laugh is welcome, never mean.",
+      "ttsStyle": "playful and teasing, grinning, light bouncy delivery with a hint of laughter"
+    },
+    {
+      "id": "affectionate",
+      "label": "Affectionate",
+      "description": "Sweet and tender, for someone special.",
+      "emoji": "🥰",
+      "textStyle": "Sweet, tender and affectionate. Cute softening particles and endearing phrasing fit here.",
+      "ttsStyle": "soft, tender and affectionate, intimate and sweet, slow and warm"
+    },
+    {
+      "id": "sincere",
+      "label": "Sincere",
+      "description": "Earnest and heartfelt, no joking.",
+      "emoji": "🙏",
+      "textStyle": "Earnest and heartfelt. Plain, genuine wording; no jokes, no chat-speak.",
+      "ttsStyle": "sincere and heartfelt, calm, earnest and steady"
+    },
+    {
+      "id": "reassuring",
+      "label": "Reassuring",
+      "description": "Calming, it's-all-okay.",
+      "emoji": "🤗",
+      "textStyle": "Calming and reassuring. Gentle, supportive phrasing that takes pressure off.",
+      "ttsStyle": "calm, soothing and reassuring, gentle slow pace"
+    },
+    {
+      "id": "direct",
+      "label": "Direct",
+      "description": "Clear and to the point, still friendly.",
+      "emoji": "👉",
+      "textStyle": "Clear and to the point, friendly but without extra softeners or filler.",
+      "ttsStyle": "clear and matter-of-fact, friendly, even pace"
+    }
+  ],
+  "defaultTone": "warm",
+  "registerDescriptions": {
+    "intimate": "intimate (partner / very close friend)",
+    "casual": "casual (someone close; everyday spoken language)",
+    "polite": "polite (friendly but respectful)",
+    "formal": "formal (respectful, service or business)"
+  },
+  "speechTags": [
+    "<laugh>",
+    "<sigh>",
+    "<breath>",
+    "<short pause>",
+    "<long pause>"
+  ],
+  "voices": [
+    {
+      "id": "Achird",
+      "label": "Achird — friendly (male-sounding)",
+      "sound": "male"
+    },
+    {
+      "id": "Zubenelgenubi",
+      "label": "Zubenelgenubi — casual (male-sounding)",
+      "sound": "male"
+    },
+    {
+      "id": "Puck",
+      "label": "Puck — upbeat (male-sounding)",
+      "sound": "male"
+    },
+    {
+      "id": "Umbriel",
+      "label": "Umbriel — easy-going (male-sounding)",
+      "sound": "male"
+    },
+    {
+      "id": "Algieba",
+      "label": "Algieba — smooth (male-sounding)",
+      "sound": "male"
+    },
+    {
+      "id": "Sadachbia",
+      "label": "Sadachbia — lively (male-sounding)",
+      "sound": "male"
+    },
+    {
+      "id": "Iapetus",
+      "label": "Iapetus — clear (male-sounding)",
+      "sound": "male"
+    },
+    {
+      "id": "Charon",
+      "label": "Charon — informative (male-sounding)",
+      "sound": "male"
+    },
+    {
+      "id": "Sulafat",
+      "label": "Sulafat — warm (female-sounding)",
+      "sound": "female"
+    },
+    {
+      "id": "Callirrhoe",
+      "label": "Callirrhoe — easy-going (female-sounding)",
+      "sound": "female"
+    },
+    {
+      "id": "Vindemiatrix",
+      "label": "Vindemiatrix — gentle (female-sounding)",
+      "sound": "female"
+    },
+    {
+      "id": "Aoede",
+      "label": "Aoede — breezy (female-sounding)",
+      "sound": "female"
+    },
+    {
+      "id": "Leda",
+      "label": "Leda — youthful (female-sounding)",
+      "sound": "female"
+    },
+    {
+      "id": "Kore",
+      "label": "Kore — firm (female-sounding)",
+      "sound": "female"
+    }
+  ],
+  "defaultVoice": "Achird",
+  "defaultSettings": {
+    "ownerLang": "en",
+    "otherLang": "th",
+    "ownerGender": "male",
+    "defaultRegister": "casual",
+    "defaultWantAudio": true,
+    "voice": "Achird",
+    "confirmIntentFirst": false,
+    "retentionDays": 7
+  },
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "nativeName": "English",
+      "needsRomanization": false,
+      "voiceSampleText": "Hey, how was your day? I've been thinking about you. I'll call you tonight.",
+      "understandingGuidance": "Reading English messages: notice hedges (\"kind of\", \"maybe\"), intensifiers, sarcasm markers, emoji and punctuation as tone evidence; \"haha/lol\" signal laughter or softening. Infer speaker gender only from evidence in the message (or the voice); use \"neutral\" otherwise.",
+      "tokenGuidance": "Tokens are rarely useful for English; return an empty array unless the owner is learning English.",
+      "speechGuidance": "textForSpeech is read verbatim by a TTS voice. Convert chat conventions to spoken form: haha/lol/lmao → <laugh>; elongated spellings → normal (sooo → so); remove emoji; expand abbreviations that would be read oddly. Allowed inline tags only: <laugh>, <sigh>, <breath>, <short pause>, <long pause>."
+    },
+    {
+      "code": "th",
+      "name": "Thai",
+      "nativeName": "ไทย",
+      "needsRomanization": true,
+      "voiceSampleText": "วันนี้เป็นยังไงบ้าง เหนื่อยมั้ย คิดถึงนะ เดี๋ยวคืนนี้โทรหานะ",
+      "understandingGuidance": "Reading Thai messages:\n- The speaker may be any gender (often female in this owner's chats). Infer gender ONLY from evidence in the message itself: particles (ครับ/คับ/ค้าบ/งับ male-leaning; ค่ะ/คะ/ค่า/คะ female), self-reference (ผม male; ฉัน/หนู/ดิฉัน female-leaning; เรา/เค้า neutral) and, for audio, the voice. Never assume; use \"neutral\" when unclear.\n- Sentence-final particles carry tone and are easy to flatten in translation. Explain them in culturalNotes rather than dropping them: นะ (softening/insisting gently), น้า/นะคะ (sweet, pleading), เนอะ (seeking agreement), อ่ะ/อะ (casual emphasis), จัง (so/really, affectionate), สิ (urging), หรอก (contradicting softly), ล่ะ, แหละ, เลย, มั้ย/ป่ะ (casual question), จ้ะ/จ้า (warm, affectionate yes).\n- Kinship and address terms (พี่, น้อง, เค้า, ตัวเอง, nicknames) signal relative age and closeness; explain what they imply about the relationship.\n- Chat conventions: 555 = laughter (more 5s = more laughing); elongated spellings (มากกกก, น้าาา) = emphasis or cuteness; ๆ repeats the previous word; คิดถึง = \"miss (you)\"; เดี๋ยว = \"in a moment / soon\"; casual spellings (ป่ะ for ไหม, มั้ย, เปล่า) are normal, not errors.\n- Regional Thai is normal, not broken Thai, especially from someone from the Northeast (Isan), the North or the South: e.g. Isan บ่ (not / question particle), เด้อ (like นะ), สิ + verb (will), ข่อย (I), แซ่บ (tasty); Northern เจ้า (polite particle), กา (question particle); Southern หรอย (tasty). When you see regional words, read them as meant and name the region in culturalNotes.\n- Indirectness is common: a polite hedge or a question may really be a request or a refusal. Put the unsaid meaning in \"implied\".\n- Transcribe Thai in normal Thai script with normal Thai spacing (spaces only between phrases/sentences, as Thai writers do).",
+      "tokenGuidance": "Tokens: split the Thai transcript into words/short fixed expressions as a learner would look them up (keep particles as their own tokens). For each: surface (Thai script), romanization (learner-style, readable without IPA training: e.g. \"khít-thǔeng\", \"dĭao\", \"ná\"; mark tones with accents where you can, consistently), and a short gloss in the owner's language (for particles, say what they do, e.g. \"soft softening particle\").",
+      "speechGuidance": "textForSpeech is read verbatim by a Thai TTS voice. Convert chat conventions to spoken form: 555 / 5555 / อิอิ → <laugh>; elongated spellings → normal spelling (มากกกก → มาก, น้าาา → น้า); remove emoji; spell out anything that would be read oddly. Allowed inline tags only: <laugh>, <sigh>, <breath>, <short pause>, <long pause>. Keep the same particles and words otherwise — it must say the same thing as `text`."
+    }
+  ]
+}

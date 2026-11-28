@@ -6,3 +6,12 @@ dist/
 data/
 *.log
 .DS_Store
+
+# iOS app (ios/)
+ios/Config/Local.xcconfig
+ios/build/
+ios/TranslateKit/.build/
+ios/TranslateKit/.swiftpm/
+xcuserdata/
+*.xcuserstate
+DerivedData/

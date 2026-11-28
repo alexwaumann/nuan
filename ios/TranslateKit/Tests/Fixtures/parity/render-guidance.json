@@ -1,0 +1,2385 @@
+{
+  "fixture": "render-guidance",
+  "generatedBy": "ios/scripts/export-parity-fixtures.ts",
+  "notes": [
+    "LanguageProfile.renderGuidance(ctx) for every language x speaker gender x register x contact relative age."
+  ],
+  "cases": [
+    {
+      "name": "en.male.intimate.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them."
+    },
+    {
+      "name": "en.male.intimate.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.intimate.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.intimate.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.intimate.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.casual.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation."
+    },
+    {
+      "name": "en.male.casual.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.casual.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.casual.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.casual.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.polite.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang."
+    },
+    {
+      "name": "en.male.polite.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.polite.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.polite.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.polite.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.formal.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji."
+    },
+    {
+      "name": "en.male.formal.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.formal.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.formal.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.male.formal.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.intimate.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them."
+    },
+    {
+      "name": "en.female.intimate.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.intimate.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.intimate.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.intimate.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.casual.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation."
+    },
+    {
+      "name": "en.female.casual.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.casual.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.casual.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.casual.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.polite.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang."
+    },
+    {
+      "name": "en.female.polite.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.polite.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.polite.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.polite.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.formal.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji."
+    },
+    {
+      "name": "en.female.formal.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.formal.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.formal.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.female.formal.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.intimate.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them."
+    },
+    {
+      "name": "en.neutral.intimate.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.intimate.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.intimate.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.intimate.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nINTIMATE: how you'd text a partner or very close friend — short, affectionate, pet names only if the intent implies them.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.casual.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation."
+    },
+    {
+      "name": "en.neutral.casual.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.casual.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.casual.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.casual.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nCASUAL: relaxed, conversational texting; contractions, everyday words, light punctuation.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.polite.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang."
+    },
+    {
+      "name": "en.neutral.polite.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.polite.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.polite.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.polite.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nPOLITE: friendly but a bit more careful; full sentences, no slang.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.formal.noContact",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji."
+    },
+    {
+      "name": "en.neutral.formal.older",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.formal.peer",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.formal.younger",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "en.neutral.formal.unknown",
+      "input": {
+        "lang": "en",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write natural, conversational English that a native speaker would actually send — same intent, feelings and tone, not a literal translation. Keep every mustPreserve item.\n\nFORMAL: courteous and complete; no slang, no emoji.\n\nAddress the contact as \"Mew\" only where natural."
+    },
+    {
+      "name": "th.male.intimate.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.intimate.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.intimate.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.intimate.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.intimate.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.casual.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.casual.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.casual.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.casual.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.casual.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nDo NOT end sentences with full ครับ: between people who are close it sounds formal and distant. Get warmth from soft sentence-final particles chosen to fit the tone: นะ, น้า, เนอะ, อ่ะ, เลย, จัง, สิ, ล่ะ, หรอก (whichever a native speaker would actually use in this sentence; do not stack them). The casual male spellings คับ / ค้าบ / งับ may be used sparingly — at most once per message, and only where they sound natural and friendly (e.g. a cheerful closing), never as a reflex on every sentence.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.polite.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.polite.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.polite.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.polite.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.polite.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.formal.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.formal.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.formal.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.formal.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.male.formal.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "male",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is MALE. Every particle and self-reference must be one a Thai man would use.\nUse ครับ as the polite particle (never ค่ะ/คะ). It may close sentences or the message, but do not attach it to every clause.\nSelf-reference: drop the pronoun wherever a Thai speaker naturally would (Thai is pro-drop; most casual sentences have no 'I'). When one is needed: เรา for casual/intimate closeness, ผม for polite/formal or when a slightly more masculine/respectful feel fits. Use พี่ (if he is older than the contact) or the contact's nickname/น้อง (if she/he is younger) when the contact's relative age makes kinship terms natural — Thai speakers often refer to themselves as พี่ when talking to someone younger.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.intimate.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.intimate.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.intimate.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.intimate.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.intimate.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.casual.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.casual.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.casual.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.casual.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.casual.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nAvoid stiff full ค่ะ on every sentence; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง). Casual spellings คะ/ค่า/คับ-style variants (e.g. ค่า, งับ) only where natural.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.polite.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.polite.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.polite.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.polite.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.polite.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.formal.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.formal.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.formal.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.formal.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.female.formal.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "female",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nThe speaker is FEMALE. Use female particles and self-reference only.\nUse ค่ะ (statements) / คะ (questions, and after นะ → นะคะ) as polite particles.\nSelf-reference: drop pronouns where natural; otherwise เรา (casual), ฉัน/หนู/พี่ by relationship; เค้า in intimate register.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.intimate.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.intimate.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.intimate.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.intimate.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.intimate.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "intimate",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nINTIMATE: like talking to a partner or very close friend. Short, soft, playful spelling is fine (เค้า/ตัวเอง where it fits the relationship). No polite particles at all.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.casual.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.casual.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.casual.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.casual.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.casual.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "casual",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nCASUAL (default): like texting someone you are close to. Everyday spoken Thai, not textbook Thai. Contractions and chat spelling that real people use are fine (อ่ะ, ป่ะ, มั้ย, แป๊บ, เดี๋ยว). Do NOT end sentences with a full polite particle.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.polite.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.polite.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.polite.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.polite.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.polite.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "polite",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nPOLITE: friendly but respectful, e.g. someone you know less well or a bit older. Polite particles are appropriate here.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.formal.noContact",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": null
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nNo contact profile: assume a friendly peer the speaker is on good terms with.\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.formal.older",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "older",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is OLDER than the speaker: address them as พี่ (or พี่ + nickname) where Thai speakers would. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.formal.peer",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "peer",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is a peer: nickname or เธอ/ตัวเอง (intimate) as fits; no kinship term needed. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.formal.younger",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "younger",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nThe contact is YOUNGER than the speaker: address them as น้อง or by nickname; the speaker may refer to himself as พี่ when natural. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    },
+    {
+      "name": "th.neutral.formal.unknown",
+      "input": {
+        "lang": "th",
+        "speakerGender": "neutral",
+        "register": "formal",
+        "tone": "warm",
+        "contact": {
+          "id": "c-mew",
+          "name": "Mew",
+          "lang": "th",
+          "gender": "female",
+          "relativeAge": "unknown",
+          "relationship": "girlfriend",
+          "origin": "Pattaya, originally from Udon Thani",
+          "defaultRegister": "intimate",
+          "defaultWantAudio": true,
+          "notes": "Loves \"street food\" & K-dramas.\nWorks nights."
+        }
+      },
+      "expected": "Write the way a native Thai speaker actually texts in this situation — natural, idiomatic, NOT a word-for-word translation. Restructure freely; keep the meaning, feelings and every mustPreserve item.\n\nFORMAL: respectful/service register (strangers, elders, business). Full polite particles, no slang, no chat spelling.\n\nSpeaker gender is unknown: prefer gender-neutral constructions (drop pronouns, use เรา, avoid ครับ/ค่ะ) unless the register demands a polite particle.\n\nRelative age unknown: avoid kinship terms unless the message already implies them; use the nickname or drop the address term. Address them by their name/nickname \"Mew\" only where a Thai speaker naturally would (not in every sentence).\n\nPro-drop drops pronouns, not meaning: when 'with you'/'together' matters, keep it naturally (ด้วยกัน, กับ + name/address term).\n\nUse normal Thai spacing in `text` (no spaces between words inside a phrase; a space between phrases/sentences as Thai writers do). Never insert word separators.\n\nChat conventions are allowed in `text` where they fit the tone (555 for laughing, one elongated word for cuteness, an emoji if the tone calls for it) — don't overdo it.\n\nRomanization: learner-style, readable without IPA (e.g. 'khít-thǔeng gan ná'), tones marked with accents consistently."
+    }
+  ]
+}

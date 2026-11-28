@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(BUNDLE_PREFIX).between.pipeline.*</string>
+	</array>
+	<key>BetweenAppGroup</key>
+	<string>group.$(BUNDLE_PREFIX).between</string>
+	<key>BetweenKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)$(BUNDLE_PREFIX).between.shared</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Between records the voice message you want to say, so it can be written in their language.</string>
+</dict>
+</plist>

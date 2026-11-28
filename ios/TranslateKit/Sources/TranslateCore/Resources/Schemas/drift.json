@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "driftNotes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "driftNotes"
+  ],
+  "additionalProperties": false
+}

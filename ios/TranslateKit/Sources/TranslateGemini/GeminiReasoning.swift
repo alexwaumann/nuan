@@ -1,0 +1,72 @@
+import Foundation
+import TranslateCore
+
+/// Supplies the model ids for one request, so Settings overrides apply without rebuilding the client.
+public typealias GeminiModelsProvider = @Sendable () async -> GeminiModels
+
+/// Structured JSON generation over the Interactions API (port of `GeminiReasoning`).
+public struct GeminiReasoning: ReasoningProvider {
+    public static let timeout: Duration = .seconds(240)
+
+    public let id = "gemini"
+    let client: GeminiClient
+    let models: GeminiModelsProvider
+
+    public init(client: GeminiClient, models: @escaping GeminiModelsProvider = { .defaults }) {
+        self.client = client
+        self.models = models
+    }
+
+    public func generateJSON(_ request: StructuredRequest) async throws -> Data {
+        guard (try? JSONSerialization.jsonObject(with: request.schemaJSON)) is [String: Any] else {
+            throw ProviderError("Invalid response schema (\(request.label))")
+        }
+        let body = Self.body(for: request, models: await models())
+        let response = try await client.interact(body, timeout: Self.timeout, label: request.label)
+        let text = response.outputText
+        guard !text.isEmpty else { throw ProviderError("Model returned no text (\(request.label))", retryable: true) }
+        guard let json = Self.jsonObjectText(text) else {
+            throw ProviderError("Model returned invalid JSON (\(request.label))", retryable: true)
+        }
+        return json
+    }
+
+    static func body(for request: StructuredRequest, models: GeminiModels) -> JSONBody {
+        var input: [JSONBody] = [.object([("type", .string("text")), ("text", .string(request.prompt))])]
+        if let audio = request.audio {
+            input.append(.object([
+                ("type", .string("audio")),
+                ("data", .base64File(audio.fileURL)),
+                ("mime_type", .string(audio.mimeType)),
+            ]))
+        }
+        var members: [(String, JSONBody)] = [
+            ("model", .string(request.smart ? models.reasoningSmart : models.reasoning)),
+            ("system_instruction", .string(request.system)),
+            ("input", .array(input)),
+            ("response_format", .object([
+                ("type", .string("text")),
+                ("mime_type", .string("application/json")),
+                ("schema", .raw(request.schemaJSON)),
+            ])),
+        ]
+        if let effort = request.effort {
+            members.append(("generation_config", .object([("thinking_level", .string(effort.rawValue))])))
+        }
+        return .object(members)
+    }
+
+    /// `parseJsonText`: trims, drops a ```json fence, and returns the text if it is a JSON object.
+    static func jsonObjectText(_ text: String) -> Data? {
+        var t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let open = t.range(of: #"^```(?:json)?\s*"#, options: [.regularExpression, .caseInsensitive]) {
+            t.removeSubrange(open)
+        }
+        if let close = t.range(of: #"\s*```$"#, options: .regularExpression) {
+            t.removeSubrange(close)
+        }
+        let data = Data(t.utf8)
+        guard (try? JSONSerialization.jsonObject(with: data)) is [String: Any] else { return nil }
+        return data
+    }
+}

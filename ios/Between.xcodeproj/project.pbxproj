@@ -1,0 +1,533 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BE7EE0000000000000000101 /* BetweenShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BE7EE0000000000000000012 /* BetweenShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BE7EE0000000000000000111 /* TranslateCore in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A01 /* TranslateCore */; };
+		BE7EE0000000000000000112 /* TranslateGemini in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A02 /* TranslateGemini */; };
+		BE7EE0000000000000000113 /* TranslateStore in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A03 /* TranslateStore */; };
+		BE7EE0000000000000000114 /* TranslateMedia in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A04 /* TranslateMedia */; };
+		BE7EE0000000000000000115 /* TranslatePipeline in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A05 /* TranslatePipeline */; };
+		BE7EE0000000000000000116 /* TranslateUI in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A06 /* TranslateUI */; };
+		BE7EE0000000000000000121 /* TranslateCore in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B01 /* TranslateCore */; };
+		BE7EE0000000000000000122 /* TranslateGemini in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B02 /* TranslateGemini */; };
+		BE7EE0000000000000000123 /* TranslateStore in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B03 /* TranslateStore */; };
+		BE7EE0000000000000000124 /* TranslateMedia in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B04 /* TranslateMedia */; };
+		BE7EE0000000000000000125 /* TranslatePipeline in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B05 /* TranslatePipeline */; };
+		BE7EE0000000000000000126 /* TranslateUI in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B06 /* TranslateUI */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BE7EE0000000000000000201 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BE7EE0000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BE7EE0000000000000000032;
+			remoteInfo = BetweenShare;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BE7EE0000000000000000304 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BE7EE0000000000000000101 /* BetweenShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		BE7EE0000000000000000011 /* Between.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Between.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE7EE0000000000000000012 /* BetweenShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BetweenShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE7EE0000000000000000013 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		BE7EE0000000000000000014 /* Local.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Local.xcconfig.example; sourceTree = "<group>"; };
+		BE7EE0000000000000000015 /* TranslateKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = TranslateKit; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		BE7EE0000000000000000401 /* Exceptions for "App" folder in "Between" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = BE7EE0000000000000000031 /* Between */;
+		};
+		BE7EE0000000000000000402 /* Exceptions for "ShareExtension" folder in "BetweenShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = BE7EE0000000000000000032 /* BetweenShare */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BE7EE0000000000000000021 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BE7EE0000000000000000401 /* Exceptions for "App" folder in "Between" target */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		BE7EE0000000000000000022 /* ShareExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BE7EE0000000000000000402 /* Exceptions for "ShareExtension" folder in "BetweenShare" target */,
+			);
+			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BE7EE0000000000000000302 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE7EE0000000000000000111 /* TranslateCore in Frameworks */,
+				BE7EE0000000000000000112 /* TranslateGemini in Frameworks */,
+				BE7EE0000000000000000113 /* TranslateStore in Frameworks */,
+				BE7EE0000000000000000114 /* TranslateMedia in Frameworks */,
+				BE7EE0000000000000000115 /* TranslatePipeline in Frameworks */,
+				BE7EE0000000000000000116 /* TranslateUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7EE0000000000000000312 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE7EE0000000000000000121 /* TranslateCore in Frameworks */,
+				BE7EE0000000000000000122 /* TranslateGemini in Frameworks */,
+				BE7EE0000000000000000123 /* TranslateStore in Frameworks */,
+				BE7EE0000000000000000124 /* TranslateMedia in Frameworks */,
+				BE7EE0000000000000000125 /* TranslatePipeline in Frameworks */,
+				BE7EE0000000000000000126 /* TranslateUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BE7EE0000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				BE7EE0000000000000000023 /* Config */,
+				BE7EE0000000000000000021 /* App */,
+				BE7EE0000000000000000022 /* ShareExtension */,
+				BE7EE0000000000000000015 /* TranslateKit */,
+				BE7EE0000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BE7EE0000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BE7EE0000000000000000011 /* Between.app */,
+				BE7EE0000000000000000012 /* BetweenShare.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BE7EE0000000000000000023 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				BE7EE0000000000000000013 /* Base.xcconfig */,
+				BE7EE0000000000000000014 /* Local.xcconfig.example */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BE7EE0000000000000000031 /* Between */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE7EE0000000000000000602 /* Build configuration list for PBXNativeTarget "Between" */;
+			buildPhases = (
+				BE7EE0000000000000000301 /* Sources */,
+				BE7EE0000000000000000302 /* Frameworks */,
+				BE7EE0000000000000000303 /* Resources */,
+				BE7EE0000000000000000304 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BE7EE0000000000000000501 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BE7EE0000000000000000021 /* App */,
+			);
+			name = Between;
+			packageProductDependencies = (
+				BE7EE0000000000000000A01 /* TranslateCore */,
+				BE7EE0000000000000000A02 /* TranslateGemini */,
+				BE7EE0000000000000000A03 /* TranslateStore */,
+				BE7EE0000000000000000A04 /* TranslateMedia */,
+				BE7EE0000000000000000A05 /* TranslatePipeline */,
+				BE7EE0000000000000000A06 /* TranslateUI */,
+			);
+			productName = Between;
+			productReference = BE7EE0000000000000000011 /* Between.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BE7EE0000000000000000032 /* BetweenShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE7EE0000000000000000603 /* Build configuration list for PBXNativeTarget "BetweenShare" */;
+			buildPhases = (
+				BE7EE0000000000000000311 /* Sources */,
+				BE7EE0000000000000000312 /* Frameworks */,
+				BE7EE0000000000000000313 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BE7EE0000000000000000022 /* ShareExtension */,
+			);
+			name = BetweenShare;
+			packageProductDependencies = (
+				BE7EE0000000000000000B01 /* TranslateCore */,
+				BE7EE0000000000000000B02 /* TranslateGemini */,
+				BE7EE0000000000000000B03 /* TranslateStore */,
+				BE7EE0000000000000000B04 /* TranslateMedia */,
+				BE7EE0000000000000000B05 /* TranslatePipeline */,
+				BE7EE0000000000000000B06 /* TranslateUI */,
+			);
+			productName = BetweenShare;
+			productReference = BE7EE0000000000000000012 /* BetweenShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BE7EE0000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					BE7EE0000000000000000031 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					BE7EE0000000000000000032 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = BE7EE0000000000000000601 /* Build configuration list for PBXProject "Between" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = BE7EE0000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				BE7EE0000000000000000901 /* XCLocalSwiftPackageReference "TranslateKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BE7EE0000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BE7EE0000000000000000031 /* Between */,
+				BE7EE0000000000000000032 /* BetweenShare */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BE7EE0000000000000000303 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7EE0000000000000000313 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BE7EE0000000000000000301 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7EE0000000000000000311 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BE7EE0000000000000000501 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BE7EE0000000000000000032 /* BetweenShare */;
+			targetProxy = BE7EE0000000000000000201 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BE7EE0000000000000000701 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BE7EE0000000000000000013 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		BE7EE0000000000000000702 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BE7EE0000000000000000013 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BE7EE0000000000000000711 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/Between.entitlements;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Between;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).between";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		BE7EE0000000000000000712 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/Between.entitlements;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Between;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).between";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		BE7EE0000000000000000721 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/BetweenShare.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Between;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).between.share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		BE7EE0000000000000000722 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/BetweenShare.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Between;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).between.share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BE7EE0000000000000000601 /* Build configuration list for PBXProject "Between" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE7EE0000000000000000701 /* Debug */,
+				BE7EE0000000000000000702 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BE7EE0000000000000000602 /* Build configuration list for PBXNativeTarget "Between" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE7EE0000000000000000711 /* Debug */,
+				BE7EE0000000000000000712 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BE7EE0000000000000000603 /* Build configuration list for PBXNativeTarget "BetweenShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE7EE0000000000000000721 /* Debug */,
+				BE7EE0000000000000000722 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BE7EE0000000000000000901 /* XCLocalSwiftPackageReference "TranslateKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = TranslateKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BE7EE0000000000000000A01 /* TranslateCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateCore;
+		};
+		BE7EE0000000000000000A02 /* TranslateGemini */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateGemini;
+		};
+		BE7EE0000000000000000A03 /* TranslateStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateStore;
+		};
+		BE7EE0000000000000000A04 /* TranslateMedia */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateMedia;
+		};
+		BE7EE0000000000000000A05 /* TranslatePipeline */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslatePipeline;
+		};
+		BE7EE0000000000000000A06 /* TranslateUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateUI;
+		};
+		BE7EE0000000000000000B01 /* TranslateCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateCore;
+		};
+		BE7EE0000000000000000B02 /* TranslateGemini */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateGemini;
+		};
+		BE7EE0000000000000000B03 /* TranslateStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateStore;
+		};
+		BE7EE0000000000000000B04 /* TranslateMedia */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateMedia;
+		};
+		BE7EE0000000000000000B05 /* TranslatePipeline */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslatePipeline;
+		};
+		BE7EE0000000000000000B06 /* TranslateUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TranslateUI;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BE7EE0000000000000000001 /* Project object */;
+}
