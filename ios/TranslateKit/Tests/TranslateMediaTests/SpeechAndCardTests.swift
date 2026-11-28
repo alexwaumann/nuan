@@ -84,11 +84,11 @@ struct SpeechAndCardTests {
         // No stray temporary files next to the output.
         #expect(Set(try FileManager.default.contentsOfDirectory(atPath: dir.path)) == ["tts.wav", "tts.m4a", "card.mp4"])
 
-        // Duration: the audio rounded up to a whole frame at 2 fps.
+        // Duration: the audio rounded up to a whole frame at 30 fps, and never under 3 seconds.
         let audioSeconds = try await duration(of: m4a)
         let cardSeconds = try await duration(of: card)
-        #expect(out.durationSeconds == (audioSeconds * 2).rounded(.up) / 2)
-        #expect(cardSeconds >= audioSeconds - 0.01 && cardSeconds <= audioSeconds + 0.5, "\(cardSeconds) vs \(audioSeconds)")
+        #expect(abs(out.durationSeconds - AudioCardRenderer.cardDuration(forAudioDuration: audioSeconds)) < 0.001)
+        #expect(cardSeconds >= audioSeconds - 0.01 && cardSeconds <= max(audioSeconds, 3) + 0.05, "\(cardSeconds) vs \(audioSeconds)")
         #expect(abs(video.timeRange.duration.seconds - out.durationSeconds) < 0.01)
     }
 
@@ -101,9 +101,9 @@ struct SpeechAndCardTests {
         _ = try await SpeechAudioEncoder.encode(wavFile: wav, to: m4a)
         let card = dir.appending(path: "card.mp4")
         let out = try await AudioCardRenderer.render(audio: m4a, to: card)
-        #expect(out.durationSeconds == 12.5)
+        #expect(abs(out.durationSeconds - 12.2) < 0.001)
 
-        // Video: 25 frames at 2 fps, keyframes every 20 frames.
+        // Video: 366 frames at 30 fps, a keyframe at least every 30 frames.
         let asset = AVURLAsset(url: card)
         let videoTrack = try #require(try await asset.loadTracks(withMediaType: .video).first)
         let reader = try AVAssetReader(asset: asset)
@@ -119,10 +119,11 @@ struct SpeechAndCardTests {
             if !notSync { keyframes.append(times.count) }
             times.append(CMSampleBufferGetPresentationTimeStamp(sample).seconds)
         }
-        #expect(times.count == 25)
+        #expect(times.count == 366)
         #expect(times.first == 0)
-        #expect(abs((times.last ?? 0) - 12) < 0.001)
-        #expect(keyframes == [0, 20])
+        #expect(abs((times.last ?? 0) - 365.0 / 30) < 0.001)
+        #expect(keyframes.first == 0)
+        #expect(zip(keyframes, keyframes.dropFirst()).allSatisfy { $1 - $0 <= 30 }, "\(keyframes)")
 
         // Audio: the same AAC packets as the source (no re-encode).
         let source = try await audioPackets(of: m4a)
@@ -217,10 +218,11 @@ struct SpeechAndCardTests {
     }
 
     @Test func cardDurationRounding() {
-        #expect(AudioCardRenderer.cardDuration(forAudioDuration: 2.0) == 2.0)
-        #expect(AudioCardRenderer.cardDuration(forAudioDuration: 2.01) == 2.5)
-        #expect(AudioCardRenderer.cardDuration(forAudioDuration: 2.5) == 2.5)
-        #expect(AudioCardRenderer.cardDuration(forAudioDuration: 0.1) == 0.5)
+        #expect(AudioCardRenderer.cardDuration(forAudioDuration: 0.1) == 3.0)
+        #expect(AudioCardRenderer.cardDuration(forAudioDuration: 2.4) == 3.0)
+        #expect(AudioCardRenderer.cardDuration(forAudioDuration: 3.0) == 3.0)
+        #expect(abs(AudioCardRenderer.cardDuration(forAudioDuration: 3.01) - 91.0 / 30) < 1e-9)
+        #expect(abs(AudioCardRenderer.cardDuration(forAudioDuration: 12.2) - 12.2) < 1e-9)
     }
 }
 

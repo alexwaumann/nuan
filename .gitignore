@@ -15,3 +15,4 @@ ios/TranslateKit/.swiftpm/
 xcuserdata/
 *.xcuserstate
 DerivedData/
+ios/TranslateKit/build/

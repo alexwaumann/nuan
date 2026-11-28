@@ -4,12 +4,16 @@ import CoreVideo
 import Foundation
 import TranslateCore
 
-/// Port of `audioCard`: a 720x720 H.264 (Main) video of one still (background, box, waveform) at 2 fps
-/// with the AAC audio passed through untouched, so chat apps accept it as a video.
+/// Port of `audioCard`: a 720x720 H.264 (Main) video of one still (background, box, waveform)
+/// with the AAC audio passed through untouched, so chat apps accept it as a video. Unlike the server's
+/// 2 fps card it is 30 fps and at least 3 seconds long: Instagram and similar apps reject videos with
+/// a frame rate under about 23 fps or shorter than 3 seconds.
 public enum AudioCardRenderer {
     public static let size = 720
-    public static let framesPerSecond: Int32 = 2
-    public static let keyFrameInterval = 20
+    public static let framesPerSecond: Int32 = 30
+    public static let keyFrameInterval = 30
+    /// Shorter clips are held on the still (with silence) up to this length.
+    public static let minimumDuration = 3.0
     /// #1E1B2E
     public static let backgroundColor = CGColor(srgbRed: 0x1E / 255, green: 0x1B / 255, blue: 0x2E / 255, alpha: 1)
     /// #2A2540
@@ -23,14 +27,16 @@ public enum AudioCardRenderer {
 
     public struct Output: Sendable, Equatable {
         public var outputURL: URL
-        /// Video length: the audio duration rounded up to a whole frame (`ceil(d * 2) / 2`).
+        /// Video length: the audio duration rounded up to a whole frame, at least `minimumDuration`.
         public var durationSeconds: Double
         public var byteCount: Int
     }
 
-    /// Video length for an audio duration: rounded up to a whole frame at 2 fps.
+    /// Video length for an audio duration: rounded up to a whole frame, never under `minimumDuration`.
     public static func cardDuration(forAudioDuration seconds: Double) -> Double {
-        max(1, (seconds * Double(framesPerSecond)).rounded(.up)) / Double(framesPerSecond)
+        // The small epsilon keeps durations that are already whole frames (e.g. 12.2 s) from gaining one.
+        let frames = (seconds * Double(framesPerSecond) - 1e-6).rounded(.up)
+        return max(minimumDuration, frames / Double(framesPerSecond))
     }
 
     /// The full 720x720 frame for the given waveform levels.
@@ -54,7 +60,7 @@ public enum AudioCardRenderer {
         let levels = try await WaveformRenderer.levels(of: audio)
         try Task.checkCancellation()
 
-        let frameCount = Int64((audioSeconds * Double(framesPerSecond)).rounded(.up)).clamped(to: 1...)
+        let frameCount = Int64((cardDuration(forAudioDuration: audioSeconds) * Double(framesPerSecond)).rounded())
         let job = CardEncodeJob(
             asset: asset, audioTrack: track, audioFormat: formats.first, levels: levels, frameCount: frameCount,
             outputURL: output)

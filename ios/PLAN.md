@@ -94,8 +94,8 @@ Streaming only; memory stays flat (target under 40 MB so the extension is safe).
 - Size guard before any network call: estimated base64 size against 19.5 MB, server wording.
 - Speech output: accept WAV or raw `audio/L16;rate=...` PCM; encode to AAC 64 kbps mono .m4a.
 - Audio card: one 720x720 pixel buffer drawn with CoreGraphics (background #1E1B2E, box #2A2540 at
-  x 40, y 210, 640x300, centered 600x220 sqrt-scaled waveform #F4A261), H.264 Main at 2 fps, keyframe
-  interval 20, AAC passed through, duration `ceil(d*2)/2`.
+  x 40, y 210, 640x300, centered 600x220 sqrt-scaled waveform #F4A261), H.264 Main at 30 fps and at least 3 s long (Instagram rejects slower or shorter video), keyframe
+  interval 30, AAC passed through, duration rounded up to a whole frame.
 - Ogg/Opus (WhatsApp voice notes): try AVFoundation; if it cannot read the file on iOS, send the
   original bytes to Gemini as `audio/ogg`, skip the silence check and show "Playback isn't available
   for this format." WebM gets "This audio format isn't supported. Share it as m4a, mp3 or a video."
