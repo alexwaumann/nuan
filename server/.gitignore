@@ -1,0 +1,9 @@
+# Build output
+.build/
+.swiftpm/
+# Local data: the SQLite database and generated voice samples
+/data/
+# Provider keys. Never commit them.
+.env
+.env.*
+!.env.example

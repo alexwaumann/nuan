@@ -1,0 +1,48 @@
+{
+  "models": {
+    "reasoning": "gemini-4-hydrogen",
+    "reasoningSmart": "gemini-4-neon",
+    "tts": "gemini-3.8-flash-tts",
+    "elevenLabs": "eleven_v4"
+  },
+  "thinking": {
+    "understand": "low",
+    "render": "low",
+    "check": "low"
+  },
+  "plans": {
+    "standardAllowanceUSD": 1.0,
+    "allowancePeriod": "month",
+    "estimateUSD": { "understand": 0.005, "render": 0.01 }
+  },
+  "limits": {
+    "maxConcurrentJobsPerDevice": 3,
+    "maxRunningJobs": 32,
+    "maxJobRequestBytes": 29360128,
+    "maxAudioSeconds": 600,
+    "maxTextCharacters": 5000,
+    "maxHistoryEntries": 6,
+    "maxProfileFieldCharacters": 2000,
+    "maxSpeechCharacters": 4000,
+    "requestsPerMinute": 120,
+    "jobsPerMinute": 12,
+    "jobsPerDay": 400,
+    "challengesPerMinutePerIP": 30,
+    "registrationsPerHourPerIP": 10,
+    "longPollMaxSeconds": 30
+  },
+  "resultTTLHours": 24,
+  "sessionTTLMinutes": 60,
+  "challengeTTLSeconds": 300,
+  "sweepIntervalSeconds": 300,
+  "attestation": "development",
+  "elevenLabsHistory": "delete",
+  "prices": [
+    { "provider": "gemini", "model": "gemini-4-hydrogen", "effectiveFrom": "2026-01-01", "inputTextPerMillion": 1.5, "outputTextPerMillion": 7.5 },
+    { "provider": "gemini", "model": "gemini-4-neon", "effectiveFrom": "2026-01-01", "inputTextPerMillion": 3.0, "outputTextPerMillion": 15.0 },
+    { "provider": "gemini", "model": "gemini-3.8-flash-tts", "effectiveFrom": "2026-01-01", "inputTextPerMillion": 0.5, "outputAudioPerMillion": 9.0 },
+    { "provider": "gemini", "model": "gemini-3.8-flash-tts", "effectiveFrom": "2027-01-01", "inputTextPerMillion": 1.0, "outputAudioPerMillion": 18.0 },
+    { "provider": "elevenlabs", "model": "eleven_v4", "effectiveFrom": "2026-01-01", "perThousandCharacters": 0.08 },
+    { "provider": "elevenlabs", "model": "eleven_v4_turbo", "effectiveFrom": "2026-01-01", "perThousandCharacters": 0.04 }
+  ]
+}

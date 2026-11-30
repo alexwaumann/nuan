@@ -1,0 +1,17 @@
+{
+  "defaultVoice": { "provider": "gemini", "id": "Achird" },
+  "voices": [
+    { "provider": "gemini", "id": "Achird", "label": "Achird", "description": "friendly", "sound": "male" },
+    { "provider": "gemini", "id": "Puck", "label": "Puck", "description": "upbeat", "sound": "male" },
+    { "provider": "gemini", "id": "Charon", "label": "Charon", "description": "informative", "sound": "male" },
+    { "provider": "gemini", "id": "Sulafat", "label": "Sulafat", "description": "warm", "sound": "female" },
+    { "provider": "gemini", "id": "Aoede", "label": "Aoede", "description": "breezy", "sound": "female" },
+    { "provider": "gemini", "id": "Kore", "label": "Kore", "description": "firm", "sound": "female" },
+    { "provider": "elevenlabs", "id": "CwhRBWXzGAHq8TQ4Fs17", "label": "Roger", "description": "laid-back", "sound": "male" },
+    { "provider": "elevenlabs", "id": "JBFqnCBsd6RMkjVDRZzb", "label": "George", "description": "warm storyteller", "sound": "male" },
+    { "provider": "elevenlabs", "id": "nPczCjzI2devNBz1zQrb", "label": "Brian", "description": "deep, comforting", "sound": "male" },
+    { "provider": "elevenlabs", "id": "EXAVITQu4vr4xnVDzXRL", "label": "Sarah", "description": "confident", "sound": "female" },
+    { "provider": "elevenlabs", "id": "FGY2WhTYpPrIAa1kAHmz", "label": "Laura", "description": "quirky", "sound": "female" },
+    { "provider": "elevenlabs", "id": "cgSgspJ2msm6clMCkdW9", "label": "Jessica", "description": "playful, warm", "sound": "female" }
+  ]
+}
