@@ -93,6 +93,7 @@ xcodebuild, prefix those with `TEST_RUNNER_`.
 
 ```
 assets/                 project icon
+server/                 the hosted server (Vapor); API.md is the client contract
 ios/
   Nuan.xcodeproj        app and share extension targets
   App/                  the app: onboarding, compose, history, people, settings, background work
@@ -103,12 +104,53 @@ ios/
     TranslateCore         models, languages, tones, prompts, JSON schemas and validation
     TranslateGemini       Gemini API client: reasoning, speech, key check
     TranslateElevenLabs   optional ElevenLabs speech, voice list and key check
+    TranslateStages       the stage logic (understand, render), shared with the server
     TranslateStore        SQLite database (GRDB), media files, Keychain
     TranslateMedia        audio extraction, recording, speech encoding, video card rendering
     TranslatePipeline     the message pipeline, job runner and recovery after interruptions
     TranslateUI           SwiftUI views shared by the app and the extension
     Tests/                tests for each module, plus fixtures
 ```
+
+## Server
+
+`server/` is the hosted backend the app will move to: it holds the provider keys, runs the
+understand and render stages for registered devices, and keeps only encrypted results. It is a
+Swift package (Vapor, Fluent) that shares prompts, schemas and validation with the app through
+`ios/TranslateKit`. The app does not use it yet; `server/API.md` is the client contract.
+
+**Run it locally** (from `server/`, needs Swift 6.2):
+
+```sh
+cd server
+cp .env.example .env          # then set GEMINI_API_KEY (and ELEVENLABS_API_KEY for ElevenLabs voices)
+swift run nuan-server serve   # http://127.0.0.1:8080; add --hostname 0.0.0.0 to reach it from a phone
+```
+
+**Admin commands** (same executable, same directory):
+
+```sh
+swift run nuan-server devices                                         # devices, plans, voices, spending
+swift run nuan-server set-plan <device-id> unlimited                  # or standard
+swift run nuan-server grant-voice <device-id> elevenlabs <voice-id> "Alex"
+swift run nuan-server revoke-voice <device-id> elevenlabs <voice-id>
+swift run nuan-server usage [--device <id>] [--since 2026-11-01]      # average and total cost per job kind
+swift run nuan-server generate-samples [--grants] [--force]           # voice samples (calls the providers)
+```
+
+**Where things live:**
+
+- `server/config/server.json`: pinned model ids, thinking level per stage, plan allowance, limits,
+  result lifetime, price table with effective dates. `server/config/voices.json`: the voice catalog.
+- `server/data/` (gitignored): the SQLite database `nuan.sqlite` and the generated voice samples.
+  Set `DATABASE_URL=postgres://...` to use Postgres instead; `NUAN_DATA_DIR`, `NUAN_SQLITE_PATH`,
+  `NUAN_CONFIG` and `NUAN_VOICES` override the paths.
+- Keys only in the environment or `server/.env` (gitignored). Message text, audio, contacts and
+  results are never written in readable form: inputs stay in memory while a job runs, results are
+  stored sealed to the device's key until it acknowledges them or 24 hours pass.
+
+**Tests:** `cd server && swift test` (stubbed providers). Set `NUAN_LIVE_GEMINI_KEY` to also run a
+live end-to-end check against Gemini.
 
 ## License
 
