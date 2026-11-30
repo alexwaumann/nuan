@@ -1,16 +1,27 @@
 import Foundation
 import TranslateCore
-import os
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Supplies the API key for one request (read from the Keychain each time). nil or empty means no key.
 public typealias GeminiKeyProvider = @Sendable () async throws -> String?
 
 /// Thin client for the Gemini Interactions API.
 ///
-/// The request body is written to a temp file (audio base64-encoded in chunks) and sent with
-/// `upload(for:fromFile:)`, so a 20 MB body is never held in memory. Never logs request bodies,
-/// responses or the key, and the key never appears in an error message.
+/// By default the request body is written to a temp file (audio base64-encoded in chunks) and sent
+/// with `upload(for:fromFile:)`, so a 20 MB body is never held in memory. With `staging: .memory`
+/// (the server) the body is built in memory and nothing is written to disk. Never logs request
+/// bodies, responses or the key, and the key never appears in an error message.
 public final class GeminiClient: Sendable {
+    /// Where request bodies are assembled.
+    public enum Staging: Sendable, Equatable {
+        /// A temp file in `temporaryDirectory`, removed after the call (the app: low memory use).
+        case temporaryFile
+        /// In memory; nothing touches the disk (the server: content is never written to disk).
+        case memory
+    }
+
     public static let interactionsURL = URL(string: "https://generativelanguage.googleapis.com/v1beta/interactions")!
     /// Largest request body sent: 19.5 MB of JSON.
     public static let maxRequestBytes = Int(19.5 * 1024 * 1024)
@@ -23,8 +34,9 @@ public final class GeminiClient: Sendable {
     let temporaryDirectory: URL
     let retryDelays: [Duration]
     let sleep: @Sendable (Duration) async throws -> Void
+    let staging: Staging
 
-    private static let log = Logger(subsystem: "nuan.TranslateGemini", category: "client")
+    private static let log = ClientLog(subsystem: "nuan.TranslateGemini", category: "client")
 
     /// - Parameters:
     ///   - configuration: session configuration; defaults to `.ephemeral` (tests inject a stub protocol).
@@ -32,11 +44,13 @@ public final class GeminiClient: Sendable {
     ///   - temporaryDirectory: where request bodies are staged; each file is removed after the call.
     ///   - retryDelays: delay before each retry; one retry per entry.
     ///   - sleep: how delays are waited for (tests record instead of sleeping).
+    ///   - staging: where request bodies are assembled (see `Staging`).
     public init(
         configuration: URLSessionConfiguration = .ephemeral,
         temporaryDirectory: URL = FileManager.default.temporaryDirectory,
         retryDelays: [Duration] = GeminiClient.defaultRetryDelays,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        staging: Staging = .temporaryFile,
         apiKey: @escaping GeminiKeyProvider
     ) {
         let config = configuration.copy() as! URLSessionConfiguration
@@ -50,6 +64,7 @@ public final class GeminiClient: Sendable {
         self.temporaryDirectory = temporaryDirectory
         self.retryDelays = retryDelays
         self.sleep = sleep
+        self.staging = staging
     }
 
     deinit {
@@ -58,8 +73,16 @@ public final class GeminiClient: Sendable {
 
     /// Sends one interaction (`store: false` is always added) and returns the completed response,
     /// retrying network errors, timeouts, 429, 5xx and `status: "failed"`.
-    func interact(_ body: JSONBody, timeout: Duration, label: String) async throws -> InteractionResponse {
-        let key = try await resolvedKey()
+    ///
+    /// - Parameter meter: counts the attempts and keeps the last failure code (usage records).
+    func interact(_ body: JSONBody, timeout: Duration, label: String, meter: CallMeter? = nil) async throws -> InteractionResponse {
+        let key: String
+        do {
+            key = try await resolvedKey()
+        } catch {
+            meter?.fail("missing_key")
+            throw error
+        }
         let payload: JSONBody
         if case .object(var members) = body {
             members.append(("store", .bool(false)))
@@ -69,13 +92,10 @@ public final class GeminiClient: Sendable {
         }
 
         let tooLarge = ProviderError(GeminiMessages.tooLarge)
-        if try payload.encodedSize() > Self.maxRequestBytes { throw tooLarge }
-
-        try FileManager.default.createDirectory(at: temporaryDirectory, withIntermediateDirectories: true)
-        let file = temporaryDirectory.appending(path: "gemini-request-\(UUID().uuidString).json")
-        defer { try? FileManager.default.removeItem(at: file) }
-        try payload.write(to: file)
-        if try JSONBody.fileSize(file) > Self.maxRequestBytes { throw tooLarge }
+        if try payload.encodedSize() > Self.maxRequestBytes {
+            meter?.fail("too_large")
+            throw tooLarge
+        }
 
         var request = URLRequest(url: Self.interactionsURL)
         request.httpMethod = "POST"
@@ -83,20 +103,51 @@ public final class GeminiClient: Sendable {
         request.setValue(key, forHTTPHeaderField: "x-goog-api-key")
         request.timeoutInterval = timeout.seconds
 
+        let source: BodySource
+        var stagedFile: URL?
+        defer { if let stagedFile { try? FileManager.default.removeItem(at: stagedFile) } }
+        switch staging {
+        case .temporaryFile:
+            try FileManager.default.createDirectory(at: temporaryDirectory, withIntermediateDirectories: true)
+            let file = temporaryDirectory.appending(path: "gemini-request-\(UUID().uuidString).json")
+            stagedFile = file
+            try payload.write(to: file)
+            if try JSONBody.fileSize(file) > Self.maxRequestBytes {
+                meter?.fail("too_large")
+                throw tooLarge
+            }
+            source = .file(file)
+        case .memory:
+            let data = try payload.encoded()
+            if data.count > Self.maxRequestBytes {
+                meter?.fail("too_large")
+                throw tooLarge
+            }
+            source = .data(data)
+        }
+
         for attempt in 0... {
+            meter?.attempt()
             do {
-                return try await once(request, file: file, timeout: timeout, label: label, key: key)
+                return try await once(request, body: source, timeout: timeout, label: label, key: key)
             } catch let failure as AttemptFailure {
+                meter?.fail(failure.usageCode)
                 guard failure.error.retryable, attempt < retryDelays.count else { throw failure.error }
                 var delay = retryDelays[attempt]
                 if let retryAfter = failure.retryAfter, retryAfter <= Self.maxRetryAfter { delay = retryAfter }
-                Self.log.warning(
-                    "\(label, privacy: .public): attempt \(attempt + 1) failed (\(failure.logCode, privacy: .public)); retrying in \(delay.seconds, privacy: .public)s"
-                )
+                Self.log.retrying(label: label, attempt: attempt + 1, code: failure.logCode, delaySeconds: delay.seconds)
                 try await sleep(delay)
+            } catch {
+                meter?.fail(error is CancellationError ? "cancelled" : "error")
+                throw error
             }
         }
         fatalError("unreachable")
+    }
+
+    enum BodySource: Sendable {
+        case file(URL)
+        case data(Data)
     }
 
     private func resolvedKey() async throws -> String {
@@ -106,10 +157,17 @@ public final class GeminiClient: Sendable {
     }
 
     private func once(
-        _ request: URLRequest, file: URL, timeout: Duration, label: String, key: String
+        _ request: URLRequest, body: BodySource, timeout: Duration, label: String, key: String
     ) async throws -> InteractionResponse {
         let (raw, response) = try await send(timeout: timeout, label: label) {
-            try await self.session.upload(for: request, fromFile: file)
+            switch body {
+            case .file(let file):
+                return try await self.session.upload(for: request, fromFile: file)
+            case .data(let data):
+                var r = request
+                r.httpBody = data
+                return try await self.session.data(for: r)
+            }
         }
         let status = response.statusCode
         guard (200..<300).contains(status) else {
@@ -162,6 +220,11 @@ struct AttemptFailure: Error {
     var retryAfter: Duration?
     /// Short, content-free description for the log.
     var logCode: String
+
+    /// `logCode` as a usage error code: "HTTP 429" -> "http_429".
+    var usageCode: String {
+        logCode.lowercased().replacingOccurrences(of: " ", with: "_")
+    }
 
     init(_ error: ProviderError, retryAfter: Duration? = nil, logCode: String) {
         self.error = error

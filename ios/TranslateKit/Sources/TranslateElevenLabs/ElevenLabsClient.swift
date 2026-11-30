@@ -1,6 +1,8 @@
 import Foundation
 import TranslateCore
-import os
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Supplies the ElevenLabs key for one request (read from the Keychain each time). nil or empty means no key.
 public typealias ElevenLabsKeyProvider = @Sendable () async throws -> String?
@@ -18,7 +20,7 @@ public final class ElevenLabsClient: Sendable {
     let retryDelays: [Duration]
     let sleep: @Sendable (Duration) async throws -> Void
 
-    private static let log = Logger(subsystem: "nuan.TranslateElevenLabs", category: "client")
+    static let log = ClientLog(subsystem: "nuan.TranslateElevenLabs", category: "client")
 
     /// - Parameters:
     ///   - configuration: session configuration; defaults to `.ephemeral` (tests inject a stub protocol).
@@ -55,12 +57,20 @@ public final class ElevenLabsClient: Sendable {
     ///   - context: what the call was about, for clearer errors (the model id for speech).
     func request(
         _ method: String, path: String, query: [URLQueryItem] = [], json body: Data? = nil, accept: String = "application/json",
-        timeout: Duration, label: String, key explicitKey: String? = nil, context: ErrorContext = ErrorContext(), retry: Bool = true
+        timeout: Duration, label: String, key explicitKey: String? = nil, context: ErrorContext = ErrorContext(), retry: Bool = true,
+        meter: CallMeter? = nil
     ) async throws -> (Data, HTTPURLResponse) {
-        let key = try await resolvedKey(explicitKey)
+        let key: String
+        do {
+            key = try await resolvedKey(explicitKey)
+        } catch {
+            meter?.fail("missing_key")
+            throw error
+        }
         let request = makeRequest(method, path: path, query: query, json: body, accept: accept, timeout: timeout, key: key)
         let delays = retry ? retryDelays : []
         for attempt in 0... {
+            meter?.attempt()
             do {
                 let (data, response) = try await send(request, timeout: timeout, label: label)
                 guard (200..<300).contains(response.statusCode) else {
@@ -68,13 +78,15 @@ public final class ElevenLabsClient: Sendable {
                 }
                 return (data, response)
             } catch let failure as AttemptFailure {
+                meter?.fail(failure.logCode.lowercased().replacingOccurrences(of: " ", with: "_"))
                 guard failure.error.retryable, attempt < delays.count else { throw failure.error }
                 var delay = delays[attempt]
                 if let retryAfter = failure.retryAfter, retryAfter <= Self.maxRetryAfter { delay = retryAfter }
-                Self.log.warning(
-                    "\(label, privacy: .public): attempt \(attempt + 1) failed (\(failure.logCode, privacy: .public)); retrying in \(delay.seconds, privacy: .public)s"
-                )
+                Self.log.retrying(label: label, attempt: attempt + 1, code: failure.logCode, delaySeconds: delay.seconds)
                 try await sleep(delay)
+            } catch {
+                meter?.fail(error is CancellationError ? "cancelled" : "error")
+                throw error
             }
         }
         fatalError("unreachable")

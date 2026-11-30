@@ -13,6 +13,8 @@ indirect enum JSONBody: Sendable {
     case raw(Data)
     /// A JSON string holding the base64 of a file's bytes, encoded in chunks.
     case base64File(URL)
+    /// A JSON string holding the base64 of these bytes.
+    case base64Data(Data)
 
     /// Exact number of bytes `write(to:)` produces for the file parts, used to refuse oversized
     /// bodies before writing anything. Strings and raw parts are counted exactly too.
@@ -34,6 +36,8 @@ indirect enum JSONBody: Sendable {
         case .base64File(let url):
             let size = try JSONBody.fileSize(url)
             return 2 + 4 * ((size + 2) / 3)
+        case .base64Data(let data):
+            return 2 + 4 * ((data.count + 2) / 3)
         }
     }
 
@@ -44,9 +48,19 @@ indirect enum JSONBody: Sendable {
         }
         let handle = try FileHandle(forWritingTo: url)
         defer { try? handle.close() }
-        var writer = BufferedWriter(handle: handle)
+        var writer = BufferedWriter { try handle.write(contentsOf: $0) }
         try write(into: &writer)
         try writer.flush()
+    }
+
+    /// The body in memory (nothing is written to disk).
+    func encoded() throws -> Data {
+        var out = Data()
+        out.reserveCapacity(try encodedSize())
+        var writer = BufferedWriter { out.append($0) }
+        try write(into: &writer)
+        try writer.flush()
+        return out
     }
 
     private func write(into w: inout BufferedWriter) throws {
@@ -80,11 +94,15 @@ indirect enum JSONBody: Sendable {
             // A multiple of 3 so each chunk encodes without padding except the last.
             let chunkSize = 3 * 256 * 1024
             while true {
-                let chunk = try autoreleasepool { try input.read(upToCount: chunkSize) }
+                let chunk = try autoreleasepool(invoking: { try input.read(upToCount: chunkSize) })
                 guard let chunk, !chunk.isEmpty else { break }
                 try w.append(chunk.base64EncodedData())
                 if chunk.count < chunkSize { break }
             }
+            try w.append(UInt8(ascii: "\""))
+        case .base64Data(let data):
+            try w.append(UInt8(ascii: "\""))
+            try w.append(data.base64EncodedData())
             try w.append(UInt8(ascii: "\""))
         }
     }
@@ -102,14 +120,19 @@ indirect enum JSONBody: Sendable {
     }
 }
 
-/// Collects small writes into ~1 MB blocks before hitting the file.
+#if !canImport(ObjectiveC)
+/// No autorelease pools outside Apple platforms.
+@inline(__always) func autoreleasepool<T>(invoking body: () throws -> T) rethrows -> T { try body() }
+#endif
+
+/// Collects small writes into ~1 MB blocks before passing them on (to a file or a buffer).
 private struct BufferedWriter {
-    let handle: FileHandle
+    let sink: (Data) throws -> Void
     var buffer = Data()
     let limit = 1 << 20
 
-    init(handle: FileHandle) {
-        self.handle = handle
+    init(sink: @escaping (Data) throws -> Void) {
+        self.sink = sink
         buffer.reserveCapacity(limit)
     }
 
@@ -121,7 +144,7 @@ private struct BufferedWriter {
     mutating func append(_ data: Data) throws {
         if buffer.count + data.count > limit { try flush() }
         if data.count >= limit {
-            try handle.write(contentsOf: data)
+            try sink(data)
         } else {
             buffer.append(data)
         }
@@ -129,7 +152,7 @@ private struct BufferedWriter {
 
     mutating func flush() throws {
         guard !buffer.isEmpty else { return }
-        try handle.write(contentsOf: buffer)
+        try sink(buffer)
         buffer.removeAll(keepingCapacity: true)
     }
 }

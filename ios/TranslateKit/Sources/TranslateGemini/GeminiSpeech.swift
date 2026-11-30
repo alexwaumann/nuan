@@ -15,8 +15,45 @@ public struct GeminiSpeech: SpeechProvider {
     }
 
     public func synthesize(_ request: SpeechRequest) async throws -> Data {
-        let body = Self.body(for: request, model: await models().tts)
-        let response = try await client.interact(body, timeout: Self.timeout, label: "speech")
+        let model = await models().tts
+        let body = Self.body(for: request, model: model)
+        guard ProviderUsage.isRecording else {
+            return try Self.wav(from: await client.interact(body, timeout: Self.timeout, label: "speech"))
+        }
+        let meter = CallMeter()
+        let started = Date()
+        let clock = ContinuousClock.now
+        func record(_ response: InteractionResponse?, wav: Data?, errorCode: String?) {
+            let u = response?.usage
+            var seconds = wav.flatMap(WAV.durationSeconds)
+            if seconds == nil, let u, u.outputAudioTokens > 0 { seconds = Double(u.outputAudioTokens) / 25 }
+            ProviderUsage.record(
+                ProviderCallUsage(
+                    provider: id, label: "speech", model: model, inputTextTokens: u?.inputTextTokens ?? 0,
+                    inputAudioTokens: u?.inputAudioTokens ?? 0, outputTextTokens: u?.outputTextTokens ?? 0,
+                    outputAudioTokens: u?.outputAudioTokens ?? 0, thoughtTokens: u?.thoughtTokens ?? 0,
+                    totalTokens: u?.totalTokens ?? 0, audioSeconds: seconds,
+                    milliseconds: ProviderUsage.milliseconds(since: clock), attempts: max(1, meter.attempts),
+                    outcome: errorCode == nil ? .success : .failure, errorCode: errorCode, startedAt: started))
+        }
+        let response: InteractionResponse
+        do {
+            response = try await client.interact(body, timeout: Self.timeout, label: "speech", meter: meter)
+        } catch {
+            record(nil, wav: nil, errorCode: meter.errorCode ?? "error")
+            throw error
+        }
+        do {
+            let wav = try Self.wav(from: response)
+            record(response, wav: wav, errorCode: nil)
+            return wav
+        } catch {
+            record(response, wav: nil, errorCode: "no_audio")
+            throw error
+        }
+    }
+
+    static func wav(from response: InteractionResponse) throws -> Data {
         guard let audio = response.outputAudio, let bytes = Data(base64Encoded: audio.data, options: .ignoreUnknownCharacters)
         else { throw ProviderError("Speech model returned no audio") }
         return try WAV.normalize(bytes, mimeType: audio.mimeType)
@@ -69,6 +106,30 @@ public enum WAV {
             if kv[0] == "channels" { channels = value }
         }
         return wrapPCM16(data, sampleRate: rate, channels: channels)
+    }
+
+    /// Duration of a PCM WAV file from its header (`fmt ` byte rate and `data` size), or nil.
+    public static func durationSeconds(_ data: Data) -> Double? {
+        let bytes = [UInt8](data.prefix(4096))
+        guard bytes.count >= 12, bytes[0..<4] == [0x52, 0x49, 0x46, 0x46], bytes[8..<12] == [0x57, 0x41, 0x56, 0x45] else {
+            return nil
+        }
+        func u32(_ i: Int) -> Int { Int(bytes[i]) | Int(bytes[i + 1]) << 8 | Int(bytes[i + 2]) << 16 | Int(bytes[i + 3]) << 24 }
+        var i = 12
+        var byteRate = 0
+        while i + 8 <= bytes.count {
+            let id = String(decoding: bytes[i..<i + 4], as: UTF8.self)
+            let size = u32(i + 4)
+            if id == "fmt ", i + 20 <= bytes.count { byteRate = u32(i + 16) }
+            if id == "data" {
+                guard byteRate > 0 else { return nil }
+                // The header may claim more than the file holds (streamed WAV): use what is there.
+                let available = data.count - (i + 8)
+                return Double(min(size, available)) / Double(byteRate)
+            }
+            i += 8 + size + (size & 1)
+        }
+        return nil
     }
 
     /// A canonical 44-byte RIFF/WAVE header followed by the samples (16-bit little-endian PCM).

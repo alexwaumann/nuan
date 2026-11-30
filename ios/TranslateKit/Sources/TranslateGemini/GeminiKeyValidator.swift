@@ -1,5 +1,8 @@
 import Foundation
 import TranslateCore
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Outcome of checking a key during onboarding or from Settings > Test.
 public enum KeyValidationResult: Sendable, Equatable {

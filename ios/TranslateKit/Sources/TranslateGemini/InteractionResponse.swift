@@ -24,9 +24,90 @@ public struct InteractionResponse: Sendable, Decodable, Equatable {
         public var message: String?
     }
 
+    /// Token counts (`usage`). Every field is optional and an unreadable `usage` is ignored, so a
+    /// change in its shape never fails a call.
+    public struct Usage: Sendable, Decodable, Equatable {
+        public struct ModalityTokens: Sendable, Decodable, Equatable {
+            /// "text", "audio", "image", ...
+            public var modality: String?
+            public var tokens: Int?
+        }
+
+        public var totalInputTokens: Int?
+        public var inputTokensByModality: [ModalityTokens]?
+        public var totalOutputTokens: Int?
+        public var outputTokensByModality: [ModalityTokens]?
+        public var totalThoughtTokens: Int?
+        public var totalTokens: Int?
+
+        enum CodingKeys: String, CodingKey {
+            case totalInputTokens = "total_input_tokens"
+            case inputTokensByModality = "input_tokens_by_modality"
+            case totalOutputTokens = "total_output_tokens"
+            case outputTokensByModality = "output_tokens_by_modality"
+            case totalThoughtTokens = "total_thought_tokens"
+            case totalTokens = "total_tokens"
+        }
+
+        public init(
+            totalInputTokens: Int? = nil, inputTokensByModality: [ModalityTokens]? = nil, totalOutputTokens: Int? = nil,
+            outputTokensByModality: [ModalityTokens]? = nil, totalThoughtTokens: Int? = nil, totalTokens: Int? = nil
+        ) {
+            self.totalInputTokens = totalInputTokens
+            self.inputTokensByModality = inputTokensByModality
+            self.totalOutputTokens = totalOutputTokens
+            self.outputTokensByModality = outputTokensByModality
+            self.totalThoughtTokens = totalThoughtTokens
+            self.totalTokens = totalTokens
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            totalInputTokens = try? c.decodeIfPresent(Int.self, forKey: .totalInputTokens)
+            inputTokensByModality = try? c.decodeIfPresent([ModalityTokens].self, forKey: .inputTokensByModality)
+            totalOutputTokens = try? c.decodeIfPresent(Int.self, forKey: .totalOutputTokens)
+            outputTokensByModality = try? c.decodeIfPresent([ModalityTokens].self, forKey: .outputTokensByModality)
+            totalThoughtTokens = try? c.decodeIfPresent(Int.self, forKey: .totalThoughtTokens)
+            totalTokens = try? c.decodeIfPresent(Int.self, forKey: .totalTokens)
+        }
+
+        static func tokens(_ list: [ModalityTokens]?, _ modality: String) -> Int {
+            (list ?? []).filter { $0.modality?.lowercased() == modality }.reduce(0) { $0 + max(0, $1.tokens ?? 0) }
+        }
+
+        /// Audio input tokens.
+        public var inputAudioTokens: Int { Self.tokens(inputTokensByModality, "audio") }
+        /// Input tokens that are not audio (text, and anything else billed like text).
+        public var inputTextTokens: Int { max(0, (totalInputTokens ?? 0) - inputAudioTokens) }
+        public var outputAudioTokens: Int { Self.tokens(outputTokensByModality, "audio") }
+        /// Output tokens that are not audio. Thought tokens are counted separately.
+        public var outputTextTokens: Int { max(0, (totalOutputTokens ?? 0) - outputAudioTokens) }
+        public var thoughtTokens: Int { max(0, totalThoughtTokens ?? 0) }
+    }
+
     public var status: String?
     public var steps: [Step]?
     public var errors: [ErrorDetail]?
+    public var usage: Usage?
+
+    enum CodingKeys: String, CodingKey {
+        case status, steps, errors, usage
+    }
+
+    public init(status: String? = nil, steps: [Step]? = nil, errors: [ErrorDetail]? = nil, usage: Usage? = nil) {
+        self.status = status
+        self.steps = steps
+        self.errors = errors
+        self.usage = usage
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        status = try c.decodeIfPresent(String.self, forKey: .status)
+        steps = try c.decodeIfPresent([Step].self, forKey: .steps)
+        errors = try c.decodeIfPresent([ErrorDetail].self, forKey: .errors)
+        usage = try? c.decodeIfPresent(Usage.self, forKey: .usage)
+    }
 
     /// Concatenated text of the model_output steps (`outputText`).
     public var outputText: String {

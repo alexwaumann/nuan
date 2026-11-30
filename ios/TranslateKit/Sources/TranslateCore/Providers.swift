@@ -6,12 +6,22 @@ import Foundation
 
 public struct AudioInput: Sendable, Equatable {
     /// A compact audio file on disk. Read in chunks; never loaded whole by the client.
+    /// Unused when `inlineData` is set.
     public var fileURL: URL
     public var mimeType: String
+    /// The audio bytes held in memory instead of a file (the server never writes audio to disk).
+    public var inlineData: Data?
 
     public init(fileURL: URL, mimeType: String) {
         self.fileURL = fileURL
         self.mimeType = mimeType
+    }
+
+    /// Audio held in memory. `fileURL` is a placeholder that is never read.
+    public init(data: Data, mimeType: String) {
+        self.fileURL = URL(fileURLWithPath: "/dev/null")
+        self.mimeType = mimeType
+        self.inlineData = data
     }
 }
 

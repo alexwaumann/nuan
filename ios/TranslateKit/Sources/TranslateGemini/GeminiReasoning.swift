@@ -21,12 +21,51 @@ public struct GeminiReasoning: ReasoningProvider {
         guard (try? JSONSerialization.jsonObject(with: request.schemaJSON)) is [String: Any] else {
             throw ProviderError("Invalid response schema (\(request.label))")
         }
-        let body = Self.body(for: request, models: await models())
-        let response = try await client.interact(body, timeout: Self.timeout, label: request.label)
+        let models = await models()
+        let model = request.smart ? models.reasoningSmart : models.reasoning
+        let body = Self.body(for: request, models: models)
+        guard ProviderUsage.isRecording else {
+            return try await Self.parse(client.interact(body, timeout: Self.timeout, label: request.label), label: request.label)
+        }
+        let meter = CallMeter()
+        let started = Date()
+        let clock = ContinuousClock.now
+        func record(_ response: InteractionResponse?, errorCode: String?) {
+            let u = response?.usage
+            ProviderUsage.record(
+                ProviderCallUsage(
+                    provider: id, label: request.label, model: model, thinkingLevel: request.effort?.rawValue,
+                    inputTextTokens: u?.inputTextTokens ?? 0, inputAudioTokens: u?.inputAudioTokens ?? 0,
+                    outputTextTokens: u?.outputTextTokens ?? 0, outputAudioTokens: u?.outputAudioTokens ?? 0,
+                    thoughtTokens: u?.thoughtTokens ?? 0, totalTokens: u?.totalTokens ?? 0,
+                    audioSeconds: u.flatMap { $0.inputAudioTokens > 0 ? Double($0.inputAudioTokens) / 25 : nil },
+                    milliseconds: ProviderUsage.milliseconds(since: clock), attempts: max(1, meter.attempts),
+                    outcome: errorCode == nil ? .success : .failure, errorCode: errorCode, startedAt: started))
+        }
+        let response: InteractionResponse
+        do {
+            response = try await client.interact(body, timeout: Self.timeout, label: request.label, meter: meter)
+        } catch {
+            record(nil, errorCode: meter.errorCode ?? "error")
+            throw error
+        }
+        do {
+            let json = try Self.parse(response, label: request.label)
+            record(response, errorCode: nil)
+            return json
+        } catch {
+            // The tokens were spent even though the output is unusable.
+            record(response, errorCode: response.outputText.isEmpty ? "no_text" : "invalid_json")
+            throw error
+        }
+    }
+
+    /// The JSON object text of a completed response.
+    static func parse(_ response: InteractionResponse, label: String) throws -> Data {
         let text = response.outputText
-        guard !text.isEmpty else { throw ProviderError("Model returned no text (\(request.label))", retryable: true) }
+        guard !text.isEmpty else { throw ProviderError("Model returned no text (\(label))", retryable: true) }
         guard let json = Self.jsonObjectText(text) else {
-            throw ProviderError("Model returned invalid JSON (\(request.label))", retryable: true)
+            throw ProviderError("Model returned invalid JSON (\(label))", retryable: true)
         }
         return json
     }
@@ -36,7 +75,7 @@ public struct GeminiReasoning: ReasoningProvider {
         if let audio = request.audio {
             input.append(.object([
                 ("type", .string("audio")),
-                ("data", .base64File(audio.fileURL)),
+                ("data", audio.inlineData.map(JSONBody.base64Data) ?? .base64File(audio.fileURL)),
                 ("mime_type", .string(audio.mimeType)),
             ]))
         }

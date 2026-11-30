@@ -1,5 +1,8 @@
 import Foundation
 import TranslateCore
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// The plan and this month's credits (`GET /v1/user/subscription`).
 public struct ElevenLabsSubscription: Sendable, Hashable, Codable {

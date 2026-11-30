@@ -1,5 +1,8 @@
 import Foundation
 import TranslateCore
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// One voice in the owner's ElevenLabs account (premade, cloned, designed or from the library).
 public struct ElevenLabsVoice: Sendable, Hashable, Codable, Identifiable {
