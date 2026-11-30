@@ -120,8 +120,9 @@ public func configure(_ app: Application, _ setup: ServerSetup) async throws {
     app.asyncCommands.use(UsageCommand(), as: "usage")
     app.asyncCommands.use(GenerateSamplesCommand(), as: "generate-samples")
 
-    app.lifecycle.use(ServerLifecycle(serving: isServing(app)))
-    log.log(.info, .startup, [
+    let serving = isServing(app)
+    app.lifecycle.use(ServerLifecycle(serving: serving))
+    log.log(serving ? .info : .debug, .startup, [
         .database: .code(databaseName(setup.database)), .attestation: .code(integrity.mode),
         .count: .int(providers.speech.count),
     ])
@@ -160,12 +161,17 @@ func isServing(_ app: Application) -> Bool {
     return first == "serve" || first.hasPrefix("-")
 }
 
-/// The real providers. Keys come from the environment (or `server/.env`) and are read per call.
-func makeProviders(_ config: ServerConfig, log: SafeLog) -> ProviderSet {
+/// The real providers. By default the keys come from the environment (or `server/.env`) and are
+/// read per call; ElevenLabs is configured only when its key is set.
+public func makeProviders(
+    _ config: ServerConfig, log: SafeLog,
+    geminiKey: @escaping @Sendable () -> String? = { Environment.get("GEMINI_API_KEY") },
+    elevenLabsKey: @escaping @Sendable () -> String? = { Environment.get("ELEVENLABS_API_KEY") }
+) -> ProviderSet {
     let models = GeminiModels(reasoning: config.models.reasoning, reasoningSmart: config.models.reasoningSmart, tts: config.models.tts)
-    let gemini = GeminiClient(staging: .memory, apiKey: { Environment.get("GEMINI_API_KEY") })
+    let gemini = GeminiClient(staging: .memory, apiKey: geminiKey)
     var speech: [VoiceProviderID: any SpeechProvider] = [.gemini: GeminiSpeech(client: gemini, models: { models })]
-    if let key = Environment.get("ELEVENLABS_API_KEY"), !key.isEmpty {
+    if let key = elevenLabsKey(), !key.isEmpty {
         let policy: ElevenLabsSpeech.HistoryPolicy =
             switch config.elevenLabsHistory {
             case "zeroRetention": .zeroRetention
@@ -174,7 +180,7 @@ func makeProviders(_ config: ServerConfig, log: SafeLog) -> ProviderSet {
             }
         let model = config.models.elevenLabs
         speech[.elevenlabs] = ElevenLabsSpeech(
-            client: ElevenLabsClient(apiKey: { Environment.get("ELEVENLABS_API_KEY") }), model: { model }, history: policy,
+            client: ElevenLabsClient(apiKey: elevenLabsKey), model: { model }, history: policy,
             onHistoryCleanup: { outcome in
                 let code: String =
                     switch outcome {

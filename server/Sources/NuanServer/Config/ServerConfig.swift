@@ -37,7 +37,8 @@ public struct ServerConfig: Codable, Sendable, Equatable {
         /// "month" (calendar month, UTC) or "total" (since registration).
         public var allowancePeriod: String = "month"
         /// Cost assumed for a job before it runs, counted against the allowance while it runs.
-        public var estimateUSD: [String: Double] = ["understand": 0.005, "render": 0.01]
+        /// Measured with the default models at thinking level low: about $0.014 and $0.017.
+        public var estimateUSD: [String: Double] = ["understand": 0.02, "render": 0.025]
 
         public init() {}
     }

@@ -16,9 +16,10 @@ enum Entry {
             try await configure(app, ServerSetup.fromEnvironment())
             try await app.execute()
         } catch {
+            // Vapor has already logged command errors; print configuration problems, exit non-zero.
             if let e = error as? ConfigurationError { FileHandle.standardError.write(Data("\(e)\n".utf8)) }
             try? await app.asyncShutdown()
-            throw error
+            exit(1)
         }
         try await app.asyncShutdown()
     }

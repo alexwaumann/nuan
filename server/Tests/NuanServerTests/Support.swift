@@ -278,6 +278,11 @@ final class TestServer: Sendable {
         return server
     }
 
+    /// Wraps an app configured elsewhere (the live smoke test) to use the HTTP helpers.
+    static func adopt(_ app: Application, method: Application.Method = .inMemory) -> TestServer {
+        TestServer(app: app, clock: TestClock(), reasoning: StubReasoning(), dataDirectory: app.nuan.samplesDirectory, method: method)
+    }
+
     static let catalog = VoiceCatalog(
         defaultVoice: .init(provider: .gemini, id: "Kore"),
         voices: [

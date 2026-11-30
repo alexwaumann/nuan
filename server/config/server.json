@@ -13,7 +13,7 @@
   "plans": {
     "standardAllowanceUSD": 1.0,
     "allowancePeriod": "month",
-    "estimateUSD": { "understand": 0.005, "render": 0.01 }
+    "estimateUSD": { "understand": 0.02, "render": 0.025 }
   },
   "limits": {
     "maxConcurrentJobsPerDevice": 3,
