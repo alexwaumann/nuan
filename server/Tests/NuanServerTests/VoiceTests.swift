@@ -1,4 +1,5 @@
 import Fluent
+import Logging
 import Foundation
 import Testing
 import TranslateCore
@@ -88,5 +89,29 @@ import VaporTesting
             #expect(s.errorCode(res) == "sample_missing")
             #expect(s.gemini.calls.isEmpty)
         }
+    }
+}
+
+@Suite struct HistoryCleanupLogTests {
+    @Test func aRefusedDeleteIsAWarningThatNamesTheMissingPermission() {
+        _ = LogStore.bootstrap
+        let label = "history-cleanup-\(UUID().uuidString)"
+        let log = SafeLog(Logger(label: label))
+        logHistoryCleanup(.failed(code: "http_401"), log: log)
+        logHistoryCleanup(.failed(code: "timeout"), log: log)
+        let lines = LogStore.shared.all.filter { $0.hasPrefix(label) }
+        #expect(lines.count == 2)
+        #expect(lines.first?.contains("warning elevenlabs_history_cleanup") == true)
+        #expect(lines.first?.contains("speech_history_write") == true)
+        #expect(lines.first?.contains("failed_http_401") == true)
+        #expect(lines.last?.contains("speech_history_write") == false)
+    }
+
+    @Test func theCatalogsElevenLabsIdsAreTheLiveOnes() throws {
+        let url = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../config/voices.json")
+        let catalog = try VoiceCatalog.load(url.standardizedFileURL)
+        #expect(catalog.voice(.elevenlabs, "EXAVITQu4vr4xnSDxMaL")?.label == "Sarah")
+        #expect(catalog.voice(.elevenlabs, "FGY2WhTYpPnrIDTdsKH5")?.label == "Laura")
+        #expect(catalog.problems().isEmpty)
     }
 }

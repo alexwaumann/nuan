@@ -145,6 +145,11 @@ swift run nuan-server generate-samples [--grants] [--force]           # voice sa
 - `server/data/` (gitignored): the SQLite database `nuan.sqlite` and the generated voice samples.
   Set `DATABASE_URL=postgres://...` to use Postgres instead; `NUAN_DATA_DIR`, `NUAN_SQLITE_PATH`,
   `NUAN_CONFIG` and `NUAN_VOICES` override the paths.
+- The ElevenLabs key needs the **text to speech** and **speech_history_write** permissions. The
+  server deletes each generation from the account's speech history right after it is made; without
+  `speech_history_write` that delete is refused (HTTP 401), the server logs an
+  `elevenlabs_history_cleanup` warning naming the permission, the speech still succeeds, and the
+  generations stay in the ElevenLabs history.
 - Keys only in the environment or `server/.env` (gitignored). Message text, audio, contacts and
   results are never written in readable form: inputs stay in memory while a job runs, results are
   stored sealed to the device's key until it acknowledges them or 24 hours pass.

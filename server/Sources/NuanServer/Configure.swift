@@ -181,18 +181,29 @@ public func makeProviders(
         let model = config.models.elevenLabs
         speech[.elevenlabs] = ElevenLabsSpeech(
             client: ElevenLabsClient(apiKey: elevenLabsKey), model: { model }, history: policy,
-            onHistoryCleanup: { outcome in
-                let code: String =
-                    switch outcome {
-                    case .deleted: "deleted"
-                    case .noHistoryItemId: "no_history_item_id"
-                    case .failed(let c): "failed_\(c)"
-                    }
-                log.log(outcome == .deleted ? .debug : .warning, .historyCleanup, [.code: .code(code)])
-            })
+            onHistoryCleanup: { logHistoryCleanup($0, log: log) })
     }
     return ProviderSet(reasoning: GeminiReasoning(client: gemini, models: { models }), speech: speech)
 }
+
+/// Logs what happened to an ElevenLabs history item after a generation. Never fails the job. A
+/// refused delete (HTTP 401 or 403) almost always means the key lacks the `speech_history_write`
+/// permission, so the warning names it.
+func logHistoryCleanup(_ outcome: ElevenLabsSpeech.HistoryCleanup, log: SafeLog) {
+    switch outcome {
+    case .deleted:
+        log.log(.debug, .historyCleanup, [.code: .code("deleted")])
+    case .noHistoryItemId:
+        log.log(.warning, .historyCleanup, [.code: .code("no_history_item_id")])
+    case .failed(let code) where code == "http_401" || code == "http_403":
+        log.log(.warning, .historyCleanup, [.code: .code("failed_\(code)"), .permission: .code(missingHistoryPermission)])
+    case .failed(let code):
+        log.log(.warning, .historyCleanup, [.code: .code("failed_\(code)")])
+    }
+}
+
+/// The ElevenLabs key permission needed to delete generations from the speech history.
+let missingHistoryPermission = "missing:speech_history_write"
 
 /// At start (serving only): marks jobs of a previous process lost and starts the sweeper. At
 /// shutdown: stops the sweeper and the running jobs.

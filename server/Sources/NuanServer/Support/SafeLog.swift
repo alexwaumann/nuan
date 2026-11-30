@@ -26,7 +26,7 @@ public struct SafeLog: Sendable {
 
     public enum Field: String, Sendable {
         case device, job, kind, status, code, ms, count, cost, method, route, http, provider, model, stage, plan, lang
-        case voice, attestation, database, mode
+        case voice, attestation, database, mode, permission
     }
 
     /// A value safe to log.

@@ -10,8 +10,8 @@
     { "provider": "elevenlabs", "id": "CwhRBWXzGAHq8TQ4Fs17", "label": "Roger", "description": "laid-back", "sound": "male" },
     { "provider": "elevenlabs", "id": "JBFqnCBsd6RMkjVDRZzb", "label": "George", "description": "warm storyteller", "sound": "male" },
     { "provider": "elevenlabs", "id": "nPczCjzI2devNBz1zQrb", "label": "Brian", "description": "deep, comforting", "sound": "male" },
-    { "provider": "elevenlabs", "id": "EXAVITQu4vr4xnVDzXRL", "label": "Sarah", "description": "confident", "sound": "female" },
-    { "provider": "elevenlabs", "id": "FGY2WhTYpPrIAa1kAHmz", "label": "Laura", "description": "quirky", "sound": "female" },
+    { "provider": "elevenlabs", "id": "EXAVITQu4vr4xnSDxMaL", "label": "Sarah", "description": "confident", "sound": "female" },
+    { "provider": "elevenlabs", "id": "FGY2WhTYpPnrIDTdsKH5", "label": "Laura", "description": "quirky", "sound": "female" },
     { "provider": "elevenlabs", "id": "cgSgspJ2msm6clMCkdW9", "label": "Jessica", "description": "playful, warm", "sound": "female" }
   ]
 }
