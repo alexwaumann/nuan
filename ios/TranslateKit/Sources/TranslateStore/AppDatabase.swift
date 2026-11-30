@@ -160,7 +160,6 @@ public final class AppDatabase: Sendable {
     public var contacts: ContactRepository { ContactRepository(db: self) }
     public var messages: MessageRepository { MessageRepository(db: self) }
     public var mediaRows: MediaRepository { MediaRepository(db: self) }
-    public var modelOverrides: ModelOverridesRepository { ModelOverridesRepository(db: self) }
     public var voicePreferences: VoicePreferencesRepository { VoicePreferencesRepository(db: self) }
 
     /// `clock()` as a stored timestamp.

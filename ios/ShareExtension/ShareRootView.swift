@@ -76,7 +76,7 @@ private struct BlockedView: View {
 
     private var title: String {
         switch blocker {
-        case .noKey: "Gemini key needed"
+        case .notSetUp: "Open Nuan first"
         case .setup: "Can't open Nuan"
         case .unreadable, .media: "Can't translate this"
         }
@@ -84,7 +84,7 @@ private struct BlockedView: View {
 
     private var icon: String {
         switch blocker {
-        case .noKey: "key"
+        case .notSetUp: "hand.wave"
         case .setup: "externaldrive.badge.exclamationmark"
         case .unreadable, .media: "exclamationmark.triangle"
         }

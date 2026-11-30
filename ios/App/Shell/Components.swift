@@ -129,10 +129,7 @@ struct OwnerLanguageFields: View {
 /// The consent text shown in onboarding and Settings.
 enum PrivacyWording {
     static let consent =
-        "Messages, voice notes and the audio of videos you add are sent to Google's Gemini API using your own key. If you turn on ElevenLabs voices, the text of each reply you generate audio for is also sent to ElevenLabs using your own ElevenLabs key, and ElevenLabs keeps it in your account's history. Nothing else is sent to ElevenLabs, and nothing else leaves this iPhone."
-    /// Under the voice service choice in Settings.
-    static let elevenLabsNote =
-        "With ElevenLabs, the text of each reply you generate audio for is sent to ElevenLabs with your ElevenLabs key and kept in your ElevenLabs history. Gemini still reads and writes every message."
+        "Nuan has no accounts and no keys to set up. To read and write messages, it sends them to Nuan's server: the text, voice notes and the audio of videos you add, what you saved about the person (name, relationship, where they're from, notes), a few recent messages with them, and your language and gender. The server passes them to Google's Gemini API, and when you pick an ElevenLabs voice, it also sends the text of each reply you want spoken to ElevenLabs. Nuan's server keeps no message content: each result waits encrypted so that only this iPhone can read it, and is deleted once the iPhone has it, or after a day. The server keeps only usage numbers, like how many requests this iPhone made and what they cost. Your history, people and media stay on this iPhone."
     static let genderHint = "Thai replies use gendered politeness particles (ครับ / ค่ะ) and pronouns."
 }
 

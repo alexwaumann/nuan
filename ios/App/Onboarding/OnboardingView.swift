@@ -1,14 +1,15 @@
 import SwiftUI
 import TranslateCore
+import TranslatePipeline
 import TranslateUI
 
-/// First run: consent, the key, then the owner's languages and gender.
+/// First run (and after the consent wording changes): consent, then the owner's languages and
+/// gender. There is nothing to set up: Nuan's server does the work.
 struct OnboardingView: View {
-    enum Step: Int { case welcome, key, you }
+    enum Step: Int { case welcome, you }
 
     @Environment(AppModel.self) private var model
     @State private var step: Step = .welcome
-    @State private var entry = KeyEntryModel()
     @State private var ownerLang = Settings.defaults.ownerLang
     @State private var otherLang = Settings.defaults.otherLang
     @State private var ownerGender = Settings.defaults.ownerGender
@@ -19,7 +20,6 @@ struct OnboardingView: View {
             Group {
                 switch step {
                 case .welcome: welcome
-                case .key: keyStep
                 case .you: youStep
                 }
             }
@@ -76,44 +76,10 @@ struct OnboardingView: View {
         }
         .background(Palette.pageBackground)
         .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: "Agree and continue") { step = .key }
+            PrimaryButton(title: "Agree and continue") { step = .you }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 8)
                 .accessibilityIdentifier("onboarding.agree")
-        }
-    }
-
-    private var keyStep: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Your Gemini API key")
-                        .font(.title.bold())
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Nuan uses your own key from Google AI Studio. It is stored in this iPhone's Keychain and only sent to Google.")
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let existing = model.keyDisplay, !entry.saved {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label(existing, systemImage: "key.fill")
-                        Button("Keep this key") { step = .you }
-                            .buttonStyle(.bordered)
-                    }
-                    .cardStyle()
-                }
-                KeyEntryForm(entry: entry)
-                if entry.saved {
-                    PrimaryButton(title: "Continue") { step = .you }
-                        .accessibilityIdentifier("onboarding.keyContinue")
-                }
-            }
-            .padding(20)
-        }
-        .background(Palette.pageBackground)
-        .onChange(of: entry.saved) { _, saved in
-            // Go on by itself unless there is a note to read (over the rate limit).
-            if saved, entry.result != .rateLimited { step = .you }
         }
     }
 
@@ -145,6 +111,11 @@ struct OnboardingView: View {
             $0.otherLang = otherLang
             $0.ownerGender = ownerGender
         }
-        if saveError == nil { model.finishOnboarding() }
+        guard saveError == nil else { return }
+        do {
+            try model.finishOnboarding()
+        } catch {
+            saveError = userMessage(error)
+        }
     }
 }

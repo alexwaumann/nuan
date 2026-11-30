@@ -3,7 +3,6 @@ import Observation
 import os
 import SwiftUI
 import TranslateCore
-import TranslateGemini
 import TranslatePipeline
 import TranslateStore
 
@@ -34,7 +33,7 @@ final class AppModel {
         case starting
         /// The environment could not be built (no App Group container, database error).
         case unavailable(String)
-        /// No key yet, or the welcome steps are not finished.
+        /// The current consent was not given yet, or the welcome steps are not finished.
         case onboarding
         case ready
     }
@@ -46,14 +45,19 @@ final class AppModel {
     // Observed from the database.
     private(set) var settings: Settings = .defaults
     private(set) var contacts: [Contact] = []
-    private(set) var modelOverrides: ModelOverrides = .none
     private(set) var voicePreferences: VoicePreferences = .defaults
-    /// "Key ending in ....abcd", nil when there is no key.
-    private(set) var keyDisplay: String?
-    private(set) var keyError: String?
-    /// The same for the optional ElevenLabs key.
-    private(set) var elevenLabsKeyDisplay: String?
-    private(set) var elevenLabsKeyError: String?
+
+    // From Nuan's server (Settings).
+    /// This iPhone's id on the server (the owner adds it to the server's admin list by hand).
+    private(set) var deviceId: String?
+    /// Plan, allowance and limits.
+    private(set) var deviceStatus: DeviceStatus?
+    private(set) var accountError: String?
+    private(set) var loadingAccount = false
+    /// The voice catalog plus this device's own voices.
+    private(set) var voiceCatalog: VoiceCatalogResponse?
+    private(set) var voiceCatalogError: String?
+    private(set) var loadingVoices = false
 
     // Navigation.
     var selectedTab: AppTab = .new
@@ -87,20 +91,17 @@ final class AppModel {
             activity.configure(
                 cancelJob: { id in await runner.cancel(id) },
                 onIdle: { Task { @MainActor in lifecycle.jobsBecameIdle() } })
-            if options.resetData {
-                try? env.keyStore.deleteKey()
-                try? env.elevenLabsKeyStore.deleteKey()
-            }
-            if options.skipOnboarding, (try? env.keyStore.hasKey()) != true {
-                try? env.keyStore.saveKey("fake-gemini-key-ui-test")
+            if options.resetData { Consent.clear(in: env.paths) }
+            if options.skipOnboarding, !Consent.isCurrent(in: env.paths) { try? Consent.record(in: env.paths) }
+            // Keys from the bring-your-own-key versions are no longer used.
+            if !options.useFakeProviders, LegacyAPIKeys.removeAll(accessGroup: AppConfig.keychainGroup) > 0 {
+                log.info("Removed the API keys of an earlier version")
             }
             if options.seedHistory > 0 { Seed.history(count: options.seedHistory, in: env) }
             settings = (try? env.database.settings.get()) ?? .defaults
             contacts = (try? env.database.contacts.list()) ?? []
-            modelOverrides = (try? env.database.modelOverrides.get()) ?? .none
             voicePreferences = env.currentVoicePreferences()
-            refreshKey()
-            phase = keyDisplay == nil ? .onboarding : .ready
+            phase = Consent.isCurrent(in: env.paths) ? .ready : .onboarding
             observe(env)
         } catch {
             log.error("Could not open the app's storage: \(error.localizedDescription, privacy: .public)")
@@ -118,27 +119,22 @@ final class AppModel {
         }
         guard options.useFakeProviders else {
             return try .production(
-                appGroup: group, keychainAccessGroup: AppConfig.keychainGroup, role: .app, background: background)
+                appGroup: group, keychainAccessGroup: AppConfig.keychainGroup, serverURL: AppConfig.serverURL, role: .app,
+                background: background)
         }
-        // UI-test mode: fake models, but the real container, database (with Darwin pings) and Keychain.
+        // UI-test mode: Nuan's server is replaced by an in-process one with fake models, on the real
+        // container and database (with Darwin pings).
         try paths.prepare()
         let database = try AppDatabase.open(paths: paths, darwinName: AppDatabase.darwinName(forGroup: group))
         let delay = options.fakeDelay.map { Duration.milliseconds(Int($0 * 1000)) }
         let fakeSpeech = FakeSpeech(
             failure: options.fakeSpeechFails ? ProviderError("The fake speech provider is set to fail.") : nil,
             delay: delay)
-        // `-RealElevenLabsSpeech`: fake reasoning, but the real ElevenLabs speech, account and voices
-        // with the ElevenLabs key from the Keychain (to hear real voices without spending Gemini calls).
+        let service = LocalNuanService(
+            reasoning: FakeReasoning(delay: delay, suggestedTone: .warm, englishRenders: true), speech: fakeSpeech,
+            elevenLabsSpeech: fakeSpeech)
         return AppEnvironment(
-            role: .app, paths: paths, database: database,
-            keyStore: KeychainStore(accessGroup: AppConfig.keychainGroup),
-            reasoning: FakeReasoning(delay: delay, suggestedTone: .warm, englishRenders: true),
-            speech: fakeSpeech,
-            keyValidator: FakeKeyValidator(result: options.fakeKeyValidation),
-            elevenLabsKeyStore: KeychainStore.elevenLabs(accessGroup: AppConfig.keychainGroup),
-            elevenLabsSpeech: options.realElevenLabsSpeech ? nil : fakeSpeech,
-            elevenLabs: options.realElevenLabsSpeech ? nil : FakeElevenLabsService(),
-            background: background, usesFakeProviders: true)
+            role: .app, paths: paths, database: database, service: service, background: background, usesFakeProviders: true)
     }
 
     private func observe(_ env: AppEnvironment) {
@@ -152,11 +148,6 @@ final class AppModel {
             Task { [weak self] in
                 do {
                     for try await c in db.observeContacts() { self?.contacts = c }
-                } catch {}
-            },
-            Task { [weak self] in
-                do {
-                    for try await o in db.observeModelOverrides() { self?.modelOverrides = o }
                 } catch {}
             },
             Task { [weak self] in
@@ -175,7 +166,6 @@ final class AppModel {
         lifecycle.didBecomeActive()
         guard let env else { return }
         env.database.checkForExternalChanges()
-        refreshKey()
         continueSharedReply()
         Task {
             do {
@@ -194,53 +184,65 @@ final class AppModel {
         lifecycle.didEnterBackground()
     }
 
-    // MARK: Key
+    // MARK: Consent
 
-    func refreshKey() {
+    /// The welcome steps are done: records the consent and signs this iPhone in to the server in
+    /// the background (so the first message does not wait for it).
+    func finishOnboarding() throws {
         guard let env else { return }
+        try Consent.record(in: env.paths)
+        phase = .ready
+        Task { await refreshAccount() }
+    }
+
+    // MARK: Server
+
+    /// This device's id and plan (Settings).
+    func refreshAccount() async {
+        guard let env, !loadingAccount else { return }
+        loadingAccount = true
+        defer { loadingAccount = false }
         do {
-            keyDisplay = try env.keyStore.readKey().map(APIKeyDisplay.endingIn)
-            keyError = nil
+            deviceId = try await env.service.deviceId()
+            deviceStatus = try await env.service.status()
+            accountError = nil
         } catch {
-            keyDisplay = nil
-            keyError = userMessage(error)
+            accountError = userMessage(error)
         }
+    }
+
+    /// The voice catalog (Settings > Voice).
+    func loadVoices() async {
+        guard let env, !loadingVoices else { return }
+        loadingVoices = true
+        defer { loadingVoices = false }
         do {
-            elevenLabsKeyDisplay = try env.elevenLabsKeyStore.readKey().map(APIKeyDisplay.endingIn)
-            elevenLabsKeyError = nil
+            voiceCatalog = try await env.service.voices()
+            voiceCatalogError = nil
         } catch {
-            elevenLabsKeyDisplay = nil
-            elevenLabsKeyError = userMessage(error)
+            voiceCatalogError = userMessage(error)
         }
     }
 
-    /// Stores a checked key.
-    func saveKey(_ key: String) throws {
-        guard let env else { return }
-        try env.keyStore.saveKey(key)
-        refreshKey()
+    /// The voice replies are spoken with now.
+    var selectedVoice: VoiceChoice? {
+        Pipeline.voiceChoice(settings: settings, preferences: voicePreferences)
     }
 
-    func removeKey() throws {
-        guard let env else { return }
-        try env.keyStore.deleteKey()
-        refreshKey()
-        phase = .onboarding
-    }
-
-    /// Stores a checked ElevenLabs key.
-    func saveElevenLabsKey(_ key: String) throws {
-        guard let env else { return }
-        try env.elevenLabsKeyStore.saveKey(key)
-        refreshKey()
-    }
-
-    /// Removes the ElevenLabs key. The voice choice stays, so audio fails with "Add your ElevenLabs
-    /// API key…" until a key is added or Gemini is picked again.
-    func removeElevenLabsKey() throws {
-        guard let env else { return }
-        try env.elevenLabsKeyStore.deleteKey()
-        refreshKey()
+    /// Makes `voice` the voice for replies. Returns an error message, or nil.
+    @discardableResult
+    func selectVoice(_ voice: ServerVoice) -> String? {
+        switch voice.provider {
+        case .gemini:
+            if let error = updateSettings({ $0.voice = voice.voiceId }) { return error }
+            return updateVoicePreferences { $0.provider = .gemini }
+        case .elevenlabs:
+            return updateVoicePreferences {
+                $0.provider = .elevenLabs
+                $0.elevenLabsVoiceId = voice.voiceId
+                $0.elevenLabsVoiceName = voice.label
+            }
+        }
     }
 
     /// Saves a voice preference change at once. Returns an error message, or nil.
@@ -253,11 +255,6 @@ final class AppModel {
         } catch {
             return userMessage(error)
         }
-    }
-
-    func finishOnboarding() {
-        refreshKey()
-        if keyDisplay != nil { phase = .ready }
     }
 
     // MARK: Settings

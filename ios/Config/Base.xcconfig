@@ -23,6 +23,12 @@ SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
 SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO
 SWIFT_VERSION = 6.0
 
+// Nuan's server. The default reaches a server on the same Mac from the Simulator. To use the
+// app on a phone, set it in Local.xcconfig to the Mac's network name, for example
+//   NUAN_SERVER_URL = http:/$()/my-mac.local:8080
+// ("/$()/" keeps the two slashes: "//" starts a comment in xcconfig files.)
+NUAN_SERVER_URL = http:/$()/localhost:8080
+
 // Signing: automatic with the team from Local.xcconfig. Simulator builds need no team.
 CODE_SIGN_STYLE = Automatic
 DEVELOPMENT_TEAM =

@@ -37,9 +37,6 @@ extension AppDatabase {
     }
 
     /// The Gemini model overrides.
-    public func observeModelOverrides() -> AsyncValueObservation<ModelOverrides> {
-        observe(ModelOverridesRepository.fetch)
-    }
 
     /// The voice provider, ElevenLabs voice and model.
     public func observeVoicePreferences() -> AsyncValueObservation<VoicePreferences> {

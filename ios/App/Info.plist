@@ -21,6 +21,17 @@
 	<string>group.$(BUNDLE_PREFIX).nuan</string>
 	<key>NuanKeychainGroup</key>
 	<string>$(AppIdentifierPrefix)$(BUNDLE_PREFIX).nuan.shared</string>
+	<key>NuanServerURL</key>
+	<string>$(NUAN_SERVER_URL)</string>
+	<!-- Plain HTTP only to local hosts (localhost, *.local, bare IP addresses) while the server
+	     runs on the owner's Mac. Remove once the server is deployed with HTTPS. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Nuan connects to its server on your local network while it is being tested.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>

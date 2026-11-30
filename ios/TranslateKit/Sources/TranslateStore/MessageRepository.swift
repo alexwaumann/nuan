@@ -113,13 +113,14 @@ public struct MessageRepository: Sendable {
         try db.writer.write { try Self.insertRender($0, render) }
     }
 
-    /// Inserts the render and clears the message's pending render request in one transaction.
+    /// Inserts the render and clears the message's pending render request and its job in one
+    /// transaction.
     public func completeRender(_ render: Render) throws {
         let now = db.nowString()
         try db.writer.write { db in
             try Self.insertRender(db, render)
             try db.execute(
-                sql: "UPDATE messages SET pendingRenderJSON = NULL, updatedAt = ? WHERE id = ?",
+                sql: "UPDATE messages SET pendingRenderJSON = NULL, renderJobId = NULL, updatedAt = ? WHERE id = ?",
                 arguments: [now, render.messageId])
         }
     }

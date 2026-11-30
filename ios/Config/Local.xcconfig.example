@@ -6,3 +6,8 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 // A reverse-DNS prefix you own; it must match the App Group and ids registered for your team.
 BUNDLE_PREFIX = com.yourname
+
+// Nuan's server, as the phone reaches it: the Mac's network name (System Settings > General >
+// Sharing > Local hostname) and the port of `swift run nuan-server serve --hostname 0.0.0.0`.
+// "/$()/" keeps the two slashes ("//" starts a comment here). Leave it out for the Simulator.
+// NUAN_SERVER_URL = http:/$()/my-mac.local:8080

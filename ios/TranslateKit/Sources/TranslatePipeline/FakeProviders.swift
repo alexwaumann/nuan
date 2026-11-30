@@ -1,8 +1,6 @@
 import Foundation
 import Synchronization
 import TranslateCore
-import TranslateElevenLabs
-import TranslateGemini
 
 /// A scriptable, deterministic `ReasoningProvider` for tests, previews and the app's
 /// `-UseFakeProviders` UI-test mode. Unscripted calls answer with valid sample outputs, keyed by
@@ -255,68 +253,27 @@ public final class FakeSpeech: SpeechProvider {
             let s = Int16(clamping: Int((v * 32_767).rounded())).littleEndian
             withUnsafeBytes(of: s) { pcm.append(contentsOf: $0) }
         }
-        return WAV.wrapPCM16(pcm, sampleRate: sampleRate, channels: 1)
+        return wavFile(pcm16: pcm, sampleRate: sampleRate)
     }
 }
 
-/// ElevenLabs account and voices without the network: tests, previews and the app's
-/// `-UseFakeProviders` mode. Every check of a non-empty key answers `check`.
-public final class FakeElevenLabsService: ElevenLabsServicing {
-    /// Two premade voices and one clone, like a small real account.
-    public static let sampleVoices: [ElevenLabsVoice] = ElevenLabsVoice.sorted([
-        ElevenLabsVoice(
-            id: "CwhRBWXzGAHq8TQ4Fs17", name: "Roger - Laid-Back, Casual, Resonant", category: "premade",
-            labels: ["gender": "male", "accent": "american"]),
-        ElevenLabsVoice(
-            id: "cgSgspJ2msm6clMCkdW9", name: "Jessica - Playful, Bright, Warm", category: "premade",
-            labels: ["gender": "female", "accent": "american"]),
-        ElevenLabsVoice(id: "FakeClone0000000001", name: "My voice", category: "cloned", labels: [:]),
-    ])
-    public static let sampleSubscription = ElevenLabsSubscription(tier: "starter", used: 1_234, limit: 40_000, status: "active")
-
-    private struct State {
-        var check: ElevenLabsKeyCheck
-        var voices: [ElevenLabsVoice]
-        var subscription: ElevenLabsSubscription
-        var failure: (any Error & Sendable)?
-        var checkedKeys: [String] = []
-    }
-
-    private let state: Mutex<State>
-
-    public init(
-        check: ElevenLabsKeyCheck = .valid(FakeElevenLabsService.sampleSubscription),
-        voices: [ElevenLabsVoice] = FakeElevenLabsService.sampleVoices,
-        subscription: ElevenLabsSubscription = FakeElevenLabsService.sampleSubscription,
-        failure: (any Error & Sendable)? = nil
-    ) {
-        state = Mutex(State(check: check, voices: voices, subscription: subscription, failure: failure))
-    }
-
-    /// Thrown by `subscription()` and `voices()` when set.
-    public var failure: (any Error & Sendable)? {
-        get { state.withLock { $0.failure } }
-        set { state.withLock { $0.failure = newValue } }
-    }
-
-    public var checkCount: Int { state.withLock { $0.checkedKeys.count } }
-
-    public func checkKey(_ key: String) async -> ElevenLabsKeyCheck {
-        state.withLock { s in
-            s.checkedKeys.append(key)
-            return key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .invalidKey : s.check
-        }
-    }
-
-    public func subscription() async throws -> ElevenLabsSubscription {
-        let (s, failure) = state.withLock { ($0.subscription, $0.failure) }
-        if let failure { throw failure }
-        return s
-    }
-
-    public func voices() async throws -> [ElevenLabsVoice] {
-        let (v, failure) = state.withLock { ($0.voices, $0.failure) }
-        if let failure { throw failure }
-        return v
-    }
+/// A 16-bit mono PCM WAV file around `pcm16` (little-endian samples).
+func wavFile(pcm16 pcm: Data, sampleRate: Int) -> Data {
+    var out = Data()
+    func u32(_ v: Int) { withUnsafeBytes(of: UInt32(v).littleEndian) { out.append(contentsOf: $0) } }
+    func u16(_ v: Int) { withUnsafeBytes(of: UInt16(v).littleEndian) { out.append(contentsOf: $0) } }
+    out.append(contentsOf: Array("RIFF".utf8))
+    u32(36 + pcm.count)
+    out.append(contentsOf: Array("WAVEfmt ".utf8))
+    u32(16)
+    u16(1)
+    u16(1)
+    u32(sampleRate)
+    u32(sampleRate * 2)
+    u16(2)
+    u16(16)
+    out.append(contentsOf: Array("data".utf8))
+    u32(pcm.count)
+    out.append(pcm)
+    return out
 }

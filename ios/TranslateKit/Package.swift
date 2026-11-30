@@ -63,7 +63,7 @@ let package = Package(
         .target(
             name: "TranslatePipeline",
             dependencies: [
-                "TranslateCore", "TranslateGemini", "TranslateElevenLabs", "TranslateStages", "TranslateStore", "TranslateMedia",
+                "TranslateCore", "TranslateStages", "TranslateServerClient", "TranslateStore", "TranslateMedia",
             ]
         ),
         .target(
@@ -90,7 +90,7 @@ let package = Package(
         .testTarget(name: "TranslateServerClientTests", dependencies: ["TranslateServerClient", "TranslateTestSupport"]),
         .testTarget(name: "TranslateStoreTests", dependencies: ["TranslateStore", "TranslateTestSupport"]),
         .testTarget(name: "TranslateMediaTests", dependencies: ["TranslateMedia", "TranslateTestSupport"]),
-        .testTarget(name: "TranslatePipelineTests", dependencies: ["TranslatePipeline", "TranslateTestSupport"]),
+        .testTarget(name: "TranslatePipelineTests", dependencies: ["TranslatePipeline", "TranslateStages", "TranslateTestSupport"]),
         .testTarget(name: "TranslateUITests", dependencies: ["TranslateUI", "TranslateTestSupport"]),
     ]
 )

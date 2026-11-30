@@ -22,7 +22,8 @@ struct MediaActionTests {
         let call = try #require(h.reasoning.calls("understand").first)
         let audio = try #require(call.audio)
         #expect(audio.mimeType == "audio/ogg")
-        #expect(try Data(contentsOf: audio.fileURL) == bytes)
+        #expect(audio.inlineData == bytes)
+        #expect(h.service.createRequests.first?.understand?.audio == AudioUpload(mimeType: "audio/ogg", data: bytes))
         #expect(call.prompt.contains("The message is the attached audio"))
     }
 
@@ -56,37 +57,38 @@ struct MediaActionTests {
         #expect(h.files(in: h.paths.inbox).isEmpty)
     }
 
-    @Test func voiceSamplesAreCachedAndConcurrentRequestsShareOneCall() async throws {
-        let h = try Harness(speech: FakeSpeech(delay: .milliseconds(200)))
-        async let a = h.pipeline.voiceSample(voice: "Kore", lang: "th")
-        async let b = h.pipeline.voiceSample(voice: "Kore", lang: "th-TH")
+    @Test func voiceSamplesAreDownloadedNotGeneratedAndCached() async throws {
+        let h = try Harness()
+        let catalog = try await h.service.voices()
+        let kore = try #require(catalog.voices.first { $0.voiceId == "Kore" })
+        async let a = h.pipeline.voiceSample(kore, lang: "th")
+        async let b = h.pipeline.voiceSample(kore, lang: "th")
         let (first, second) = try await (a, b)
         #expect(first == second)
-        #expect(first.lastPathComponent == "Kore-th.m4a")
+        #expect(first.lastPathComponent == "gemini-Kore-th.wav")
         #expect(first.deletingLastPathComponent().standardizedFileURL == h.paths.voiceSamples.standardizedFileURL)
         #expect(Pipeline.isNonEmptyFile(first))
-        #expect(h.speech.callCount == 1)
-        let call = try #require(h.speech.calls.first)
-        #expect(call.style == "natural, relaxed, conversational")
-        #expect(call.voice == "Kore")
-        #expect(call.lang == "th")
-        #expect(call.text == (try Languages.require("th")).voiceSampleText)
+        #expect(h.speech.callCount == 0, "playing a sample never generates speech")
+        #expect(h.service.sampleRequests == ["/v1/voices/gemini/Kore/samples/th"])
 
-        _ = try await h.pipeline.voiceSample(voice: "Kore", lang: "th")
-        #expect(h.speech.callCount == 1)
-        _ = try await h.pipeline.voiceSample(voice: "Kore", lang: "en")
-        #expect(h.speech.callCount == 2)
+        _ = try await h.pipeline.voiceSample(kore, lang: "th")
+        #expect(h.service.sampleRequests.count == 1)
+        _ = try await h.pipeline.voiceSample(kore, lang: "en")
+        #expect(h.service.sampleRequests.count == 2)
         #expect(h.files(in: h.paths.tmp).isEmpty)
 
-        await expectPipelineError(.notFound, "Unknown voice.") { _ = try await h.pipeline.voiceSample(voice: "Nope", lang: "th") }
+        let own = try #require(catalog.voices.first { $0.granted })
+        await expectPipelineError(.notFound, ServerMessages.sampleMissing) { _ = try await h.pipeline.voiceSample(own, lang: "th") }
     }
 
-    @Test func aFailedVoiceSampleIsNotCached() async throws {
-        let h = try Harness(speech: FakeSpeech(failure: ProviderError("tts down")))
-        #expect(await thrownMessage { _ = try await h.pipeline.voiceSample(voice: "Kore", lang: "th") } == "tts down")
-        h.speech.failure = nil
-        _ = try await h.pipeline.voiceSample(voice: "Kore", lang: "th")
-        #expect(h.speech.callCount == 2)
+    @Test func aStaleSampleIsRefreshedAndKeptWhenTheServerIsUnreachable() async throws {
+        let h = try Harness(options: PipelineOptions(sampleCacheLifetime: 0))
+        let kore = try #require(try await h.service.voices().voices.first { $0.voiceId == "Kore" })
+        let file = try await h.pipeline.voiceSample(kore, lang: "th")
+        _ = try await h.pipeline.voiceSample(kore, lang: "th")
+        #expect(h.service.sampleRequests.count == 2)
+        h.service.unreachable = true
+        #expect(try await h.pipeline.voiceSample(kore, lang: "th") == file)
     }
 
     @Test func missingCardIsRebuiltFromTheAudioUnderTheSameId() async throws {

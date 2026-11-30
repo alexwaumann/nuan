@@ -74,17 +74,6 @@ import TranslateCore
         #expect(rawSettings.contains("\"retentionDays\":5") && rawSettings.contains("\"defaultWantAudio\":true"))
     }
 
-    @Test func modelOverrides() throws {
-        let db = try AppDatabase.inMemory()
-        #expect(try db.modelOverrides.get() == .none)
-        let saved = try db.modelOverrides.save(ModelOverrides(reasoning: " gemini-x ", reasoningSmart: "", tts: nil))
-        #expect(saved == ModelOverrides(reasoning: "gemini-x"))
-        #expect(try db.modelOverrides.get() == ModelOverrides(reasoning: "gemini-x"))
-        try db.modelOverrides.save(ModelOverrides(tts: "tts-2"))
-        #expect(try db.modelOverrides.get() == ModelOverrides(tts: "tts-2"))
-        // Separate from Settings.
-        #expect(try db.settings.get() == Settings.defaults)
-    }
 
     @Test func observeSettings() async throws {
         let db = try AppDatabase.inMemory()

@@ -58,38 +58,8 @@ public struct SettingsRepository: Sendable {
     }
 }
 
-/// Gemini model overrides (Settings > Advanced > Models), one row.
-public struct ModelOverridesRepository: Sendable {
-    let db: AppDatabase
-
-    public func get() throws -> ModelOverrides {
-        try db.writer.read(Self.fetch)
-    }
-
-    static func fetch(_ db: Database) throws -> ModelOverrides {
-        guard let row = try Row.fetchOne(db, sql: "SELECT reasoning, reasoningSmart, tts FROM modelOverrides WHERE id = 1")
-        else { return .none }
-        return ModelOverrides(reasoning: row["reasoning"], reasoningSmart: row["reasoningSmart"], tts: row["tts"])
-    }
-
-    /// Stores the overrides (blank strings become nil). Returns what was stored.
-    @discardableResult
-    public func save(_ overrides: ModelOverrides) throws -> ModelOverrides {
-        let o = overrides.normalized
-        try db.writer.write { db in
-            try db.execute(
-                sql: """
-                    INSERT INTO modelOverrides (id, reasoning, reasoningSmart, tts) VALUES (1, ?, ?, ?)
-                    ON CONFLICT(id) DO UPDATE SET reasoning = excluded.reasoning,
-                      reasoningSmart = excluded.reasoningSmart, tts = excluded.tts
-                    """,
-                arguments: [o.reasoning, o.reasoningSmart, o.tts])
-        }
-        return o
-    }
-}
-
-/// Voice provider, ElevenLabs voice and model (Settings > Voice), one row.
+/// Voice provider and ElevenLabs voice (Settings > Voice), one row. The old `elevenLabsModel`
+/// column is no longer read or written (the server pins models).
 public struct VoicePreferencesRepository: Sendable {
     let db: AppDatabase
 
@@ -102,11 +72,11 @@ public struct VoicePreferencesRepository: Sendable {
     static func fetch(_ db: Database) throws -> VoicePreferences {
         guard
             let row = try Row.fetchOne(
-                db, sql: "SELECT provider, elevenLabsVoiceId, elevenLabsVoiceName, elevenLabsModel FROM voicePreferences WHERE id = 1")
+                db, sql: "SELECT provider, elevenLabsVoiceId, elevenLabsVoiceName FROM voicePreferences WHERE id = 1")
         else { return .defaults }
         return VoicePreferences(
             provider: VoiceProvider(rawValue: row["provider"] ?? "") ?? .gemini, elevenLabsVoiceId: row["elevenLabsVoiceId"],
-            elevenLabsVoiceName: row["elevenLabsVoiceName"], elevenLabsModel: row["elevenLabsModel"])
+            elevenLabsVoiceName: row["elevenLabsVoiceName"])
     }
 
     /// Validates and stores the preferences (blank strings become nil). Returns what was stored.
@@ -125,13 +95,10 @@ public struct VoicePreferencesRepository: Sendable {
         }
     }
 
-    /// Throws `StoreError(.invalid, ...)` for a malformed voice or model id.
+    /// Throws `StoreError(.invalid, ...)` for a malformed voice id.
     public static func validate(_ p: VoicePreferences) throws {
         if let id = p.elevenLabsVoiceId, !VoicePreferences.isValidElevenLabsVoiceId(id) {
             throw StoreError(.invalid, "Unknown ElevenLabs voice \"\(id)\".")
-        }
-        if let model = p.elevenLabsModel, !VoicePreferences.isValidModelId(model) {
-            throw StoreError(.invalid, "\"\(model)\" isn't a model id.")
         }
     }
 
@@ -140,13 +107,12 @@ public struct VoicePreferencesRepository: Sendable {
         try validate(p)
         try db.execute(
             sql: """
-                INSERT INTO voicePreferences (id, provider, elevenLabsVoiceId, elevenLabsVoiceName, elevenLabsModel)
-                VALUES (1, ?, ?, ?, ?)
+                INSERT INTO voicePreferences (id, provider, elevenLabsVoiceId, elevenLabsVoiceName)
+                VALUES (1, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET provider = excluded.provider,
-                  elevenLabsVoiceId = excluded.elevenLabsVoiceId, elevenLabsVoiceName = excluded.elevenLabsVoiceName,
-                  elevenLabsModel = excluded.elevenLabsModel
+                  elevenLabsVoiceId = excluded.elevenLabsVoiceId, elevenLabsVoiceName = excluded.elevenLabsVoiceName
                 """,
-            arguments: [p.provider.rawValue, p.elevenLabsVoiceId, p.elevenLabsVoiceName, p.elevenLabsModel])
+            arguments: [p.provider.rawValue, p.elevenLabsVoiceId, p.elevenLabsVoiceName])
         return p
     }
 }

@@ -1,12 +1,12 @@
 import Foundation
 import TranslateCore
-import TranslateGemini
 import TranslatePipeline
 import TranslateStore
 
 /// Builds the extension's object graph: always the shared App Group container and database (so a
-/// message created here is in the app's History), with the Keychain key and Gemini, or with fake
-/// providers when the fake-provider marker file is present (Debug builds only).
+/// message created here is in the app's History), with the device keys shared with the app and
+/// Nuan's server, or with an in-process server and fake providers when the fake-provider marker
+/// file is present (Debug builds only).
 ///
 /// Fake-provider marker: a file named `UseFakeProviders` in `AppPaths.root`
 /// (`<App Group>/Library/Application Support/Nuan/UseFakeProviders`). Extensions get no launch
@@ -14,12 +14,11 @@ import TranslateStore
 /// It may be empty; each non-empty line is an option:
 ///
 /// - `delay=<seconds>`: every fake model call waits this long (to test dismissal mid-job).
-/// - `offline`: every fake model call fails as if there were no connection.
+/// - `offline`: the server can't be reached.
 /// - `fail`: understanding fails with a generic model error (to test Try again).
-/// - `nokey`: behave as if no Gemini key were stored.
 ///
-/// Like the app's `-UseFakeProviders` mode, the key check still reads the real Keychain (the app's
-/// `-SkipOnboarding` stores a placeholder key there), so only the models are fake.
+/// Like the app's `-UseFakeProviders` mode, the consent check reads the real container (the app's
+/// `-SkipOnboarding` records it), so only the server is fake.
 nonisolated enum ShareEnvironment {
     /// Info.plist key holding "group.$(BUNDLE_PREFIX).nuan".
     static let appGroupInfoKey = "NuanAppGroup"
@@ -30,7 +29,6 @@ nonisolated enum ShareEnvironment {
         var delay: Duration?
         var offline = false
         var fail = false
-        var noKey = false
 
         init(contents: String) {
             for raw in contents.split(whereSeparator: \.isNewline) {
@@ -41,8 +39,6 @@ nonisolated enum ShareEnvironment {
                     offline = true
                 } else if line == "fail" {
                     fail = true
-                } else if line == "nokey" {
-                    noKey = true
                 }
             }
         }
@@ -53,11 +49,17 @@ nonisolated enum ShareEnvironment {
     }
 
     /// The App Group id from Info.plist.
-    static var appGroup: String? {
-        guard let id = Bundle.main.object(forInfoDictionaryKey: appGroupInfoKey) as? String,
-            !id.isEmpty, !id.contains("$(")
+    static var appGroup: String? { infoValue(appGroupInfoKey) }
+
+    /// The Keychain group shared with the app, from Info.plist. Nil: the extension's default
+    /// group, which is the same one.
+    static var keychainGroup: String? { infoValue("NuanKeychainGroup") }
+
+    private static func infoValue(_ key: String) -> String? {
+        guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String,
+            !value.isEmpty, !value.contains("$(")
         else { return nil }
-        return id
+        return value
     }
 
     /// The environment for this extension process (role `.shareExtension`).
@@ -67,11 +69,11 @@ nonisolated enum ShareEnvironment {
         if let fake = fakeOptions(paths: paths) {
             return try makeFake(paths: paths, group: group, options: fake)
         }
-        // The keys are only read here, so no access group is needed: a query without one searches
-        // every group the extension is entitled to, including the shared one the app writes to.
-        // Speech follows the voice service chosen in the app's Settings (Gemini or ElevenLabs); the
-        // ElevenLabs key is read only when ElevenLabs is chosen and audio is requested.
-        return try AppEnvironment.production(appGroup: group, keychainAccessGroup: nil, role: .shareExtension)
+        // The device keys live in the Keychain group shared with the app, so the extension is the
+        // same device to the server. Speech uses the voice chosen in the app's Settings.
+        return try AppEnvironment.production(
+            appGroup: group, keychainAccessGroup: keychainGroup,
+            serverURL: ServerConfiguration.url(from: Bundle.main.infoDictionary), role: .shareExtension)
     }
 
     /// The marker's options, or nil when the marker is absent (or in Release builds).
@@ -85,25 +87,18 @@ nonisolated enum ShareEnvironment {
         #endif
     }
 
-    /// Fake providers on the real shared database (with the Darwin ping, so the app's History
-    /// updates live) and the real Keychain, like the app's `-UseFakeProviders` mode.
+    /// An in-process server with fake providers on the real shared database (with the Darwin ping,
+    /// so the app's History updates live), like the app's `-UseFakeProviders` mode.
     private static func makeFake(paths: AppPaths, group: String, options: FakeOptions) throws -> AppEnvironment {
         let database = try AppDatabase.open(paths: paths, darwinName: AppDatabase.darwinName(forGroup: group))
         let reasoning = FakeReasoning(delay: options.delay)
-        let speech = FakeSpeech(
-            failure: options.offline ? ProviderError(GeminiMessages.offline, retryable: true) : nil, delay: options.delay)
-        if options.offline {
-            for label in ["understand", "render"] {
-                for _ in 0..<20 { reasoning.script(label, .fail(ProviderError(GeminiMessages.offline, retryable: true))) }
-            }
-        } else if options.fail {
+        let speech = FakeSpeech(delay: options.delay)
+        if options.fail {
             reasoning.script("understand", .fail(ProviderError("The model is overloaded right now. Please try again.")))
         }
+        let service = LocalNuanService(reasoning: reasoning, speech: speech, elevenLabsSpeech: speech)
+        service.unreachable = options.offline
         return AppEnvironment(
-            role: .shareExtension, paths: paths, database: database,
-            keyStore: options.noKey ? InMemoryKeyStore(key: nil) : KeychainStore(accessGroup: nil), reasoning: reasoning,
-            speech: speech, keyValidator: FakeKeyValidator(),
-            elevenLabsKeyStore: KeychainStore.elevenLabs(accessGroup: nil), elevenLabsSpeech: speech,
-            elevenLabs: FakeElevenLabsService(), usesFakeProviders: true)
+            role: .shareExtension, paths: paths, database: database, service: service, usesFakeProviders: true)
     }
 }

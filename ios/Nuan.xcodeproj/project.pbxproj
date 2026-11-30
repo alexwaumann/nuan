@@ -9,13 +9,11 @@
 /* Begin PBXBuildFile section */
 		BE7EE0000000000000000101 /* NuanShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BE7EE0000000000000000012 /* NuanShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BE7EE0000000000000000111 /* TranslateCore in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A01 /* TranslateCore */; };
-		BE7EE0000000000000000112 /* TranslateGemini in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A02 /* TranslateGemini */; };
 		BE7EE0000000000000000113 /* TranslateStore in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A03 /* TranslateStore */; };
 		BE7EE0000000000000000114 /* TranslateMedia in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A04 /* TranslateMedia */; };
 		BE7EE0000000000000000115 /* TranslatePipeline in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A05 /* TranslatePipeline */; };
 		BE7EE0000000000000000116 /* TranslateUI in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000A06 /* TranslateUI */; };
 		BE7EE0000000000000000121 /* TranslateCore in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B01 /* TranslateCore */; };
-		BE7EE0000000000000000122 /* TranslateGemini in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B02 /* TranslateGemini */; };
 		BE7EE0000000000000000123 /* TranslateStore in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B03 /* TranslateStore */; };
 		BE7EE0000000000000000124 /* TranslateMedia in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B04 /* TranslateMedia */; };
 		BE7EE0000000000000000125 /* TranslatePipeline in Frameworks */ = {isa = PBXBuildFile; productRef = BE7EE0000000000000000B05 /* TranslatePipeline */; };
@@ -96,7 +94,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				BE7EE0000000000000000111 /* TranslateCore in Frameworks */,
-				BE7EE0000000000000000112 /* TranslateGemini in Frameworks */,
 				BE7EE0000000000000000113 /* TranslateStore in Frameworks */,
 				BE7EE0000000000000000114 /* TranslateMedia in Frameworks */,
 				BE7EE0000000000000000115 /* TranslatePipeline in Frameworks */,
@@ -109,7 +106,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				BE7EE0000000000000000121 /* TranslateCore in Frameworks */,
-				BE7EE0000000000000000122 /* TranslateGemini in Frameworks */,
 				BE7EE0000000000000000123 /* TranslateStore in Frameworks */,
 				BE7EE0000000000000000124 /* TranslateMedia in Frameworks */,
 				BE7EE0000000000000000125 /* TranslatePipeline in Frameworks */,
@@ -172,7 +168,6 @@
 			name = Nuan;
 			packageProductDependencies = (
 				BE7EE0000000000000000A01 /* TranslateCore */,
-				BE7EE0000000000000000A02 /* TranslateGemini */,
 				BE7EE0000000000000000A03 /* TranslateStore */,
 				BE7EE0000000000000000A04 /* TranslateMedia */,
 				BE7EE0000000000000000A05 /* TranslatePipeline */,
@@ -200,7 +195,6 @@
 			name = NuanShare;
 			packageProductDependencies = (
 				BE7EE0000000000000000B01 /* TranslateCore */,
-				BE7EE0000000000000000B02 /* TranslateGemini */,
 				BE7EE0000000000000000B03 /* TranslateStore */,
 				BE7EE0000000000000000B04 /* TranslateMedia */,
 				BE7EE0000000000000000B05 /* TranslatePipeline */,
@@ -483,10 +477,6 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = TranslateCore;
 		};
-		BE7EE0000000000000000A02 /* TranslateGemini */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TranslateGemini;
-		};
 		BE7EE0000000000000000A03 /* TranslateStore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TranslateStore;
@@ -506,10 +496,6 @@
 		BE7EE0000000000000000B01 /* TranslateCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TranslateCore;
-		};
-		BE7EE0000000000000000B02 /* TranslateGemini */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TranslateGemini;
 		};
 		BE7EE0000000000000000B03 /* TranslateStore */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -3,7 +3,7 @@ import GRDB
 import TranslateCore
 
 // TranslateStore: the GRDB database shared by the app and the share extension, its repositories,
-// observation, cross-process leases, MediaStore, KeychainStore and AppPaths.
+// observation, cross-process leases, MediaStore, AppPaths, the consent record and the removal of old API keys.
 
 public enum TranslateStoreModule {
     public static let name = "TranslateStore"

@@ -1,7 +1,8 @@
 import GRDB
 
 /// Database schema. Messages carry `pendingInputPath` (a shared-in file waiting to be ingested),
-/// `pendingRenderJSON` (a render request waiting to run) and the lease columns. Column names are
+/// `pendingRenderJSON` (a render request waiting to run), the server job ids of the understand and
+/// render stages, and the lease columns. Column names are
 /// the camelCase model field names. Add new migrations at the end; never edit a shipped one.
 enum Schema {
     static var migrator: DatabaseMigrator {
@@ -77,9 +78,18 @@ enum Schema {
                 );
                 """)
         }
+        // Hosted jobs: the server job each stage is attached to, stored before the job is sent so a
+        // retried request never creates a second job. Model ids are pinned by the server now.
+        m.registerMigration("v3-hostedJobs") { db in
+            try db.execute(sql: """
+                ALTER TABLE messages ADD COLUMN understandJobId TEXT;
+                ALTER TABLE messages ADD COLUMN renderJobId TEXT;
+                DROP TABLE modelOverrides;
+                """)
+        }
         return m
     }
 
     /// Tables whose changes are pinged to the other process.
-    static let tables = ["settings", "contacts", "messages", "renders", "media", "modelOverrides", "voicePreferences"]
+    static let tables = ["settings", "contacts", "messages", "renders", "media", "voicePreferences"]
 }

@@ -13,12 +13,12 @@ import TranslateCore
         let db = try AppDatabase.inMemory()
         #expect(try db.hasCompletedMigrations())
         let tables = try db.writer.read { try String.fetchAll($0, sql: "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'grdb%' AND name NOT LIKE 'sqlite%' ORDER BY name") }
-        #expect(tables == ["contacts", "media", "messages", "modelOverrides", "renders", "settings", "voicePreferences"])
+        #expect(tables == ["contacts", "media", "messages", "renders", "settings", "voicePreferences"])
         let cols = try db.writer.read { try $0.columns(in: "messages").map(\.name) }
         #expect(cols == [
             "id", "contactId", "direction", "sourceLang", "targetLang", "inputKind", "inputText", "audioMediaId",
             "pendingInputPath", "status", "error", "intentJSON", "intentEdited", "pendingRenderJSON", "leaseOwner",
-            "leaseUntil", "resumeCount", "createdAt", "updatedAt",
+            "leaseUntil", "resumeCount", "createdAt", "updatedAt", "understandJobId", "renderJobId",
         ])
         #expect(!cols.contains("connectorId"))
     }

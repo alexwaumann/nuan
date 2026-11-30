@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 import TranslateCore
-import TranslateGemini
 import TranslateMedia
 import TranslatePipeline
 import TranslateStore
@@ -10,8 +9,8 @@ import UniformTypeIdentifiers
 
 /// Wording only the share extension uses.
 enum ShareWording {
-    static let noKey = "Add your Gemini API key in the Nuan app first."
-    static let offline = "No internet connection. The message is saved; it will finish when you open Nuan."
+    static let notSetUp = "Open the Nuan app once to get started, then share this again."
+    static let offline = "Can't reach Nuan's server. The message is saved; it will finish when you open Nuan."
     static let setup = "Nuan couldn't open its data. Open the Nuan app once, then try again."
     static let unreadable = "Nuan can't read what was shared. Share an audio file, a video or some text."
     static let saved = "Saved in History."
@@ -36,7 +35,8 @@ final class ShareModel {
     }
 
     enum Blocker: Equatable {
-        case noKey
+        /// The app was never opened (or its consent wording changed since).
+        case notSetUp
         case setup
         case unreadable
         /// A media problem found before any network call (no audio track, unreadable, too large...).
@@ -44,7 +44,7 @@ final class ShareModel {
 
         var text: String {
             switch self {
-            case .noKey: ShareWording.noKey
+            case .notSetUp: ShareWording.notSetUp
             case .setup: ShareWording.setup
             case .unreadable: ShareWording.unreadable
             case .media(let message): message
@@ -109,8 +109,8 @@ final class ShareModel {
 
     // MARK: Loading
 
-    /// Builds the environment, checks the key, reads the defaults and copies the shared item into
-    /// Inbox. Any blocker stops here with nothing created.
+    /// Builds the environment, checks that the app was set up, reads the defaults and copies the
+    /// shared item into Inbox. Any blocker stops here with nothing created.
     func load(providers: [NSItemProvider]) {
         Task { await loadNow(providers: providers) }
     }
@@ -124,9 +124,9 @@ final class ShareModel {
             return
         }
         self.env = env
-        // No key: say so and stop before copying anything.
-        guard let key = try? env.keyStore.readKey(), !key.isEmpty else {
-            phase = .blocked(.noKey)
+        // The owner has not agreed to what is sent where (in the app): stop before copying anything.
+        guard Consent.isCurrent(in: env.paths) else {
+            phase = .blocked(.notSetUp)
             return
         }
         guard let (provider, type) = SharedItemLoader.pick(providers) else {
@@ -328,34 +328,18 @@ final class ShareModel {
         }
     }
 
-    /// The text to show for a message error, with the extension's own wording for a missing key.
-    static func displayError(_ error: String) -> String {
-        if error == GeminiMessages.missingKey { return ShareWording.noKey }
-        if looksLikeRejectedKey(error) { return GeminiMessages.rejectedKey }
-        return error
-    }
-
-    /// Works around TranslateGemini not recognising Google's array-wrapped error body
-    /// (`[{"error": {...}}]`) from the Interactions endpoint: an invalid key then arrives as a raw
-    /// "Model API error 400 ..." instead of `GeminiMessages.rejectedKey`.
-    static func looksLikeRejectedKey(_ error: String) -> Bool {
-        guard error.hasPrefix("Model API error 400") || error.hasPrefix("Model API error 403") else { return false }
-        let text = error.lowercased()
-        return text.contains("\"api_key_") || text.contains("api key not valid") || text.contains("api key expired")
-            || text.contains("api key not found")
-    }
+    /// The text to show for a message error.
+    static func displayError(_ error: String) -> String { error }
 
     /// Whether "Try again" can help: not for media problems (the same file fails the same way), a
-    /// missing original or a key problem.
+    /// missing original, a used-up allowance or a refused input.
     static func isRetryable(_ error: String) -> Bool {
         let final: Set<String> = [
             MediaMessages.unreadable, MediaMessages.videoWithoutAudio, MediaMessages.noAudioTrack,
             MediaMessages.silent, MediaMessages.tooLarge, MediaMessages.unsupportedFormat,
-            PipelineMessages.originalGone, PipelineMessages.sourceAudioPurged,
-            GeminiMessages.missingKey, GeminiMessages.rejectedKey,
+            PipelineMessages.originalGone, PipelineMessages.sourceAudioPurged, ServerMessages.allowanceUsed,
         ]
         return !final.contains(error) && !error.hasPrefix(MediaMessages.extractionFailed(""))
-            && !looksLikeRejectedKey(error)
     }
 
     // MARK: Lifecycle

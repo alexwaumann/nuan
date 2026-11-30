@@ -58,6 +58,12 @@ public struct MessageRow: Sendable, Hashable, Codable, FetchableRecord, Persista
     public var resumeCount: Int
     public var createdAt: String
     public var updatedAt: String
+    /// The server job of stage 1, from just before it is sent until its result is stored (or it
+    /// failed for good). Set means the job may exist on the server: attach to it, never create
+    /// another one.
+    public var understandJobId: String?
+    /// The same for the pending render.
+    public var renderJobId: String?
 
     public init(
         id: String,
@@ -78,7 +84,9 @@ public struct MessageRow: Sendable, Hashable, Codable, FetchableRecord, Persista
         leaseUntil: Double? = nil,
         resumeCount: Int = 0,
         createdAt: String,
-        updatedAt: String
+        updatedAt: String,
+        understandJobId: String? = nil,
+        renderJobId: String? = nil
     ) {
         self.id = id
         self.contactId = contactId
@@ -99,6 +107,8 @@ public struct MessageRow: Sendable, Hashable, Codable, FetchableRecord, Persista
         self.resumeCount = resumeCount
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.understandJobId = understandJobId
+        self.renderJobId = renderJobId
     }
 
     /// The stored intent; nil when absent or when the stored JSON no longer validates.
@@ -158,32 +168,7 @@ public struct MediaRow: Sendable, Hashable, Codable, FetchableRecord, Persistabl
     }
 }
 
-/// Gemini model ids chosen in Settings > Advanced > Models; nil means the built-in default
-/// (`GeminiModels.defaults`). Kept apart from Core's `Settings`.
-public struct ModelOverrides: Sendable, Hashable, Codable {
-    public var reasoning: String?
-    public var reasoningSmart: String?
-    public var tts: String?
-
-    public init(reasoning: String? = nil, reasoningSmart: String? = nil, tts: String? = nil) {
-        self.reasoning = reasoning
-        self.reasoningSmart = reasoningSmart
-        self.tts = tts
-    }
-
-    public static let none = ModelOverrides()
-
-    /// Blank strings become nil; others are trimmed.
-    public var normalized: ModelOverrides {
-        func n(_ s: String?) -> String? {
-            guard let t = s?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return nil }
-            return t
-        }
-        return ModelOverrides(reasoning: n(reasoning), reasoningSmart: n(reasoningSmart), tts: n(tts))
-    }
-}
-
-/// Which service voices replies and voice samples. Gemini always reads and writes the messages.
+/// Which service voices replies (the voice catalog groups voices by it).
 public enum VoiceProvider: String, Sendable, Hashable, Codable, CaseIterable {
     case gemini
     case elevenLabs
@@ -197,24 +182,18 @@ public enum VoiceProvider: String, Sendable, Hashable, Codable, CaseIterable {
     }
 }
 
-/// Voice choices kept apart from Core's `Settings` (like `ModelOverrides`): the provider, the
-/// ElevenLabs voice (id plus the name shown in Settings) and an ElevenLabs model override.
-/// The Gemini voice stays in `Settings.voice`.
+/// The voice replies are spoken with, kept apart from Core's `Settings`: the provider and, for
+/// ElevenLabs, the voice id plus the name shown in Settings. The Gemini voice stays in
+/// `Settings.voice`. Voices come from the server's catalog.
 public struct VoicePreferences: Sendable, Hashable, Codable {
     public var provider: VoiceProvider
     public var elevenLabsVoiceId: String?
     public var elevenLabsVoiceName: String?
-    /// nil means the default (`eleven_v4`).
-    public var elevenLabsModel: String?
 
-    public init(
-        provider: VoiceProvider = .gemini, elevenLabsVoiceId: String? = nil, elevenLabsVoiceName: String? = nil,
-        elevenLabsModel: String? = nil
-    ) {
+    public init(provider: VoiceProvider = .gemini, elevenLabsVoiceId: String? = nil, elevenLabsVoiceName: String? = nil) {
         self.provider = provider
         self.elevenLabsVoiceId = elevenLabsVoiceId
         self.elevenLabsVoiceName = elevenLabsVoiceName
-        self.elevenLabsModel = elevenLabsModel
     }
 
     /// Gemini, nothing else set.
@@ -227,8 +206,7 @@ public struct VoicePreferences: Sendable, Hashable, Codable {
             return t
         }
         return VoicePreferences(
-            provider: provider, elevenLabsVoiceId: n(elevenLabsVoiceId), elevenLabsVoiceName: n(elevenLabsVoiceName),
-            elevenLabsModel: n(elevenLabsModel))
+            provider: provider, elevenLabsVoiceId: n(elevenLabsVoiceId), elevenLabsVoiceName: n(elevenLabsVoiceName))
     }
 
     /// ElevenLabs voice ids are short alphanumeric strings ("CwhRBWXzGAHq8TQ4Fs17").
@@ -236,11 +214,6 @@ public struct VoicePreferences: Sendable, Hashable, Codable {
         !id.isEmpty && id.count <= 64 && id.unicodeScalars.allSatisfy { $0.isASCII && CharacterSet.alphanumerics.contains($0) }
     }
 
-    /// Model ids are short ASCII identifiers ("eleven_v4").
-    public static func isValidModelId(_ id: String) -> Bool {
-        !id.isEmpty && id.count <= 64
-            && id.unicodeScalars.allSatisfy { $0.isASCII && (CharacterSet.alphanumerics.contains($0) || "_-.".unicodeScalars.contains($0)) }
-    }
 }
 
 /// Position in the history list: messages are ordered by `(createdAt, id)` descending.

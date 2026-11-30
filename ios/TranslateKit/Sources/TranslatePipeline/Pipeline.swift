@@ -1,9 +1,8 @@
 import Foundation
 import Synchronization
 import TranslateCore
-import TranslateElevenLabs
-import TranslateGemini
 import TranslateMedia
+import TranslateServerClient
 import TranslateStages
 import TranslateStore
 
@@ -14,7 +13,8 @@ public struct PipelineOptions: Sendable, Equatable {
     public var deferWhenOffline: Bool
     /// Messages of prompt history.
     public var historySize: Int
-    /// Rough guard for the TTS input limit, in UTF-16 units.
+    /// Rough guard for the TTS input limit, in UTF-16 units (for `LocalNuanService`; the server
+    /// applies its own).
     public var maxSpeechCharacters: Int
     public var maxConcurrentJobs: Int
     public var lease: LeaseTiming
@@ -22,6 +22,13 @@ public struct PipelineOptions: Sendable, Equatable {
     public var maxResumes: Int
     /// `runRetentionSweep()` runs at most this often unless forced.
     public var retentionInterval: TimeInterval
+    /// Seconds each long poll of a server job may wait.
+    public var pollWait: Int
+    /// How many times one stage submits its job again (with a new id) when the server reports it
+    /// lost or expired, or forgot it.
+    public var maxJobResubmits: Int
+    /// Voice samples older than this are downloaded again.
+    public var sampleCacheLifetime: TimeInterval
 
     public init(
         deferWhenOffline: Bool = false,
@@ -30,7 +37,10 @@ public struct PipelineOptions: Sendable, Equatable {
         maxConcurrentJobs: Int = 3,
         lease: LeaseTiming = .standard,
         maxResumes: Int = 2,
-        retentionInterval: TimeInterval = 3600
+        retentionInterval: TimeInterval = 3600,
+        pollWait: Int = ServerClient.defaultPollWait,
+        maxJobResubmits: Int = 2,
+        sampleCacheLifetime: TimeInterval = 86_400
     ) {
         self.deferWhenOffline = deferWhenOffline
         self.historySize = historySize
@@ -39,6 +49,9 @@ public struct PipelineOptions: Sendable, Equatable {
         self.lease = lease
         self.maxResumes = maxResumes
         self.retentionInterval = retentionInterval
+        self.pollWait = pollWait
+        self.maxJobResubmits = maxJobResubmits
+        self.sampleCacheLifetime = sampleCacheLifetime
     }
 }
 
@@ -46,35 +59,39 @@ public struct PipelineOptions: Sendable, Equatable {
 public struct RecoveryReport: Sendable, Equatable {
     /// Re-enqueued (their `resumeCount` was incremented).
     public var resumed: [String] = []
+    /// Re-enqueued to attach to their server job again (not counted against `maxResumes`).
+    public var reattached: [String] = []
     /// Marked failed ("Interrupted before it finished. Tap Try again." or the original is gone).
     public var failed: [String] = []
 
-    public init(resumed: [String] = [], failed: [String] = []) {
+    public init(resumed: [String] = [], reattached: [String] = [], failed: [String] = []) {
         self.resumed = resumed
+        self.reattached = reattached
         self.failed = failed
     }
 }
 
 /// The message pipeline plus the user actions the UI calls.
 ///
-/// One job per message runs, in order: ingest when `pendingInputPath` is set, understand while the
-/// status is still in flight, render when `pendingRenderJSON` is set. Every stage writes its result
-/// before the next starts, so running a message again continues where it stopped; a render row is
-/// inserted together with clearing the request (`completeRender`), so renders never duplicate.
+/// One job per message runs, in order: ingest when `pendingInputPath` is set (on the phone), understand
+/// while the status is still in flight, render when `pendingRenderJSON` is set. Understand and render
+/// run as jobs on Nuan's server (`NuanService`): the job id is stored on the message before the job
+/// is sent, so running a message again attaches to the same server job instead of creating
+/// another, and each stage's result is stored (and the job id cleared) before the next starts. A
+/// render row is inserted together with clearing the request (`completeRender`), so renders never
+/// duplicate.
 public final class Pipeline: Sendable {
     public let database: AppDatabase
     public let media: MediaStore
     public let paths: AppPaths
-    public let reasoning: any ReasoningProvider
-    public let speech: any SpeechProvider
+    /// Nuan's server (or its in-process stand-in).
+    public let service: any NuanService
     /// "app" or "ext:<uuid>": the lease owner of this process.
     public let owner: String
     public let clock: @Sendable () -> Date
     public let options: PipelineOptions
     /// Runs the jobs (at most 3 at once, one per message).
     public let runner: JobRunner
-    /// The stage logic (prompts, calls, validation), shared with the server.
-    let stages: Stages
 
     private struct State {
         var smart: [String: Bool] = [:]
@@ -89,8 +106,7 @@ public final class Pipeline: Sendable {
         database: AppDatabase,
         paths: AppPaths,
         media: MediaStore? = nil,
-        reasoning: any ReasoningProvider,
-        speech: any SpeechProvider,
+        service: any NuanService,
         owner: String = "app",
         clock: @escaping @Sendable () -> Date = { Date() },
         options: PipelineOptions = PipelineOptions(),
@@ -100,14 +116,10 @@ public final class Pipeline: Sendable {
         self.database = database
         self.paths = paths
         self.media = media ?? MediaStore(paths: paths, db: database)
-        self.reasoning = reasoning
-        self.speech = speech
+        self.service = service
         self.owner = owner
         self.clock = clock
         self.options = options
-        self.stages = Stages(
-            reasoning: reasoning, options: StageOptions(maxSpeechCharacters: options.maxSpeechCharacters),
-            describe: { userMessage($0) })
         self.runner = JobRunner(
             database: database, owner: owner, maxConcurrent: options.maxConcurrentJobs, timing: options.lease,
             clock: clock, background: background,
@@ -189,7 +201,9 @@ public final class Pipeline: Sendable {
     }
 
     /// Runs stage 1 again ("Try again" / "Re-understand"), optionally with the stronger model; for a
-    /// reply whose automatic render never ran, the render follows. Resets `resumeCount`.
+    /// reply whose automatic render never ran, the render follows. Resets `resumeCount`. A server
+    /// job that is still attached (the connection dropped while it ran) is picked up again rather
+    /// than sent twice, unless the stronger model is asked for.
     public func reunderstand(_ messageId: String, smart: Bool = false) async throws {
         guard let row = try database.messages.row(messageId) else {
             throw PipelineError(.notFound, PipelineMessages.messageNotFound)
@@ -208,6 +222,7 @@ public final class Pipeline: Sendable {
             $0.status = .queued
             $0.error = nil
             $0.resumeCount = 0
+            if smart { $0.understandJobId = nil }
         }
         await runner.enqueue(messageId)
     }
@@ -250,6 +265,7 @@ public final class Pipeline: Sendable {
         let pending = PendingRender(request, auto: false)
         _ = try database.messages.update(messageId) {
             $0.pendingRenderJSON = pending.json
+            $0.renderJobId = nil
             if $0.status == .ready { $0.error = nil }
             $0.resumeCount = 0
         }
@@ -270,44 +286,37 @@ public final class Pipeline: Sendable {
         state.withLock { $0.smart[messageId] = nil }
     }
 
-    /// A short audition clip for a voice in a language, generated once and cached in
-    /// `paths.voiceSamples` (concurrent requests share one generation). Returns the .m4a file.
-    ///
-    /// - Parameters:
-    ///   - voice: a Gemini voice name (`Voices.all`) or, for ElevenLabs, a voice id from the account.
-    ///   - provider: who voices the sample. The cache key includes provider, voice and language.
-    public func voiceSample(voice: String, lang langCode: String, provider: VoiceProvider = .gemini) async throws -> URL {
-        switch provider {
-        case .gemini:
-            guard Voices.isKnown(voice) else { throw PipelineError(.notFound, PipelineMessages.unknownVoice) }
-        case .elevenLabs:
-            guard VoicePreferences.isValidElevenLabsVoiceId(voice) else {
-                throw PipelineError(.notFound, PipelineMessages.unknownVoice)
-            }
-        }
+    /// A voice's sample in a language, downloaded from the server once and cached in
+    /// `paths.voiceSamples` (concurrent requests share one download; a cached copy older than
+    /// `options.sampleCacheLifetime` is refreshed, and kept when the refresh fails). Samples are made
+    /// ahead of time on the server: playing one never generates speech. Returns the WAV file.
+    public func voiceSample(_ voice: ServerVoice, lang langCode: String) async throws -> URL {
         let lang: any LanguageProfile
         do { lang = try Languages.require(langCode) } catch { throw PipelineError(.invalid, error.message) }
-        let key = Self.voiceSampleKey(provider: provider, voice: voice, lang: lang.code)
-        let file = paths.voiceSamples.appending(path: "\(key).m4a", directoryHint: .notDirectory)
-        if Self.isNonEmptyFile(file) { return file }
-        let speech = self.speech
+        guard let path = voice.samples[lang.code] else { throw PipelineError(.notFound, ServerMessages.sampleMissing) }
+        let key = Self.voiceSampleKey(voice: voice.choice, lang: lang.code)
+        let file = paths.voiceSamples.appending(path: "\(key).wav", directoryHint: .notDirectory)
+        if let age = Self.fileAge(file, now: clock()), age < options.sampleCacheLifetime { return file }
+        let service = self.service
         let paths = self.paths
         let task: Task<URL, any Error> = state.withLock { s in
             if let running = s.voiceSamples[key] { return running }
             let t = Task<URL, any Error> {
                 defer { self.state.withLock { _ = $0.voiceSamples.removeValue(forKey: key) } }
-                let request = SpeechRequest(
-                    text: lang.voiceSampleText, style: "natural, relaxed, conversational", voice: voice, lang: lang.code)
                 let wav: Data
-                if let routing = speech as? RoutingSpeech {
-                    wav = try await routing.synthesize(request, route: SpeechRoute(provider: provider, voice: voice, label: nil))
-                } else {
-                    wav = try await speech.synthesize(request)
+                do {
+                    wav = try await service.sample(path: path)
+                } catch {
+                    if !isCancellation(error), Self.isNonEmptyFile(file) { return file }
+                    throw error
                 }
-                let partial = paths.newTmpURL(ext: "m4a")
-                defer { try? FileManager.default.removeItem(at: partial) }
+                guard wav.count > 44, wav.starts(with: Data("RIFF".utf8)) else {
+                    throw ServerError.badResponse("sample is not WAV")
+                }
                 try FileManager.default.createDirectory(at: paths.tmp, withIntermediateDirectories: true)
-                _ = try await SpeechAudioEncoder.encode(wavData: wav, to: partial)
+                let partial = paths.newTmpURL(ext: "wav")
+                defer { try? FileManager.default.removeItem(at: partial) }
+                try wav.write(to: partial)
                 try Self.replaceFile(at: file, with: partial)
                 return file
             }
@@ -317,13 +326,18 @@ public final class Pipeline: Sendable {
         return try await task.value
     }
 
-    /// The cache file name (without extension) for a voice sample. Gemini keeps its original
-    /// "<voice>-<lang>" names so existing samples stay valid.
-    static func voiceSampleKey(provider: VoiceProvider, voice: String, lang: String) -> String {
-        switch provider {
-        case .gemini: "\(voice)-\(lang)"
-        case .elevenLabs: "elevenlabs-\(voice)-\(lang)"
-        }
+    /// The cache file name (without extension) for a voice sample.
+    static func voiceSampleKey(voice: VoiceChoice, lang: String) -> String {
+        let safe = voice.voiceId.filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }
+        return "\(voice.provider.rawValue)-\(safe)-\(lang)"
+    }
+
+    /// Seconds since the file was written, nil when it is missing or empty.
+    static func fileAge(_ url: URL, now: Date) -> TimeInterval? {
+        guard let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
+            (values.fileSize ?? 0) > 0, let modified = values.contentModificationDate
+        else { return nil }
+        return max(0, now.timeIntervalSince(modified))
     }
 
     /// The render's audio card: the stored file, or rebuilt from the render audio when the card is
@@ -372,10 +386,13 @@ public final class Pipeline: Sendable {
         return try media.sweep(retentionDays: days, now: now)
     }
 
-    /// Call on app launch and activation: re-enqueues unfinished messages whose lease expired while
-    /// their `resumeCount` is under `options.maxResumes` (incrementing it), and fails the others with
-    /// "Interrupted before it finished. Tap Try again." Leases held under this process's owner id by
-    /// no running job (left over from a killed previous run) are released first.
+    /// Call on app launch and activation. Unfinished messages whose lease expired are picked up:
+    /// one with a server job attached (the app or the share extension stopped while the server
+    /// worked on it) is re-enqueued to fetch that job's result, without counting against
+    /// `options.maxResumes`; any other is re-enqueued while its `resumeCount` is under
+    /// `options.maxResumes` (incrementing it), and failed with "Interrupted before it finished. Tap
+    /// Try again." after that. Leases held under this process's owner id by no running job (left over
+    /// from a killed previous run) are released first.
     @discardableResult
     public func recover() async throws -> RecoveryReport {
         var report = RecoveryReport()
@@ -393,6 +410,8 @@ public final class Pipeline: Sendable {
                     $0.pendingInputPath = nil
                 }
                 report.failed.append(row.id)
+            } else if Self.hasAttachedJob(row) {
+                if await runner.enqueue(row.id, userInitiated: false) { report.reattached.append(row.id) }
             } else if row.resumeCount < options.maxResumes {
                 try database.messages.incrementResumeCount(row.id)
                 if await runner.enqueue(row.id, userInitiated: false) { report.resumed.append(row.id) }
@@ -407,6 +426,12 @@ public final class Pipeline: Sendable {
         return report
     }
 
+    /// The stage the message is at has a server job: understand while in flight, else the render.
+    static func hasAttachedJob(_ row: MessageRow) -> Bool {
+        if MessageRepository.inFlightStatuses.contains(row.status) { return row.understandJobId != nil }
+        return row.pendingRenderJSON != nil && row.renderJobId != nil
+    }
+
     // MARK: - Job
 
     /// One job: the stages that still have work. Throws only when cancelled.
@@ -419,7 +444,7 @@ public final class Pipeline: Sendable {
         } catch {
             if isCancellation(error) { throw CancellationError() }
             let message = userMessage(error)
-            if options.deferWhenOffline, GeminiErrorKind(error) == .offline { return .deferred(message) }
+            if options.deferWhenOffline, isUnreachable(error) { return .deferred(message) }
             _ = try? database.messages.update(messageId) {
                 $0.status = .failed
                 $0.error = message
@@ -508,7 +533,7 @@ public final class Pipeline: Sendable {
         try MediaLimits.checkRequestSize(audioFile: allocation.url)
     }
 
-    /// Stage 1: understand the message.
+    /// Stage 1: understand the message, as a server job.
     private func understand(_ row: MessageRow) async throws {
         let id = row.id
         _ = try database.messages.update(id) {
@@ -517,39 +542,55 @@ public final class Pipeline: Sendable {
         }
         let settings = try database.settings.get()
         let contact = try row.contactId.flatMap { try database.contacts.get($0) }
-        let source = try Languages.require(row.sourceLang)
-        let target = try Languages.require(row.targetLang)
-        let owner = try Languages.require(settings.ownerLang)
+        _ = try Languages.require(row.sourceLang)
+        _ = try Languages.require(row.targetLang)
+        _ = try Languages.require(settings.ownerLang)
 
-        var audio: AudioInput?
+        var audioFile: MediaStore.Resolved?
         if let mediaId = row.audioMediaId {
             guard let file = try media.resolve(mediaId) else {
                 throw PipelineError(.gone, PipelineMessages.sourceAudioPurged)
             }
             try MediaLimits.checkRequestSize(audioFile: file.url)
-            audio = AudioInput(fileURL: file.url, mimeType: Self.audioMime(file))
+            audioFile = file
         }
-        if audio == nil, JSString.trim(row.inputText ?? "").isEmpty {
+        let text = JSString.trim(row.inputText ?? "")
+        if audioFile == nil, text.isEmpty {
             throw PipelineError(.invalid, PipelineMessages.nothingToUnderstand)
         }
-
         let history = try contact.map {
             try database.messages.recentWithContact($0.id, excluding: id, limit: options.historySize)
         } ?? []
         let smart = state.withLock { $0.smart[id] ?? false }
-        let intent = try await stages.understand(
-            Stages.UnderstandInput(
-                direction: row.direction, settings: settings, source: source, owner: owner, target: target,
-                contact: contact, history: history.map(HistoryEntry.init), text: row.inputText, audio: audio,
-                smart: smart))
+        let service = self.service
+        let (result, jobId) = try await runJob(id, \.understandJobId) { jobId in
+            // Read only when the job is actually sent (not when attaching to an existing one).
+            let audio = try audioFile.map {
+                AudioUpload(mimeType: Self.audioMime($0), data: try Data(contentsOf: $0.url, options: .mappedIfSafe))
+            }
+            let input = UnderstandJobInput(
+                direction: row.direction, owner: OwnerProfile(lang: settings.ownerLang, gender: settings.ownerGender),
+                sourceLang: row.sourceLang, targetLang: row.targetLang, text: text.isEmpty ? nil : text, audio: audio,
+                contact: contact.map(ContactProfile.init), history: history.isEmpty ? nil : history.map(HistoryEntry.init),
+                smart: smart ? true : nil)
+            return try await service.createJob(JobRequest(id: jobId, understand: input))
+        }
+        guard result.kind == "understand", let received = result.intent,
+            let intent = try? Intent.validated(from: JSONEncoder().encode(received))
+        else {
+            await finishJob(id, \.understandJobId, jobId)
+            throw ServerError.badResponse("understand result")
+        }
         try Task.checkCancellation()
         _ = try database.messages.update(id) {
             $0.intent = intent
             $0.intentEdited = false
             $0.status = .ready
             $0.error = nil
+            $0.understandJobId = nil
         }
         state.withLock { $0.smart[id] = nil }
+        await acknowledge(jobId)
     }
 
     /// The pending render: the automatic one or a manual one.
@@ -571,17 +612,19 @@ public final class Pipeline: Sendable {
             _ = try await render(messageId: id, request: pending.request)
         } catch {
             if isCancellation(error) { throw CancellationError() }
-            if options.deferWhenOffline, GeminiErrorKind(error) == .offline { throw error }
+            if options.deferWhenOffline, isUnreachable(error) { throw error }
             let message = userMessage(error)
             _ = try? database.messages.update(id) {
                 $0.pendingRenderJSON = nil
+                $0.renderJobId = nil
                 $0.error = pending.isAuto ? PipelineMessages.automaticRenderFailed(message) : message
             }
         }
     }
 
-    /// Stages 2 and 3: draft, then back-translation + drift check in parallel with
-    /// speech. The render row is inserted and the pending request cleared in one transaction.
+    /// Stages 2 and 3 as a server job: the draft, back-translation, drift check and speech. The
+    /// speech comes back as WAV and is encoded to .m4a with a video card here. The render row is
+    /// inserted and the pending request cleared in one transaction.
     func render(messageId id: String, request req: RenderRequest) async throws -> Render {
         guard let message = try database.messages.get(id) else {
             throw PipelineError(.notFound, PipelineMessages.messageNotFound)
@@ -590,73 +633,91 @@ public final class Pipeline: Sendable {
         let settings = try database.settings.get()
         let contact = try message.contactId.flatMap { try database.contacts.get($0) }
         let target = try Languages.require(req.targetLang)
-        let owner = try Languages.require(settings.ownerLang)
+        _ = try Languages.require(settings.ownerLang)
         let register = Defaults.register(
             requested: req.register, contactDefault: contact?.defaultRegister, settings: settings)
         let wantAudio = Defaults.wantAudio(
             requested: req.wantAudio, contactDefault: contact?.defaultWantAudio, settings: settings)
-        let toneAuto = req.tone == .auto
-        let tone = req.tone.resolved(suggested: intent.suggestedTone)
-        // Replies speak as the owner; re-rendering someone else's message keeps their voice.
-        let speakerGender = message.direction == .reply ? settings.ownerGender : intent.speakerGender
         let history = try contact.map {
             try database.messages.recentWithContact($0.id, excluding: id, limit: options.historySize)
         } ?? []
 
-        let recipientName = message.direction == .reply ? contact?.name : nil
-        let route = (speech as? RoutingSpeech)?.route(geminiVoice: settings.voice)
-        let (text, voice) = try await stages.render(
-            Stages.RenderInput(
-                intent: intent, settings: settings, owner: owner, target: target, contact: contact,
-                history: history.map(HistoryEntry.init), tone: tone, register: register, speakerGender: speakerGender,
-                recipientName: recipientName, voice: settings.voice, smart: req.smart)
-        ) { request in
-            try await self.speakIfWanted(wantAudio, messageId: id, request, route: route)
+        var speechNote: String?
+        var voice: VoiceChoice?
+        if wantAudio {
+            let preferences = (try? database.voicePreferences.get()) ?? .defaults
+            voice = Self.voiceChoice(settings: settings, preferences: preferences)
+            if voice == nil { speechNote = PipelineMessages.pickVoice }
         }
+        let input = RenderJobInput(
+            direction: message.direction, owner: OwnerProfile(lang: settings.ownerLang, gender: settings.ownerGender),
+            targetLang: target.code, intent: intent, contact: contact.map(ContactProfile.init),
+            history: history.isEmpty ? nil : history.map(HistoryEntry.init), tone: req.tone, register: register, speech: voice,
+            smart: req.smart ? true : nil)
+        let service = self.service
+        let refusedVoice = Mutex<String?>(nil)
+        let (result, jobId) = try await runJob(id, \.renderJobId) { jobId in
+            do {
+                return try await service.createJob(JobRequest(id: jobId, render: input))
+            } catch let e as ServerError where input.speech != nil && Self.voiceRefusals.contains(e.code) {
+                // The voice is not available (any more): write the reply anyway, without audio.
+                refusedVoice.withLock { $0 = e.errorDescription }
+                var silent = input
+                silent.speech = nil
+                return try await service.createJob(JobRequest(id: jobId, render: silent))
+            }
+        }
+        guard result.kind == "render", let body = result.render else {
+            await finishJob(id, \.renderJobId, jobId)
+            throw ServerError.badResponse("render result")
+        }
+        try Task.checkCancellation()
 
+        var spoken = SpeechResult()
+        if let audio = result.audio {
+            spoken = try await storeSpeech(audio.data, messageId: id)
+        }
+        let audioError = spoken.error ?? body.audioError ?? refusedVoice.withLock { $0 } ?? speechNote
         let render = Render(
-            id: newStoreId(), messageId: id, targetLang: target.code, tone: tone, toneAuto: toneAuto ? true : nil,
-            register: register, text: text.text, textForSpeech: text.textForSpeech, romanization: text.romanization,
-            backTranslation: text.backTranslation, driftNotes: text.driftNotes, choices: text.choices,
-            alternates: text.alternates, audioMediaId: voice.audioMediaId, videoCardMediaId: voice.cardMediaId,
-            audioError: voice.error, audioVoice: voice.audioMediaId != nil ? voice.voiceLabel : nil,
-            createdAt: Timestamp.string(from: clock()))
+            id: newStoreId(), messageId: id, targetLang: body.targetLang, tone: body.tone, toneAuto: body.toneAuto ? true : nil,
+            register: body.register, text: body.text, textForSpeech: body.textForSpeech, romanization: body.romanization,
+            backTranslation: body.backTranslation, driftNotes: body.driftNotes, choices: body.choices,
+            alternates: body.alternates, audioMediaId: spoken.audioMediaId, videoCardMediaId: spoken.cardMediaId,
+            audioError: spoken.audioMediaId == nil ? audioError : spoken.error,
+            audioVoice: spoken.audioMediaId != nil ? body.voice?.label : nil, createdAt: Timestamp.string(from: clock()))
         guard try database.messages.row(id) != nil else {
+            await acknowledge(jobId)
             throw PipelineError(.notFound, PipelineMessages.messageNotFound)
         }
         try database.messages.completeRender(render)
+        await acknowledge(jobId)
         return render
+    }
+
+    /// Codes for which a render is sent again without speech.
+    static let voiceRefusals: Set<String> = ["voice_not_allowed", "speech_unavailable"]
+
+    /// The voice chosen in Settings: the Gemini voice, or the ElevenLabs voice (nil when ElevenLabs
+    /// is chosen without a voice).
+    public static func voiceChoice(settings: Settings, preferences: VoicePreferences) -> VoiceChoice? {
+        switch preferences.provider {
+        case .gemini:
+            return VoiceChoice(provider: .gemini, voiceId: settings.voice)
+        case .elevenLabs:
+            return preferences.elevenLabsVoiceId.map { VoiceChoice(provider: .elevenlabs, voiceId: $0) }
+        }
     }
 
     struct SpeechResult: Sendable {
         var audioMediaId: String?
         var cardMediaId: String?
         var error: String?
-        var voiceLabel: String?
     }
 
-    private func speakIfWanted(
-        _ want: Bool, messageId: String, _ request: SpeechRequest, route: SpeechRoute?
-    ) async throws -> SpeechResult {
-        guard want else { return SpeechResult() }
-        var result = try await speak(messageId: messageId, request, route: route)
-        result.voiceLabel = route?.label
-        return result
-    }
-
-    /// TTS -> .m4a + MP4 audio card. Failures become `audioError`; throws only when cancelled.
-    private func speak(messageId: String, _ request: SpeechRequest, route: SpeechRoute?) async throws -> SpeechResult {
-        if request.text.utf16.count > options.maxSpeechCharacters {
-            return SpeechResult(error: PipelineMessages.ttsTooLong)
-        }
+    /// The server's WAV -> stored .m4a + MP4 audio card. Failures become an audio error; throws
+    /// only when cancelled.
+    private func storeSpeech(_ wav: Data, messageId: String) async throws -> SpeechResult {
         do {
-            let wav: Data
-            if let routing = speech as? RoutingSpeech, let route {
-                wav = try await routing.synthesize(request, route: route)
-            } else {
-                wav = try await speech.synthesize(request)
-            }
-            try Task.checkCancellation()
             let m4a = media.allocate(.renderAudio, ext: "m4a")
             try FileManager.default.createDirectory(
                 at: m4a.url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -676,21 +737,121 @@ public final class Pipeline: Sendable {
             }
         } catch {
             if isCancellation(error) { throw CancellationError() }
-            // A missing ElevenLabs key or voice is a setup step, not a failed generation: say only that.
-            switch ElevenLabsErrorKind(error) {
-            case .missingKey, .missingVoice: return SpeechResult(error: userMessage(error))
-            default: return SpeechResult(error: PipelineMessages.speechFailed(userMessage(error)))
+            return SpeechResult(error: PipelineMessages.speechFailed(userMessage(error)))
+        }
+    }
+
+    // MARK: - Server jobs
+
+    /// Runs one stage's server job to the end and returns its result with the id it finished
+    /// under. Attaches to the job stored in `column` when the server knows it; otherwise stores a
+    /// new id there first, then sends `submit(id)` (the server ignores a repeat of a known id, so a
+    /// retried request never makes a second job). A job the server reports lost, expired or no
+    /// longer knows is sent again, with a new id, at most `options.maxJobResubmits` times.
+    ///
+    /// The id stays on the message when the server cannot be reached (the job may exist). It is
+    /// cleared when the server refused the job or the job failed: the error is thrown, with the
+    /// job's own wording for a failed job. The caller stores a success, clears the id in the same
+    /// write, then acknowledges.
+    private func runJob(
+        _ messageId: String, _ column: WritableKeyPath<MessageRow, String?>,
+        submit: (String) async throws -> JobView
+    ) async throws -> (JobResult, String) {
+        guard let row = try database.messages.row(messageId) else {
+            throw PipelineError(.notFound, PipelineMessages.messageNotFound)
+        }
+        var jobId: String
+        var view: JobView?
+        if let attached = row[keyPath: column] {
+            jobId = attached
+            view = try await lookUp(jobId)
+        } else {
+            jobId = Self.newJobId()
+            try setJob(messageId, column, jobId)
+        }
+        var resubmits = 0
+        func again() throws {
+            resubmits += 1
+            if resubmits > options.maxJobResubmits {
+                try? setJob(messageId, column, nil)
+                throw ServerError(code: ServerError.jobLostCode)
+            }
+            jobId = Self.newJobId()
+            try setJob(messageId, column, jobId)
+            view = nil
+        }
+        while true {
+            try Task.checkCancellation()
+            var current: JobView
+            if let view {
+                current = view
+            } else {
+                do {
+                    current = try await submit(jobId)
+                } catch let e as ServerError where !e.isUnreachable {
+                    // Refused: no job was made under this id.
+                    try? setJob(messageId, column, nil)
+                    throw e
+                }
+            }
+            var forgotten = false
+            while current.status == .running {
+                do {
+                    current = try await service.job(jobId, wait: options.pollWait)
+                } catch let e as ServerError where e.code == "not_found" {
+                    forgotten = true
+                    break
+                }
+            }
+            if forgotten {
+                try again()
+                continue
+            }
+            switch current.status {
+            case .succeeded, .failed:
+                let result: JobResult
+                do {
+                    result = try service.open(current)
+                } catch {
+                    await finishJob(messageId, column, jobId)
+                    throw error
+                }
+                if current.status == .failed || result.kind == "error" {
+                    await finishJob(messageId, column, jobId)
+                    throw PipelineError(.server, result.error?.message ?? ServerMessages.internalError)
+                }
+                return (result, jobId)
+            case .lost, .expired, .acknowledged, .running:
+                try again()
             }
         }
     }
 
-    // MARK: - Structured generation
-
-    /// One structured call, validated; on invalid output (or "invalid JSON" / "no text" from the
-    /// provider) a single retry with the problem appended to the prompt.
-    public func generateValidated<T: ModelOutput>(_ type: T.Type, _ request: StructuredRequest) async throws -> T {
-        try await stages.generateValidated(type, request)
+    /// The job's status now, or nil when the server does not know it (the create never arrived).
+    private func lookUp(_ jobId: String) async throws -> JobView? {
+        do {
+            return try await service.job(jobId, wait: 0)
+        } catch let e as ServerError where e.code == "not_found" {
+            return nil
+        }
     }
+
+    private func setJob(_ messageId: String, _ column: WritableKeyPath<MessageRow, String?>, _ jobId: String?) throws {
+        _ = try database.messages.update(messageId) { $0[keyPath: column] = jobId }
+    }
+
+    /// The job ended without a result to keep: forget it on the message and on the server.
+    private func finishJob(_ messageId: String, _ column: WritableKeyPath<MessageRow, String?>, _ jobId: String) async {
+        try? setJob(messageId, column, nil)
+        await acknowledge(jobId)
+    }
+
+    /// Deletes the result on the server. Best effort: an unacknowledged result expires there.
+    private func acknowledge(_ jobId: String) async {
+        try? await service.acknowledge(jobId)
+    }
+
+    static func newJobId() -> String { UUID().uuidString.lowercased() }
 
     // MARK: - Helpers
 

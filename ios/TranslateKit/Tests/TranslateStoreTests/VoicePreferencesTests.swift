@@ -12,16 +12,14 @@ import TranslateCore
         let saved = try db.voicePreferences.save(
             VoicePreferences(
                 provider: .elevenLabs, elevenLabsVoiceId: " CwhRBWXzGAHq8TQ4Fs17 ",
-                elevenLabsVoiceName: "Roger - Laid-Back, Casual, Resonant", elevenLabsModel: "  "))
+                elevenLabsVoiceName: "Roger"))
         #expect(saved.elevenLabsVoiceId == "CwhRBWXzGAHq8TQ4Fs17")
-        #expect(saved.elevenLabsModel == nil)
         #expect(try db.voicePreferences.get() == saved)
-        let updated = try db.voicePreferences.update { $0.elevenLabsModel = "eleven_v3" }
+        let updated = try db.voicePreferences.update { $0.elevenLabsVoiceName = "  " }
         #expect(updated.provider == .elevenLabs)
-        #expect(try db.voicePreferences.get().elevenLabsModel == "eleven_v3")
-        // Separate from Settings and the Gemini model overrides; Settings JSON is untouched.
+        #expect(try db.voicePreferences.get().elevenLabsVoiceName == nil)
+        // Separate from Settings; Settings JSON is untouched.
         #expect(try db.settings.get() == Settings.defaults)
-        #expect(try db.modelOverrides.get() == .none)
         let settingsRows = try db.writer.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM settings") }
         #expect(settingsRows == 0)
     }
@@ -30,9 +28,6 @@ import TranslateCore
         let db = try AppDatabase.inMemory()
         #expect(throws: StoreError.self) {
             try db.voicePreferences.save(VoicePreferences(provider: .elevenLabs, elevenLabsVoiceId: "../v1/user"))
-        }
-        #expect(throws: StoreError.self) {
-            try db.voicePreferences.save(VoicePreferences(elevenLabsModel: "eleven v4; drop"))
         }
         #expect(try db.voicePreferences.get() == .defaults)
         // The Gemini voice stays strict, as before.
@@ -64,7 +59,7 @@ import TranslateCore
         #expect(try db.hasCompletedMigrations())
         #expect(try db.voicePreferences.get() == .defaults)
         #expect(try db.settings.get().voice == "Kore")
-        #expect(try db.modelOverrides.get().tts == "tts-x")
+        #expect(try !db.writer.read { try $0.tableExists("modelOverrides") })
         try db.voicePreferences.update { $0.provider = .elevenLabs }
         #expect(try db.voicePreferences.get().provider == .elevenLabs)
     }
@@ -76,14 +71,5 @@ import TranslateCore
         #expect(try await eventually { values.count == 1 })
         try db.voicePreferences.update { $0.provider = .elevenLabs }
         #expect(try await eventually { values.last?.provider == .elevenLabs })
-    }
-
-    @Test func secondKeychainItemIsSeparate() {
-        let gemini = KeychainStore(accessGroup: "G")
-        let eleven = KeychainStore.elevenLabs(accessGroup: "G")
-        #expect(eleven.service == "Nuan.ElevenLabsAPIKey")
-        #expect(eleven.account == "elevenlabs")
-        #expect(eleven.accessGroup == gemini.accessGroup)
-        #expect(eleven.service != gemini.service)
     }
 }

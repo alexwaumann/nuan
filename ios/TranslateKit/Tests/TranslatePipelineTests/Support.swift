@@ -4,17 +4,21 @@ import Foundation
 import Testing
 import TranslateCore
 import TranslateMedia
+import TranslateStages
 import TranslateStore
 import TranslateTestSupport
 @testable import TranslatePipeline
 
-/// One test's world: a temporary container, a real GRDB file, fake providers, a pipeline.
+/// One test's world: a temporary container, a real GRDB file, fake providers behind an in-process
+/// server, a pipeline.
 struct Harness {
     let env: AppEnvironment
     let reasoning: FakeReasoning
     /// Gemini speech.
     let speech: FakeSpeech
     let elevenLabsSpeech: FakeSpeech
+    /// The server (shared with `sibling` processes, as the real one would be).
+    let service: LocalNuanService
 
     var pipeline: Pipeline { env.pipeline }
     var runner: JobRunner { env.runner }
@@ -25,7 +29,7 @@ struct Harness {
         reasoning: FakeReasoning = FakeReasoning(),
         speech: FakeSpeech = FakeSpeech(),
         elevenLabsSpeech: FakeSpeech = FakeSpeech(),
-        elevenLabsKey: String? = nil,
+        service: LocalNuanService? = nil,
         paths: AppPaths = .temporary(),
         role: ProcessRole = .app,
         owner: String? = nil,
@@ -35,13 +39,29 @@ struct Harness {
         self.reasoning = reasoning
         self.speech = speech
         self.elevenLabsSpeech = elevenLabsSpeech
+        let service =
+            service
+            ?? LocalNuanService(
+                reasoning: reasoning, speech: speech, elevenLabsSpeech: elevenLabsSpeech,
+                options: StageOptions(maxSpeechCharacters: options?.maxSpeechCharacters ?? 4000), clock: clock)
+        self.service = service
         env = try AppEnvironment.fake(
-            paths: paths, reasoning: reasoning, speech: speech, elevenLabsSpeech: elevenLabsSpeech,
-            elevenLabsKey: elevenLabsKey, role: role, owner: owner, options: options, clock: clock)
+            paths: paths, service: service, role: role, owner: owner, options: options, clock: clock)
     }
 
-    /// Another process on the same container and database file.
+    /// Another process on the same container and database file, talking to the same server.
     func sibling(
+        owner: String,
+        options: PipelineOptions? = nil,
+        clock: @escaping @Sendable () -> Date = { Date() }
+    ) throws -> Harness {
+        try Harness(
+            reasoning: reasoning, speech: speech, elevenLabsSpeech: elevenLabsSpeech, service: service, paths: paths, owner: owner,
+            options: options, clock: clock)
+    }
+
+    /// The same process after a restart against a server that lost its jobs (or another server).
+    func freshServerSibling(
         reasoning: FakeReasoning = FakeReasoning(),
         speech: FakeSpeech = FakeSpeech(),
         owner: String,

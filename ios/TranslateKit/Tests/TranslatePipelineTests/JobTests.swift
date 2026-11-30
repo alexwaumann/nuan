@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 import TranslateCore
-import TranslateGemini
 import TranslateMedia
 import TranslateStore
 import TranslateTestSupport
@@ -13,9 +12,10 @@ struct JobTests {
     /// A later launch: its clock is past the dead process's lease.
     static let later: @Sendable () -> Date = { Date().addingTimeInterval(AppDatabase.leaseDuration + 5) }
 
-    /// Starts a reply in a process that is then "killed" while a call with `label` is in flight
-    /// (its lease is never released), relaunches on the same database file, recovers, and returns
-    /// the relaunched harness and the message id.
+    /// Starts a reply in a process that is then "killed" while a model call with `label` runs on
+    /// the server (its lease is left to expire), relaunches on the same database file and server,
+    /// recovers (which re-attaches to the server job), lets the server finish, and returns the
+    /// relaunched harness and the message id.
     func killDuring(
         _ label: String, input: CreateMessageInput, file: (Harness) throws -> URL? = { _ in nil }
     ) async throws -> (dead: Harness, relaunched: Harness, id: String) {
@@ -23,10 +23,15 @@ struct JobTests {
         dead.reasoning.hold(label)
         let created = try await dead.create(input, file: try file(dead))
         try await waitUntil { dead.reasoning.blockedCount == 1 }
+        // The process dies: its polling stops and its lease is left to run out.
+        await dead.runner.cancelAll()
+        #expect(try dead.db.messages.claim(created.id, owner: "ext:dead", now: Date().addingTimeInterval(-120)))
 
-        let relaunched = try dead.sibling(owner: "app", clock: Self.later)
+        let relaunched = try dead.sibling(owner: "app")
         let report = try await relaunched.pipeline.recover()
-        #expect(report.resumed == [created.id])
+        #expect(report.reattached == [created.id])
+        #expect(report.resumed.isEmpty)
+        dead.reasoning.release()
         _ = try await relaunched.settled(created.id)
         return (dead, relaunched, created.id)
     }
@@ -38,12 +43,15 @@ struct JobTests {
         let m = try #require(try app.db.messages.get(id))
         #expect(m.status == .ready)
         #expect(m.renders.count == 1)
-        #expect(try app.row(id).resumeCount == 1)
+        // Re-attaching is not a resume.
+        #expect(try app.row(id).resumeCount == 0)
         #expect(try app.row(id).leaseOwner == nil)
+        #expect(try app.row(id).understandJobId == nil)
         // Ingest finished before the kill: the relaunch does not extract again.
         #expect(app.mediaFiles().filter { $0.hasPrefix("source/") }.count == 1)
+        // One understand job on the server, not two.
         #expect(app.reasoning.calls.map(\.label).sorted() == ["back-translation", "drift-check", "render", "understand"])
-        await dead.runner.cancelAll()
+        #expect(app.service.createdJobIds.count == 2)
         #expect(try app.db.messages.renders(for: id).count == 1)
     }
 
@@ -51,19 +59,18 @@ struct JobTests {
         let (dead, app, id) = try await killDuring("render", input: CreateMessageInput(direction: .reply, text: "I had fun"))
         let m = try #require(try app.db.messages.get(id))
         #expect(m.renders.count == 1)
-        #expect(app.reasoning.calls("understand").isEmpty)
-        #expect(app.reasoning.calls.map(\.label).sorted() == ["back-translation", "drift-check", "render"])
-        await dead.runner.cancelAll()
+        #expect(app.reasoning.calls("understand").count == 1)
+        #expect(app.reasoning.calls("render").count == 1)
         #expect(try app.db.messages.renders(for: id).count == 1)
         #expect(try app.row(id).pendingRenderJSON == nil)
+        #expect(try app.row(id).renderJobId == nil)
     }
 
     @Test func resumesAfterAKillMidRenderWithoutADuplicateRender() async throws {
         let (dead, app, id) = try await killDuring("back-translation", input: CreateMessageInput(direction: .reply, text: "I had fun"))
         #expect(try app.db.messages.renders(for: id).count == 1)
-        #expect(app.reasoning.calls("understand").isEmpty)
+        #expect(app.reasoning.calls("understand").count == 1)
         #expect(app.reasoning.calls("render").count == 1)
-        await dead.runner.cancelAll()
         // The dead process's cancelled job wrote nothing more.
         #expect(try app.db.messages.renders(for: id).count == 1)
         #expect(try app.db.messages.get(id)?.status == .ready)
@@ -103,7 +110,7 @@ struct JobTests {
         let reasoning = FakeReasoning()
         reasoning.hold("understand")
         let app = try Harness(reasoning: reasoning, owner: "app")
-        let ext = try app.sibling(reasoning: reasoning, owner: "ext:share")
+        let ext = try app.sibling(owner: "ext:share")
         #expect(app.db !== ext.db)
         let m = try app.db.messages.create(
             NewMessage(contactId: nil, direction: .understand, sourceLang: "th", targetLang: "en", inputKind: .text, inputText: "x"))
@@ -152,8 +159,9 @@ struct JobTests {
 
         h.reasoning.release()
         try h.db.messages.release(created.id, owner: "ext:thief")
-        #expect(try await h.pipeline.recover().resumed == [created.id])
+        #expect(try await h.pipeline.recover().reattached == [created.id])
         #expect(try await h.settled(created.id).status == .ready)
+        #expect(h.reasoning.calls("understand").count == 1)
     }
 
     @Test func leaseIsRenewedWhileTheJobRuns() async throws {
@@ -182,11 +190,15 @@ struct JobTests {
         #expect(row.leaseOwner == nil)
         #expect(try h.db.messages.recoverable(now: Date()).map(\.id) == [created.id])
 
+        #expect(row.renderJobId != nil)
+
         h.reasoning.release()
-        #expect(try await h.pipeline.recover().resumed == [created.id])
+        #expect(try await h.pipeline.recover().reattached == [created.id])
         let m = try await h.settled(created.id)
         #expect(m.renders.count == 1)
         #expect(h.reasoning.calls("understand").count == 1)
+        // The render job that kept running on the server is the one used.
+        #expect(h.reasoning.calls("render").count == 1)
     }
 
     @Test func cancelAllWhileWaitingForASlot() async throws {
@@ -297,26 +309,31 @@ struct JobTests {
     @Test func offlineInTheShareExtensionLeavesTheMessageForTheApp() async throws {
         let ext = try Harness(role: .shareExtension)
         #expect(ext.env.owner.hasPrefix("ext:"))
-        ext.reasoning.script("understand", .fail(ProviderError(GeminiMessages.offline, retryable: true)))
+        ext.service.unreachable = true
         let created = try await ext.create(CreateMessageInput(direction: .reply, text: "I had fun"))
-        #expect(await ext.runner.settle(created.id) == .deferred(GeminiMessages.offline))
+        #expect(await ext.runner.settle(created.id) == .deferred(ServerMessages.unreachable))
         let row = try ext.row(created.id)
         #expect(row.status == .understanding)
         #expect(row.error == nil)
         #expect(row.leaseOwner == nil)
+        // The id was stored before the request went out.
+        let jobId = try #require(row.understandJobId)
 
+        ext.service.unreachable = false
         let app = try ext.sibling(owner: "app")
-        #expect(try await app.pipeline.recover().resumed == [created.id])
+        #expect(try await app.pipeline.recover().reattached == [created.id])
         let m = try await app.settled(created.id)
         #expect(m.status == .ready)
         #expect(m.renders.count == 1)
+        // The create that never arrived went out again under the same id.
+        #expect(app.service.createRequests.filter { $0.kind == .understand }.map(\.id) == [jobId])
 
         // In the app, offline fails the message (the user taps Try again).
         let inApp = try Harness()
-        inApp.reasoning.script("understand", .fail(ProviderError(GeminiMessages.offline, retryable: true)))
+        inApp.service.unreachable = true
         let failed = try await inApp.settled(try await inApp.create(CreateMessageInput(direction: .understand, text: "x")).id)
         #expect(failed.status == .failed)
-        #expect(failed.error == GeminiMessages.offline)
+        #expect(failed.error == ServerMessages.unreachable)
     }
 
     @Test func backgroundActivityWrapsEachJob() async throws {

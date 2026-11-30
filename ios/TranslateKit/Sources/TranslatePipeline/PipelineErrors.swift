@@ -1,6 +1,6 @@
 import Foundation
 import TranslateCore
-import TranslateGemini
+import TranslateServerClient
 import TranslateStages
 import TranslateStore
 
@@ -15,6 +15,8 @@ public struct PipelineError: Error, LocalizedError, Sendable, Equatable {
         case conflict
         /// The needed file is gone.
         case gone
+        /// The server job failed; the message is the job's own.
+        case server
     }
 
     public var kind: Kind
@@ -43,6 +45,8 @@ public enum PipelineMessages {
     public static let nothingToUnderstand = "Nothing to understand: no audio and no text."
     public static let interrupted = "Interrupted before it finished. Tap Try again."
     public static let unknownVoice = "Unknown voice."
+    /// ElevenLabs is chosen in Settings but no ElevenLabs voice is.
+    public static let pickVoice = "Pick an ElevenLabs voice in Settings > Voice."
     public static let ttsTooLong = StageMessages.ttsTooLong
     public static func speechFailed(_ detail: String) -> String { StageMessages.speechFailed(detail) }
     public static func cardFailed(_ detail: String) -> String { "Video card failed: \(detail)" }
@@ -60,6 +64,7 @@ public enum PipelineMessages {
 public func userMessage(_ error: any Error) -> String {
     switch error {
     case let e as PipelineError: return e.message
+    case let e as ServerError: return e.errorDescription ?? ServerMessages.internalError
     case let e as ProviderError: return e.message
     case let e as MediaError: return e.message
     case let e as StoreError: return e.message
@@ -70,6 +75,11 @@ public func userMessage(_ error: any Error) -> String {
         let text = (error as? LocalizedError)?.errorDescription ?? (error as NSError).localizedDescription
         return text.isEmpty ? "Unexpected error" : text
     }
+}
+
+/// Whether the server could not be reached (the share extension leaves the message for the app).
+public func isUnreachable(_ error: any Error) -> Bool {
+    (error as? ServerError)?.isUnreachable == true
 }
 
 /// Whether `error` means "stop, the work was cancelled" (leave the message resumable).
