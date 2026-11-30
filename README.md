@@ -23,23 +23,35 @@ actually means. It currently supports English and Thai, in either direction.
   time) and the result appears right in the share sheet. The message is also saved to the app's
   History.
 
-## Bring your own key
+## How it works: Nuan's server
 
-Nuan has no backend and no account. You use your own keys:
+There is nothing to set up and no account. A new install makes two keys on the phone (one to
+prove it is this iPhone, one to decrypt results), registers with Nuan's server and can be used
+straight away. Each iPhone gets a plan: `standard`, with a monthly allowance, or `unlimited`.
+Settings > This iPhone shows the device ID, the plan and how much of the allowance is used.
 
-- A **Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey), required. Gemini
-  does all of the reading and writing and, by default, the voice.
-- An **ElevenLabs API key**, optional, if you prefer ElevenLabs voices for replies (Settings > Voice).
-  The key needs the text to speech, voices: read and user: read permissions.
+What happens to a message:
 
-Both keys are stored in the iPhone's Keychain (not synced to iCloud Keychain), in a group shared by
-the app and its share extension. Requests go straight from the phone to
-`generativelanguage.googleapis.com` and, only if you turn on ElevenLabs voices, `api.elevenlabs.io`.
-Those are the only hosts the app talks to. There is no analytics or crash reporting. Messages,
-contacts and media stay in a local database on the phone; audio and video can be deleted
-automatically after a number of days you choose (Settings > Storage).
+- **On the phone:** audio is extracted from videos, the message is saved in a local database,
+  and the spoken reply is turned into an audio file and a video card. History, people and media
+  stay on the iPhone; audio and video can be deleted automatically after a number of days you
+  choose (Settings > Storage).
+- **Sent to Nuan's server:** the message text, voice notes and the audio of videos, what you saved
+  about the person (name, relationship, where they're from, notes), a few recent messages with
+  them, and your language and gender. The server passes them to Google's Gemini API to read and
+  write the message, and, only when you pick an ElevenLabs voice, sends the text of each reply you
+  want spoken to ElevenLabs.
+- **Kept on the server:** no message content. Inputs exist only in memory while a job runs. Each
+  result is stored encrypted to the iPhone's key (the server cannot read it) until the iPhone
+  fetches it, or for at most 24 hours. The server keeps the device's public keys and plan, job ids
+  and times, and a usage log with numbers only (tokens, characters, seconds, cost).
 
-The Gemini model ids can be changed in Settings > Advanced > Models.
+The voices come from the server: a curated list of Gemini and ElevenLabs voices plus any voice
+the owner grants to one iPhone. Their samples are recorded ahead of time on the server, so
+playing one costs nothing. The server pins the models.
+
+There is no analytics or crash reporting. The device keys are in the iPhone's Keychain (this
+device only, not synced to iCloud Keychain), in a group shared by the app and its share extension.
 
 ## Requirements
 
@@ -51,17 +63,23 @@ through Swift Package Manager.
 
 ## Build and run
 
-**Simulator.** Open `ios/Nuan.xcodeproj`, pick the `Nuan` scheme and an iPhone simulator, and run.
-No signing setup is needed. You'll be asked for a Gemini key on first launch. To try the app without
-a key, add the launch arguments `-UseFakeProviders -SkipOnboarding` to the scheme: the app then
-uses canned model and voice responses and makes no network calls.
+**Simulator.** Start the server (see [Server](#server)), then open `ios/Nuan.xcodeproj`, pick the
+`Nuan` scheme and an iPhone simulator, and run. No signing setup is needed; the Simulator reaches
+the server at `http://localhost:8080`. To try the app without a server, add the launch arguments
+`-UseFakeProviders -SkipOnboarding` to the scheme: the app then runs the same jobs in process with
+canned model and voice responses and makes no network calls.
 
 **Device.** Signing needs your own team and identifiers:
 
 1. Copy `ios/Config/Local.xcconfig.example` to `ios/Config/Local.xcconfig` (it is gitignored).
 2. Set `DEVELOPMENT_TEAM` to your Apple Developer team id and `BUNDLE_PREFIX` to a reverse-DNS
    prefix you own, for example `com.yourname`.
-3. Build to your phone. Everything is derived from the prefix:
+3. To use the server on your Mac from the phone, set `NUAN_SERVER_URL` in `Local.xcconfig` to the
+   Mac's network name, for example `NUAN_SERVER_URL = http:/$()/my-mac.local:8080` (the `/$()/`
+   keeps the two slashes; `//` starts a comment in xcconfig files), and start the server with
+   `--hostname 0.0.0.0`. The phone asks once for access to the local network. Plain HTTP is
+   allowed only to local hosts (`NSAllowsLocalNetworking`) until the server has HTTPS.
+4. Build to your phone. Everything is derived from the prefix:
    - app `<prefix>.nuan`, share extension `<prefix>.nuan.share`
    - App Group `group.<prefix>.nuan` (both targets)
    - Keychain group `<team id>.<prefix>.nuan.shared` (both targets)
@@ -85,9 +103,11 @@ ios/scripts/test.sh all      # both
 ```
 
 Extra arguments are passed through, for example `ios/scripts/test.sh mac --filter TranslateCoreTests`.
-The tests use stubbed network responses. Two opt-in smoke tests call the real APIs: set
-`NUAN_LIVE_GEMINI_KEY`, or `NUAN_LIVE_ELEVENLABS_KEY_FILE` (a path to a file holding the key). For
-xcodebuild, prefix those with `TEST_RUNNER_`.
+The tests use stubbed network responses and an in-process stand-in for the server. Opt-in smoke
+tests call the real services: `NUAN_LIVE_SERVER_URL` (a running server, for example
+`http://127.0.0.1:8080`: one understand and one reply with speech through the app's client and
+pipeline), `NUAN_LIVE_GEMINI_KEY`, or `NUAN_LIVE_ELEVENLABS_KEY_FILE` (a path to a file holding the
+key). For xcodebuild, prefix those with `TEST_RUNNER_`.
 
 ## Layout
 
@@ -102,22 +122,23 @@ ios/
   scripts/              test.sh runs the package tests; phone.sh installs on a device
   TranslateKit/         Swift package with all the logic
     TranslateCore         models, languages, tones, prompts, JSON schemas and validation
-    TranslateGemini       Gemini API client: reasoning, speech, key check
-    TranslateElevenLabs   optional ElevenLabs speech, voice list and key check
+    TranslateGemini       Gemini API client: reasoning and speech (used by the server)
+    TranslateElevenLabs   ElevenLabs speech (used by the server)
     TranslateStages       the stage logic (understand, render), shared with the server
-    TranslateStore        SQLite database (GRDB), media files, Keychain
+    TranslateServerClient the app's client of the server: device keys, sessions, jobs, results
+    TranslateStore        SQLite database (GRDB), media files
     TranslateMedia        audio extraction, recording, speech encoding, video card rendering
-    TranslatePipeline     the message pipeline, job runner and recovery after interruptions
+    TranslatePipeline     the message pipeline, job runner, server jobs and recovery after interruptions
     TranslateUI           SwiftUI views shared by the app and the extension
     Tests/                tests for each module, plus fixtures
 ```
 
 ## Server
 
-`server/` is the hosted backend the app will move to: it holds the provider keys, runs the
-understand and render stages for registered devices, and keeps only encrypted results. It is a
-Swift package (Vapor, Fluent) that shares prompts, schemas and validation with the app through
-`ios/TranslateKit`. The app does not use it yet; `server/API.md` is the client contract.
+`server/` is the app's backend: it holds the provider keys, runs the understand and render stages
+for registered devices, and keeps only encrypted results. It is a Swift package (Vapor, Fluent)
+that shares prompts, schemas and validation with the app through `ios/TranslateKit`.
+`server/API.md` is the client contract. For now it runs on the owner's Mac.
 
 **Run it locally** (from `server/`, needs Swift 6.2):
 
@@ -131,6 +152,7 @@ swift run nuan-server serve   # http://127.0.0.1:8080; add --hostname 0.0.0.0 to
 
 ```sh
 swift run nuan-server devices                                         # devices, plans, voices, spending
+# <device-id> is the ID in the app's Settings > This iPhone (Copy ID)
 swift run nuan-server set-plan <device-id> unlimited                  # or standard
 swift run nuan-server grant-voice <device-id> elevenlabs <voice-id> "Alex"
 swift run nuan-server revoke-voice <device-id> elevenlabs <voice-id>
