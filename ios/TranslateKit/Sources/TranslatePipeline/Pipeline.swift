@@ -4,6 +4,7 @@ import TranslateCore
 import TranslateElevenLabs
 import TranslateGemini
 import TranslateMedia
+import TranslateStages
 import TranslateStore
 
 /// Tunables.
@@ -72,6 +73,8 @@ public final class Pipeline: Sendable {
     public let options: PipelineOptions
     /// Runs the jobs (at most 3 at once, one per message).
     public let runner: JobRunner
+    /// The stage logic (prompts, calls, validation), shared with the server.
+    let stages: Stages
 
     private struct State {
         var smart: [String: Bool] = [:]
@@ -102,6 +105,9 @@ public final class Pipeline: Sendable {
         self.owner = owner
         self.clock = clock
         self.options = options
+        self.stages = Stages(
+            reasoning: reasoning, options: StageOptions(maxSpeechCharacters: options.maxSpeechCharacters),
+            describe: { userMessage($0) })
         self.runner = JobRunner(
             database: database, owner: owner, maxConcurrent: options.maxConcurrentJobs, timing: options.lease,
             clock: clock, background: background,
@@ -530,16 +536,12 @@ public final class Pipeline: Sendable {
         let history = try contact.map {
             try database.messages.recentWithContact($0.id, excluding: id, limit: options.historySize)
         } ?? []
-        let prompt = Prompts.understand(
-            direction: row.direction, settings: settings, source: source, owner: owner, target: target,
-            contact: contact, history: history, text: row.inputText, hasAudio: audio != nil)
         let smart = state.withLock { $0.smart[id] ?? false }
-        var intent = try await generateValidated(
-            Intent.self,
-            StructuredRequest(
-                system: prompt.system, prompt: prompt.prompt, audio: audio, schemaJSON: ModelSchema.intent.compactJSON,
-                smart: smart, label: "understand"))
-        if source.code == owner.code { intent.tokens = [] }
+        let intent = try await stages.understand(
+            Stages.UnderstandInput(
+                direction: row.direction, settings: settings, source: source, owner: owner, target: target,
+                contact: contact, history: history.map(HistoryEntry.init), text: row.inputText, audio: audio,
+                smart: smart))
         try Task.checkCancellation()
         _ = try database.messages.update(id) {
             $0.intent = intent
@@ -601,39 +603,22 @@ public final class Pipeline: Sendable {
             try database.messages.recentWithContact($0.id, excluding: id, limit: options.historySize)
         } ?? []
 
-        let prompt = Prompts.render(
-            intent: intent, settings: settings, owner: owner, target: target, contact: contact, history: history,
-            tone: tone, register: register, speakerGender: speakerGender)
-        let draft = try await generateValidated(
-            RenderDraft.self,
-            StructuredRequest(
-                system: prompt.system, prompt: prompt.prompt, schemaJSON: ModelSchema.render.compactJSON,
-                smart: req.smart, label: "render"))
-        let spoken = Languages.prepareSpeechText(
-            draft.textForSpeech.isEmpty ? draft.text : draft.textForSpeech, for: target)
-        let textForSpeech = spoken.isEmpty ? draft.text : spoken
         let recipientName = message.direction == .reply ? contact?.name : nil
-
-        async let check = backTranslateAndCheck(
-            intent: intent, text: draft.text, tone: tone, register: register, owner: owner, target: target,
-            recipientName: recipientName)
         let route = (speech as? RoutingSpeech)?.route(geminiVoice: settings.voice)
-        async let audio = speakIfWanted(
-            wantAudio, messageId: id,
-            SpeechRequest(
-                text: textForSpeech, style: Tones.ttsStyle(for: tone, register: register), voice: settings.voice,
-                lang: target.code, tone: tone, register: register),
-            route: route)
-        let (checked, voice) = try await (check, audio)
-        try Task.checkCancellation()
+        let (text, voice) = try await stages.render(
+            Stages.RenderInput(
+                intent: intent, settings: settings, owner: owner, target: target, contact: contact,
+                history: history.map(HistoryEntry.init), tone: tone, register: register, speakerGender: speakerGender,
+                recipientName: recipientName, voice: settings.voice, smart: req.smart)
+        ) { request in
+            try await self.speakIfWanted(wantAudio, messageId: id, request, route: route)
+        }
 
-        let romanization = JSString.trim(draft.romanization)
         let render = Render(
             id: newStoreId(), messageId: id, targetLang: target.code, tone: tone, toneAuto: toneAuto ? true : nil,
-            register: register, text: JSString.trim(draft.text), textForSpeech: textForSpeech,
-            romanization: target.needsRomanization && !romanization.isEmpty ? romanization : nil,
-            backTranslation: checked.backTranslation, driftNotes: checked.driftNotes, choices: draft.choices,
-            alternates: draft.alternates, audioMediaId: voice.audioMediaId, videoCardMediaId: voice.cardMediaId,
+            register: register, text: text.text, textForSpeech: text.textForSpeech, romanization: text.romanization,
+            backTranslation: text.backTranslation, driftNotes: text.driftNotes, choices: text.choices,
+            alternates: text.alternates, audioMediaId: voice.audioMediaId, videoCardMediaId: voice.cardMediaId,
             audioError: voice.error, audioVoice: voice.audioMediaId != nil ? voice.voiceLabel : nil,
             createdAt: Timestamp.string(from: clock()))
         guard try database.messages.row(id) != nil else {
@@ -641,43 +626,6 @@ public final class Pipeline: Sendable {
         }
         try database.messages.completeRender(render)
         return render
-    }
-
-    /// Back-translation (sees only the rendered text) then the drift check. Never fails the render;
-    /// throws only when cancelled.
-    private func backTranslateAndCheck(
-        intent: Intent, text: String, tone: ToneID, register: Register, owner: any LanguageProfile,
-        target: any LanguageProfile, recipientName: String?
-    ) async throws -> (backTranslation: String, driftNotes: [String]) {
-        if owner.code == target.code { return (text, []) }
-        let backTranslation: String
-        do {
-            // This call sees ONLY the rendered text: no intent, no original.
-            let p = Prompts.backTranslation(text: text, from: target, to: owner, recipientName: recipientName)
-            backTranslation = try await generateValidated(
-                BackTranslation.self,
-                StructuredRequest(
-                    system: p.system, prompt: p.prompt, schemaJSON: ModelSchema.backTranslation.compactJSON,
-                    effort: .low, label: "back-translation")
-            ).backTranslation
-        } catch {
-            if isCancellation(error) { throw CancellationError() }
-            return ("", [PipelineMessages.backTranslationUnavailable(userMessage(error))])
-        }
-        do {
-            let p = Prompts.drift(
-                intent: intent, text: text, backTranslation: backTranslation, tone: tone, register: register,
-                owner: owner, target: target)
-            let drift = try await generateValidated(
-                DriftCheck.self,
-                StructuredRequest(
-                    system: p.system, prompt: p.prompt, schemaJSON: ModelSchema.drift.compactJSON, effort: .low,
-                    label: "drift-check"))
-            return (backTranslation, drift.driftNotes)
-        } catch {
-            if isCancellation(error) { throw CancellationError() }
-            return (backTranslation, [PipelineMessages.driftCheckUnavailable(userMessage(error))])
-        }
     }
 
     struct SpeechResult: Sendable {
@@ -741,26 +689,7 @@ public final class Pipeline: Sendable {
     /// One structured call, validated; on invalid output (or "invalid JSON" / "no text" from the
     /// provider) a single retry with the problem appended to the prompt.
     public func generateValidated<T: ModelOutput>(_ type: T.Type, _ request: StructuredRequest) async throws -> T {
-        var lastProblem = ""
-        for attempt in 0..<2 {
-            var r = request
-            if attempt > 0 { r.prompt = request.prompt + PipelineMessages.retrySuffix(lastProblem) }
-            let raw: Data
-            do {
-                raw = try await reasoning.generateJSON(r)
-            } catch let error as ProviderError
-                where attempt == 0 && (error.message.contains("invalid JSON") || error.message.contains("no text"))
-            {
-                lastProblem = error.message
-                continue
-            }
-            do {
-                return try T.validated(from: raw)
-            } catch {
-                lastProblem = error.summary
-            }
-        }
-        throw ProviderError(PipelineMessages.invalidTwice(label: request.label, problem: lastProblem))
+        try await stages.generateValidated(type, request)
     }
 
     // MARK: - Helpers

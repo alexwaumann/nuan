@@ -14,6 +14,7 @@ let package = Package(
         .library(name: "TranslateCore", targets: ["TranslateCore"]),
         .library(name: "TranslateGemini", targets: ["TranslateGemini"]),
         .library(name: "TranslateElevenLabs", targets: ["TranslateElevenLabs"]),
+        .library(name: "TranslateStages", targets: ["TranslateStages"]),
         .library(name: "TranslateStore", targets: ["TranslateStore"]),
         .library(name: "TranslateMedia", targets: ["TranslateMedia"]),
         .library(name: "TranslatePipeline", targets: ["TranslatePipeline"]),
@@ -37,6 +38,11 @@ let package = Package(
             name: "TranslateElevenLabs",
             dependencies: ["TranslateCore"]
         ),
+        // The stage logic shared with the server. Platform-neutral (also builds on Linux).
+        .target(
+            name: "TranslateStages",
+            dependencies: ["TranslateCore"]
+        ),
         .target(
             name: "TranslateStore",
             dependencies: [
@@ -50,7 +56,9 @@ let package = Package(
         ),
         .target(
             name: "TranslatePipeline",
-            dependencies: ["TranslateCore", "TranslateGemini", "TranslateElevenLabs", "TranslateStore", "TranslateMedia"]
+            dependencies: [
+                "TranslateCore", "TranslateGemini", "TranslateElevenLabs", "TranslateStages", "TranslateStore", "TranslateMedia",
+            ]
         ),
         .target(
             name: "TranslateUI",
@@ -71,6 +79,7 @@ let package = Package(
         .testTarget(name: "TranslateCoreTests", dependencies: ["TranslateCore", "TranslateTestSupport"]),
         .testTarget(name: "TranslateGeminiTests", dependencies: ["TranslateGemini", "TranslateTestSupport"]),
         .testTarget(name: "TranslateElevenLabsTests", dependencies: ["TranslateElevenLabs", "TranslateTestSupport"]),
+        .testTarget(name: "TranslateStagesTests", dependencies: ["TranslateStages", "TranslateGemini", "TranslateElevenLabs"]),
         .testTarget(name: "TranslateStoreTests", dependencies: ["TranslateStore", "TranslateTestSupport"]),
         .testTarget(name: "TranslateMediaTests", dependencies: ["TranslateMedia", "TranslateTestSupport"]),
         .testTarget(name: "TranslatePipelineTests", dependencies: ["TranslatePipeline", "TranslateTestSupport"]),

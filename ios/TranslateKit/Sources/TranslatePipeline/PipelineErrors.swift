@@ -1,6 +1,7 @@
 import Foundation
 import TranslateCore
 import TranslateGemini
+import TranslateStages
 import TranslateStore
 
 /// A refused action or a failed stage, with user-facing wording.
@@ -42,18 +43,16 @@ public enum PipelineMessages {
     public static let nothingToUnderstand = "Nothing to understand: no audio and no text."
     public static let interrupted = "Interrupted before it finished. Tap Try again."
     public static let unknownVoice = "Unknown voice."
-    public static let ttsTooLong = "Text is too long for speech generation."
-    public static func speechFailed(_ detail: String) -> String { "Speech generation failed: \(detail)" }
+    public static let ttsTooLong = StageMessages.ttsTooLong
+    public static func speechFailed(_ detail: String) -> String { StageMessages.speechFailed(detail) }
     public static func cardFailed(_ detail: String) -> String { "Video card failed: \(detail)" }
     public static func automaticRenderFailed(_ detail: String) -> String { "Automatic render failed: \(detail)" }
-    public static func backTranslationUnavailable(_ detail: String) -> String { "Back-translation unavailable: \(detail)" }
-    public static func driftCheckUnavailable(_ detail: String) -> String { "Drift check unavailable: \(detail)" }
+    public static func backTranslationUnavailable(_ detail: String) -> String { StageMessages.backTranslationUnavailable(detail) }
+    public static func driftCheckUnavailable(_ detail: String) -> String { StageMessages.driftCheckUnavailable(detail) }
     /// The sentence `generateValidated` appends for its single corrective retry.
-    public static func retrySuffix(_ problem: String) -> String {
-        "\n\nYour previous answer was rejected: \(problem). Return a single JSON object that matches the schema exactly."
-    }
+    public static func retrySuffix(_ problem: String) -> String { StageMessages.retrySuffix(problem) }
     public static func invalidTwice(label: String, problem: String) -> String {
-        "The model returned an invalid \(label) result twice (\(problem))."
+        StageMessages.invalidTwice(label: label, problem: problem)
     }
 }
 
@@ -75,7 +74,5 @@ public func userMessage(_ error: any Error) -> String {
 
 /// Whether `error` means "stop, the work was cancelled" (leave the message resumable).
 func isCancellation(_ error: any Error) -> Bool {
-    if error is CancellationError { return true }
-    if let e = error as? URLError, e.code == .cancelled { return true }
-    return Task.isCancelled
+    isCancellationError(error)
 }

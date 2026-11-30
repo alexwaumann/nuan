@@ -27,18 +27,18 @@ public enum MediaLimits {
     /// Peak below this (dBFS) means the track is effectively silent.
     public static let silenceThresholdDB: Double = -70
     /// Largest request body the model accepts (19.5 MiB).
-    public static let maxRequestBytes = 20_447_232
+    public static let maxRequestBytes = RequestLimits.maxRequestBytes
     /// Allowance for everything in a request besides the audio: JSON envelope, system prompt, context.
     /// Generous on purpose; the Gemini client still checks the real body size.
-    public static let defaultRequestOverheadBytes = 256 * 1024
+    public static let defaultRequestOverheadBytes = RequestLimits.defaultRequestOverheadBytes
     /// Recorder cap.
-    public static let maxRecordingSeconds: TimeInterval = 600
+    public static let maxRecordingSeconds: TimeInterval = RequestLimits.maxRecordingSeconds
 
     /// Size of the request body when `audioByteCount` bytes of audio are inlined as base64.
     public static func estimatedRequestBytes(
         audioByteCount: Int, overheadBytes: Int = defaultRequestOverheadBytes
     ) -> Int {
-        4 * ((audioByteCount + 2) / 3) + overheadBytes
+        RequestLimits.estimatedRequestBytes(audioByteCount: audioByteCount, overheadBytes: overheadBytes)
     }
 
     /// Same, for an audio file on disk.

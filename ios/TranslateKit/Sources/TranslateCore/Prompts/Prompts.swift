@@ -24,6 +24,31 @@ public struct Pronouns: Sendable, Hashable {
     }
 }
 
+/// One earlier message with the contact, as the prompts use it.
+public struct HistoryEntry: Sendable, Hashable, Codable {
+    public var direction: Direction
+    /// What was said: the transcript, else the typed text.
+    public var said: String
+    /// For replies, the text that was sent (the last render).
+    public var sent: String?
+    /// The gist from the intent ("" when unknown).
+    public var gist: String
+
+    public init(direction: Direction, said: String, sent: String? = nil, gist: String = "") {
+        self.direction = direction
+        self.said = said
+        self.sent = sent
+        self.gist = gist
+    }
+
+    public init(_ m: Message) {
+        let transcript = m.intent?.transcript ?? ""
+        self.init(
+            direction: m.direction, said: !transcript.isEmpty ? transcript : (m.inputText ?? ""),
+            sent: m.renders.last?.text, gist: m.intent?.gist ?? "")
+    }
+}
+
 /// The model prompts. The golden files in Tests/Fixtures/parity pin them byte for byte.
 public enum Prompts {
     static let dataOnly =
@@ -64,15 +89,17 @@ public enum Prompts {
     /// Last few exchanges with this contact, compact, oldest first. Cuts on UTF-16 units (like
     /// JavaScript's `String.slice`); a split surrogate pair becomes U+FFFD.
     public static func describeHistory(_ history: [Message]) -> String {
+        describeHistory(history.map(HistoryEntry.init))
+    }
+
+    /// Same, from history entries (what the server receives instead of stored messages).
+    public static func describeHistory(_ history: [HistoryEntry]) -> String {
         guard !history.isEmpty else { return "" }
         let lines = history.map { m -> String in
             let who = m.direction == .understand ? "THEM" : "OWNER"
-            let transcript = m.intent?.transcript ?? ""
-            let said = !transcript.isEmpty ? transcript : (m.inputText ?? "")
-            let sent = m.direction == .reply ? m.renders.last?.text : nil
-            let gistText = m.intent?.gist ?? ""
-            let gist = gistText.isEmpty ? "" : " (meaning: \(gistText))"
-            return "- \(who): \(JSString.slice(JSONText.quote(sent ?? said), 0, 400))\(JSString.slice(gist, 0, 300))"
+            let sent = m.direction == .reply ? m.sent : nil
+            let gist = m.gist.isEmpty ? "" : " (meaning: \(m.gist))"
+            return "- \(who): \(JSString.slice(JSONText.quote(sent ?? m.said), 0, 400))\(JSString.slice(gist, 0, 300))"
         }
         return "Recent conversation with this contact (oldest first; context only):\n\(lines.joined(separator: "\n"))"
     }
@@ -91,6 +118,22 @@ public enum Prompts {
         target: any LanguageProfile,
         contact: Contact?,
         history: [Message],
+        text: String?,
+        hasAudio: Bool
+    ) -> Prompt {
+        understand(
+            direction: direction, settings: settings, source: source, owner: owner, target: target, contact: contact,
+            entries: history.map(HistoryEntry.init), text: text, hasAudio: hasAudio)
+    }
+
+    public static func understand(
+        direction: Direction,
+        settings: Settings,
+        source: any LanguageProfile,
+        owner: any LanguageProfile,
+        target: any LanguageProfile,
+        contact: Contact?,
+        entries history: [HistoryEntry],
         text: String?,
         hasAudio: Bool
     ) -> Prompt {
@@ -167,6 +210,22 @@ public enum Prompts {
         target: any LanguageProfile,
         contact: Contact?,
         history: [Message],
+        tone toneID: ToneID,
+        register: Register,
+        speakerGender: SpeakerGender
+    ) -> Prompt {
+        render(
+            intent: intent, settings: settings, owner: owner, target: target, contact: contact,
+            entries: history.map(HistoryEntry.init), tone: toneID, register: register, speakerGender: speakerGender)
+    }
+
+    public static func render(
+        intent: Intent,
+        settings: Settings,
+        owner: any LanguageProfile,
+        target: any LanguageProfile,
+        contact: Contact?,
+        entries history: [HistoryEntry],
         tone toneID: ToneID,
         register: Register,
         speakerGender: SpeakerGender
