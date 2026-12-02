@@ -40,6 +40,8 @@ import VaporTesting
             #expect(row.jobKind == "live" && row.stage == "live-turn" && row.deviceID == d.id && row.jobID == nil)
             #expect(row.priced && row.costUSD > 0)
             #expect(row.inputAudioTokens == 500)
+            // 1000 text and 500 audio tokens in at $1.50/M, 200 out and 100 thought at $7.50/M.
+            #expect(abs(row.costUSD - (1500 * 1.5 + 300 * 7.5) / 1_000_000) < 1e-12)
             #expect(try await JobRecord.query(on: s.app.db).count() == 0)
         }
     }

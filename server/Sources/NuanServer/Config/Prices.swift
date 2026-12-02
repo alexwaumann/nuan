@@ -34,11 +34,12 @@ public struct PriceEntry: Codable, Sendable, Equatable {
         self.perThousandCharacters = perThousandCharacters
     }
 
-    /// Paid-tier list prices known when this was written (`config/server.json` repeats them).
+    /// Paid-tier list prices known when this was written (`config/server.json` repeats them). Audio input
+    /// to gemini-4-hydrogen (live turns, voice notes) is listed at the text input price.
     public static let defaults: [PriceEntry] = [
         PriceEntry(
             provider: "gemini", model: "gemini-4-hydrogen", effectiveFrom: "2026-01-01", inputTextPerMillion: 1.50,
-            outputTextPerMillion: 7.50),
+            inputAudioPerMillion: 1.50, outputTextPerMillion: 7.50),
         PriceEntry(
             provider: "gemini", model: "gemini-4-neon", effectiveFrom: "2026-01-01", inputTextPerMillion: 3.00,
             outputTextPerMillion: 15.00),

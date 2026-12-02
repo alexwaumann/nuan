@@ -55,7 +55,7 @@
   "attestation": "development",
   "elevenLabsHistory": "delete",
   "prices": [
-    { "provider": "gemini", "model": "gemini-4-hydrogen", "effectiveFrom": "2026-01-01", "inputTextPerMillion": 1.5, "outputTextPerMillion": 7.5 },
+    { "provider": "gemini", "model": "gemini-4-hydrogen", "effectiveFrom": "2026-01-01", "inputTextPerMillion": 1.5, "inputAudioPerMillion": 1.5, "outputTextPerMillion": 7.5 },
     { "provider": "gemini", "model": "gemini-4-neon", "effectiveFrom": "2026-01-01", "inputTextPerMillion": 3.0, "outputTextPerMillion": 15.0 },
     { "provider": "gemini", "model": "gemini-3.8-flash-tts", "effectiveFrom": "2026-01-01", "inputTextPerMillion": 0.5, "outputAudioPerMillion": 9.0 },
     { "provider": "gemini", "model": "gemini-3.8-flash-tts", "effectiveFrom": "2027-01-01", "inputTextPerMillion": 1.0, "outputAudioPerMillion": 18.0 },
