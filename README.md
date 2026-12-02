@@ -3,16 +3,20 @@
 # Nuan
 
 Nuan is an iPhone app for talking with someone in another language without losing what each of you
-actually means. It currently supports English and Thai, in either direction.
+actually means. It supports English, Thai and Spanish; any two of them work together, in either
+direction (for example a Spanish speaker talking with someone in Thai).
 
 - **Understand.** Paste a message, record or attach a voice note, or attach a video (a screen
   recording of a voice message works too). Nuan transcribes it and tells you what the person means:
   the gist, what they are doing (asking, teasing, apologizing...), their emotion and formality, what
-  is implied, cultural notes, a word-by-word breakdown with romanization, and other possible
-  readings when something is ambiguous.
+  is implied, cultural notes, a word-by-word breakdown (with romanization for Thai), and other
+  possible readings when something is ambiguous.
 - **Reply.** Say what you want to say in your own language, by typing or recording. Nuan works out
   what you mean, then writes it in their language with the tone (warm, playful, sincere...) and
-  formality you pick, with the right gendered particles and pronouns for Thai. Each reply comes with
+  formality you pick, with the right gendered particles and pronouns for Thai, and the right tú,
+  vos or usted and gender agreement for Spanish. Spanish replies are written in the Spanish of the
+  person's country, read from where they're from (vosotros for Spain, vos for Argentina, Uruguay
+  and Paraguay), and in neutral Latin American Spanish when that isn't known. Each reply comes with
   a back-translation made without seeing your original, notes on anything that drifted from what
   you meant, and romanization when it is in Thai. Nuan can also voice the reply and give you an
   audio file plus a short video card for apps that only accept video.
@@ -113,6 +117,10 @@ ios/scripts/test.sh all      # both
 ```
 
 Extra arguments are passed through, for example `ios/scripts/test.sh mac --filter TranslateCoreTests`.
+The golden files in `ios/TranslateKit/Tests/Fixtures/parity` pin every prompt byte for byte. A case
+whose `expected` is `null` fails until it is recorded with
+`NUAN_RECORD_GOLDEN=1 ios/scripts/test.sh mac --filter GoldenFileTests`, which writes the current
+output into the file (read it before committing).
 The tests use stubbed network responses and an in-process stand-in for the server. Opt-in smoke
 tests call the real services: `NUAN_LIVE_SERVER_URL` (a running server, for example
 `http://127.0.0.1:8080`: one understand and one reply with speech through the app's client and
@@ -128,6 +136,41 @@ through the real prompts at each thinking level (about 70 paid calls) and writes
 with tokens by kind and milliseconds, to `NUAN_COST_OUT/rows.jsonl`. `NUAN_COST_ONLY=clips` with
 `NUAN_COST_CLIPS=<folder of .wav files>` runs your own recordings instead, and `NUAN_COST_ONLY=lines`
 with `NUAN_COST_LINES=<JSON array of sentences>` runs written lines through the reply stages.
+
+## Adding a language
+
+Everything a language needs lives in `TranslateKit`; the app, the share extension and the server
+pick it up from there. What Spanish needed:
+
+1. **A profile.** `ios/TranslateKit/Sources/TranslateCore/Languages/<Language>.swift`, a
+   `LanguageProfile` with every member filled in for that language: code and names,
+   `needsRomanization`, `genderHint` (shown next to the gender picker), `understandingGuidance`,
+   `tokenGuidance`, `renderGuidance` (register, address forms, gender agreement for the speaker and
+   the contact), `speechGuidance` and `normalizeForSpeech` (chat text to a spoken script),
+   `voiceSampleText`, `liveGuidance` (keep it short) and `liveStrings` (what a live conversation
+   shows that side). Override `originRenderGuidance` when the contact's origin should change how
+   the language is written (Spanish uses it for its national varieties, see `SpanishVariety.swift`);
+   otherwise the default asks for the standard language. No other code may special-case a
+   language: if something needs to differ, add a profile member.
+2. **List it** in `Languages.all` (`LanguageProfile.swift`). The app's language menus, the
+   server's validation and the voice catalog follow from that.
+3. **Golden cases.** Add cases for the language to the files in
+   `ios/TranslateKit/Tests/Fixtures/parity` (`render-guidance`, `understand-prompts`,
+   `render-prompts`, `back-translation-prompts`, `drift-prompts`, `speech-text`) with
+   `"expected": null`: copy an existing language's cases and change the codes, contacts and
+   texts. Record them (see [Tests](#tests)), which also adds the language to `catalog.json`,
+   read the recorded prompts, and update the case counts in `GoldenFileTests.swift`.
+4. **Tests** for the profile's own decisions (as `SpanishTests.swift` does for varieties and
+   address forms), and the language lists pinned in `CatalogAndPromptTests` and the server's
+   `VoiceTests`.
+5. **A real check.** Run a handful of messages in both directions, a few replies across registers
+   and genders, and a live turn each way through the real model (the opt-in live tests, or the app
+   against a local server), and read the output critically.
+6. **Voice samples.** Restart the server with the new code and run
+   `swift run nuan-server generate-samples`; it makes the samples for the new language and skips
+   the ones that exist. Check that the speech providers handle the language (ElevenLabs receives
+   the base language code).
+7. **This README**: the supported languages at the top.
 
 ## Layout
 
