@@ -22,7 +22,7 @@ import TranslateTestSupport
 
     @Test func understandPrompts() throws {
         let file = try Fixtures.parityCases("understand-prompts", input: UnderstandInput.self, expected: ExpectedPrompt?.self)
-        #expect(file.cases.count == 76)
+        #expect(file.cases.count == 120)
         var recorder = GoldenRecorder("understand-prompts")
         for c in file.cases {
             let i = c.input
@@ -51,7 +51,7 @@ import TranslateTestSupport
 
     @Test func renderPrompts() throws {
         let file = try Fixtures.parityCases("render-prompts", input: RenderInput.self, expected: ExpectedPrompt?.self)
-        #expect(file.cases.count == 85)
+        #expect(file.cases.count == 137)
         var recorder = GoldenRecorder("render-prompts")
         for c in file.cases {
             let i = c.input
@@ -76,7 +76,7 @@ import TranslateTestSupport
 
     @Test func renderGuidance() throws {
         let file = try Fixtures.parityCases("render-guidance", input: GuidanceInput.self, expected: String?.self)
-        #expect(file.cases.count == 120)
+        #expect(file.cases.count == 190)
         var recorder = GoldenRecorder("render-guidance")
         for c in file.cases {
             let i = c.input
@@ -97,7 +97,7 @@ import TranslateTestSupport
 
     @Test func backTranslationPrompts() throws {
         let file = try Fixtures.parityCases("back-translation-prompts", input: BackTranslationInput.self, expected: ExpectedPrompt?.self)
-        #expect(file.cases.count == 7)
+        #expect(file.cases.count == 12)
         var recorder = GoldenRecorder("back-translation-prompts")
         for c in file.cases {
             let i = c.input
@@ -121,7 +121,7 @@ import TranslateTestSupport
 
     @Test func driftPrompts() throws {
         let file = try Fixtures.parityCases("drift-prompts", input: DriftInput.self, expected: ExpectedPrompt?.self)
-        #expect(file.cases.count == ToneID.allCases.count)
+        #expect(file.cases.count == ToneID.allCases.count + 4)
         var recorder = GoldenRecorder("drift-prompts")
         for c in file.cases {
             let i = c.input
@@ -144,7 +144,7 @@ import TranslateTestSupport
 
     @Test func speechText() throws {
         let file = try Fixtures.parityCases("speech-text", input: SpeechInput.self, expected: String?.self)
-        #expect(file.cases.count == 29)
+        #expect(file.cases.count == 44)
         var recorder = GoldenRecorder("speech-text")
         for c in file.cases {
             let actual = Languages.prepareSpeechText(c.input.text, for: profile(c.input.lang))

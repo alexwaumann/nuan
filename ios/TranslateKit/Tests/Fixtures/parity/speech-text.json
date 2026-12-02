@@ -235,6 +235,126 @@
         "text": ""
       },
       "expected": ""
+    },
+    {
+      "name": "es.01",
+      "input": {
+        "lang": "es",
+        "text": "jajaja q bueno!! 😂"
+      },
+      "expected": "<laugh> que bueno!!"
+    },
+    {
+      "name": "es.02",
+      "input": {
+        "lang": "es",
+        "text": "JAJAJAJA no manches"
+      },
+      "expected": "<laugh> no manches"
+    },
+    {
+      "name": "es.03",
+      "input": {
+        "lang": "es",
+        "text": "jeje te veo mañana, tqm 😘"
+      },
+      "expected": "<laugh> te veo mañana, te quiero mucho"
+    },
+    {
+      "name": "es.04",
+      "input": {
+        "lang": "es",
+        "text": "holaaaa amiiiigo, siiii"
+      },
+      "expected": "hola amigo, si"
+    },
+    {
+      "name": "es.05",
+      "input": {
+        "lang": "es",
+        "text": "xq no vienes? tb puedes traer a tu hermana"
+      },
+      "expected": "porque no vienes? también puedes traer a tu hermana"
+    },
+    {
+      "name": "es.06",
+      "input": {
+        "lang": "es",
+        "text": "jsjsjs xD lol"
+      },
+      "expected": "<laugh> <laugh> <laugh>"
+    },
+    {
+      "name": "es.07",
+      "input": {
+        "lang": "es",
+        "text": "Jujuy y jojoba no son risas"
+      },
+      "expected": "Jujuy y jojoba no son risas"
+    },
+    {
+      "name": "es.08",
+      "input": {
+        "lang": "es",
+        "text": "ajajaj bss ntp"
+      },
+      "expected": "<laugh> besos no te preocupes"
+    },
+    {
+      "name": "es.09",
+      "input": {
+        "lang": "es",
+        "text": "¿Q tal? q-tal, qué"
+      },
+      "expected": "¿que tal? que-tal, qué"
+    },
+    {
+      "name": "es.10",
+      "input": {
+        "lang": "es",
+        "text": "llevar, carro, creer, cooperar"
+      },
+      "expected": "llevar, carro, creer, cooperar"
+    },
+    {
+      "name": "es.11",
+      "input": {
+        "lang": "es",
+        "text": "salu2 desde el finde <short pause> nos vemos"
+      },
+      "expected": "saludos desde el finde <short pause> nos vemos"
+    },
+    {
+      "name": "es.12",
+      "input": {
+        "lang": "es",
+        "text": "SÍÍÍÍ <Laugh> ¡qué emoción!"
+      },
+      "expected": "SÍ <laugh> ¡qué emoción!"
+    },
+    {
+      "name": "es.13",
+      "input": {
+        "lang": "es",
+        "text": "el 3xd no cuenta, pero XD sí"
+      },
+      "expected": "el 3xd no cuenta, pero <laugh> sí"
+    },
+    {
+      "name": "es.14",
+      "input": {
+        "lang": "es",
+        "text": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "es.15",
+      "input": {
+        "lang": "es",
+        "text": "  Te   quiero\tmucho 🥰🥰 ❤️  "
+      },
+      "expected": "Te quiero\tmucho"
     }
   ]
 }

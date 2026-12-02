@@ -141,21 +141,27 @@ ElevenLabs voice). Voices whose provider is not configured on the server are lef
 
 ```json
 {
-  "languages": [ { "code": "en", "name": "English", "nativeName": "English" }, { "code": "th", "name": "Thai", "nativeName": "ไทย" } ],
+  "languages": [
+    { "code": "en", "name": "English", "nativeName": "English" },
+    { "code": "th", "name": "Thai", "nativeName": "ไทย" },
+    { "code": "es", "name": "Spanish", "nativeName": "Español" }
+  ],
   "defaultVoice": { "provider": "gemini", "voiceId": "Achird" },
   "voices": [
     {
       "provider": "gemini", "voiceId": "Kore", "label": "Kore", "description": "firm", "sound": "female",
       "granted": false,
-      "samples": { "en": "/v1/voices/gemini/Kore/samples/en", "th": "/v1/voices/gemini/Kore/samples/th" }
+      "samples": { "en": "/v1/voices/gemini/Kore/samples/en", "th": "/v1/voices/gemini/Kore/samples/th", "es": "/v1/voices/gemini/Kore/samples/es" }
     },
     { "provider": "elevenlabs", "voiceId": "AbC...", "label": "Alex", "description": null, "sound": null, "granted": true, "samples": {} }
   ]
 }
 ```
 
-`provider` is `gemini` or `elevenlabs`. `sound` is a by-ear hint (`male`, `female`), not a
-gender. `samples` lists only the languages that have a pre-generated sample.
+`languages` are the supported languages (`Languages.all` in `TranslateCore`); any two of them work
+together, in either direction. `provider` is `gemini` or `elevenlabs`. `sound` is a by-ear hint
+(`male`, `female`), not a gender. `samples` lists only the languages that have a pre-generated
+sample; after a language is added, `generate-samples` makes the missing ones.
 
 ### `GET /v1/voices/{provider}/{voiceId}/samples/{lang}`
 
@@ -476,7 +482,7 @@ phone as today (`SpeechAudioEncoder`, `AudioCardRenderer`). `voice` is set only 
 | HTTP | `code` | When |
 | --- | --- | --- |
 | 400 | `invalid_request` | Malformed body, missing or wrong fields, limits on text, history or profile fields. The message names the field, never echoes values. |
-| 400 | `unsupported_language` | A language code the server does not support (`en`, `th` today). |
+| 400 | `unsupported_language` | A language code the server does not support (`en`, `th`, `es` today; the `languages` of `GET /v1/voices`). A region tag such as `es-MX` is accepted as its base language. |
 | 400 | `invalid_intent` | The render's intent fails validation. |
 | 400 | `audio_unreadable` | The audio's container could not be read. |
 | 401 | `unauthorized` | Missing, unknown or expired session token. |

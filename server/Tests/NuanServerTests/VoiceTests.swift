@@ -23,7 +23,7 @@ import VaporTesting
             #expect(mine.voices.map(\.voiceId) == ["Kore", "CwhRBWXzGAHq8TQ4Fs17", Self.ownVoice])
             #expect(mine.voices.last?.granted == true)
             #expect(mine.defaultVoice == VoiceChoice(provider: .gemini, voiceId: "Kore"))
-            #expect(mine.languages.map(\.code) == ["en", "th"])
+            #expect(mine.languages.map(\.code) == ["en", "th", "es"])
             let theirs = try s.decode(VoicesResponse.self, try await s.send(.GET, "/v1/voices", headers: other.headers))
             #expect(theirs.voices.count == 2)
         }
@@ -57,13 +57,16 @@ import VaporTesting
             ).create(on: s.app.db)
 
             let report = try await SampleGenerator.run(ctx: s.ctx, db: s.app.db, includeGrants: true, force: false)
-            #expect(report.generated.count == 3 * 2)
+            // Three voices, one sample per supported language.
+            let samples = 3 * Languages.all.count
+            #expect(report.generated.count == samples)
+            #expect(Set(report.generated.map { $0.split(separator: "/").last.map(String.init) ?? "" }) == Set(Languages.all.map(\.code)))
             #expect(report.failed.isEmpty)
             let again = try await SampleGenerator.run(ctx: s.ctx, db: s.app.db, includeGrants: true, force: false)
-            #expect(again.generated.isEmpty && again.skipped.count == 6)
+            #expect(again.generated.isEmpty && again.skipped.count == samples)
             // The generation is logged as the owner's cost, not a device's.
             let sampleCalls = try await UsageCallRecord.query(on: s.app.db).all()
-            #expect(sampleCalls.count == 6 && sampleCalls.allSatisfy { $0.jobKind == "sample" && $0.deviceID == nil })
+            #expect(sampleCalls.count == samples && sampleCalls.allSatisfy { $0.jobKind == "sample" && $0.deviceID == nil })
 
             let providerCalls = s.gemini.calls.count + s.elevenLabs.calls.count
             let voices = try s.decode(VoicesResponse.self, try await s.send(.GET, "/v1/voices", headers: owner.headers))
@@ -73,7 +76,7 @@ import VaporTesting
             #expect(res.headers.contentType?.subType == "wav")
             #expect(Data(buffer: res.body).prefix(4) == Data("RIFF".utf8))
             #expect(s.gemini.calls.count + s.elevenLabs.calls.count == providerCalls, "no provider call to play a sample")
-            #expect(try await UsageCallRecord.query(on: s.app.db).count() == 6, "playing costs nothing")
+            #expect(try await UsageCallRecord.query(on: s.app.db).count() == samples, "playing costs nothing")
 
             let other = try await s.signIn()
             let forbidden = try await s.send(.GET, "/v1/voices/elevenlabs/\(Self.ownVoice)/samples/en", headers: other.headers)

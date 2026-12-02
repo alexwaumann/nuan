@@ -71,14 +71,14 @@ import TranslateTestSupport
 
 @Suite struct LanguageTests {
     @Test func registryListsAndResolvesRegionTags() throws {
-        #expect(Languages.list().map(\.code).sorted() == ["en", "th"])
+        #expect(Languages.list().map(\.code).sorted() == ["en", "es", "th"])
         #expect(Languages.get("th-TH")?.code == "th")
         #expect(Languages.get("EN-gb")?.code == "en")
         #expect(throws: UnsupportedLanguageError.self) { try Languages.require("xx") }
         do {
             _ = try Languages.require("xx")
         } catch {
-            #expect(error.message == "Unsupported language \"xx\". Supported: en, th")
+            #expect(error.message == "Unsupported language \"xx\". Supported: en, th, es")
         }
     }
 

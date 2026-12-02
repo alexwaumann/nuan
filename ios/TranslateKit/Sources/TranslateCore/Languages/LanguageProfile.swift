@@ -77,7 +77,7 @@ public struct UnsupportedLanguageError: Error, LocalizedError, Sendable, Equatab
 
 /// Registry of supported languages.
 public enum Languages {
-    public static let all: [any LanguageProfile] = [EnglishProfile(), ThaiProfile()]
+    public static let all: [any LanguageProfile] = [EnglishProfile(), ThaiProfile(), SpanishProfile()]
 
     /// The inline tags speech text may contain.
     public static let speechTags = ["<laugh>", "<sigh>", "<breath>", "<short pause>", "<long pause>"]
