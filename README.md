@@ -106,6 +106,13 @@ canned model and voice responses and makes no network calls.
 pick one, then builds a Release build, installs it and opens it. Pass part of a device name to skip
 the list, for example `ios/scripts/phone.sh "my iphone"`.
 
+**TestFlight.** `ios/scripts/testflight.sh` archives the app and uploads it to App Store Connect, so
+a phone can update from the TestFlight app on any network. It uses the Apple account Xcode is signed
+in to, so there is no API key to keep. It needs the app created in App Store Connect with your
+bundle id, and `NUAN_SERVER_URL` in `Local.xcconfig` set to an https address the phone can reach
+away from the Mac (the build keeps that address inside it). `ios/scripts/testflight.sh --archive`
+checks the build and signing without uploading.
+
 ## Tests
 
 The logic lives in the `TranslateKit` Swift package and is tested with Swift Testing:
@@ -182,7 +189,8 @@ ios/
   App/                  the app: onboarding, compose, history, people, settings, background work
   ShareExtension/       the share sheet extension
   Config/               xcconfig files (Base, and your Local copy)
-  scripts/              test.sh runs the package tests; phone.sh installs on a device
+  scripts/              test.sh runs the package tests; phone.sh installs on a device;
+                        testflight.sh uploads a build to TestFlight
   TranslateKit/         Swift package with all the logic
     TranslateCore         models, languages, tones, prompts, JSON schemas and validation
     TranslateGemini       Gemini API client: reasoning and speech (used by the server)
