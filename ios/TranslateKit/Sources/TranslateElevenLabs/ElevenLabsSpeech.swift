@@ -94,22 +94,30 @@ public struct ElevenLabsSpeech: SpeechProvider {
 
     /// Deletes the generation from the account's history; reports the outcome, never throws.
     private func deleteHistoryItem(_ response: HTTPURLResponse) async {
+        await Self.deleteHistoryItem(response, client: client, onCleanup: onHistoryCleanup)
+    }
+
+    /// Deletes the history item named in `response`'s `history-item-id` header (shared with
+    /// `ElevenLabsStreamingSpeech`). Reports the outcome, never throws.
+    static func deleteHistoryItem(
+        _ response: HTTPURLResponse, client: ElevenLabsClient, onCleanup: (@Sendable (HistoryCleanup) -> Void)?
+    ) async {
         guard let itemId = response.value(forHTTPHeaderField: "history-item-id")?.trimmingCharacters(in: .whitespaces),
             !itemId.isEmpty, itemId.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" })
         else {
             ElevenLabsClient.log.warning("history item id missing", code: "no_header")
-            onHistoryCleanup?(.noHistoryItemId)
+            onCleanup?(.noHistoryItemId)
             return
         }
         let meter = CallMeter()
         do {
             _ = try await client.request(
                 "DELETE", path: "v1/history/\(itemId)", timeout: Self.historyTimeout, label: "history-delete", meter: meter)
-            onHistoryCleanup?(.deleted)
+            onCleanup?(.deleted)
         } catch {
             let code = meter.errorCode ?? "error"
             ElevenLabsClient.log.warning("history delete failed", code: code)
-            onHistoryCleanup?(.failed(code: code))
+            onCleanup?(.failed(code: code))
         }
     }
 

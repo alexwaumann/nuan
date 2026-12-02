@@ -25,6 +25,8 @@ struct RecordedRequest: Sendable {
 
 enum StubReply: Sendable {
     case http(Int, headers: [String: String] = [:], body: Data)
+    /// A 200 whose body arrives in these pieces (streaming).
+    case chunks(headers: [String: String], [Data])
     case error(URLError.Code)
 
     static func json(_ status: Int = 200, _ object: Any, headers: [String: String] = [:]) -> StubReply {
@@ -128,6 +130,11 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
             let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers)!
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: data)
+            client?.urlProtocolDidFinishLoading(self)
+        case .chunks(let headers, let pieces):
+            let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers)!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            for piece in pieces { client?.urlProtocol(self, didLoad: piece) }
             client?.urlProtocolDidFinishLoading(self)
         case .error(let code):
             client?.urlProtocol(self, didFailWithError: URLError(code))

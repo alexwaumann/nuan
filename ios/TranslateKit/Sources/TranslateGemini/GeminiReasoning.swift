@@ -11,10 +11,14 @@ public struct GeminiReasoning: ReasoningProvider {
     public let id = "gemini"
     let client: GeminiClient
     let models: GeminiModelsProvider
+    /// Overall deadline of one HTTP attempt.
+    let callTimeout: Duration
 
-    public init(client: GeminiClient, models: @escaping GeminiModelsProvider = { .defaults }) {
+    /// - Parameter timeout: deadline of one attempt (the live path uses a shorter one).
+    public init(client: GeminiClient, models: @escaping GeminiModelsProvider = { .defaults }, timeout: Duration = GeminiReasoning.timeout) {
         self.client = client
         self.models = models
+        self.callTimeout = timeout
     }
 
     public func generateJSON(_ request: StructuredRequest) async throws -> Data {
@@ -25,7 +29,7 @@ public struct GeminiReasoning: ReasoningProvider {
         let model = request.smart ? models.reasoningSmart : models.reasoning
         let body = Self.body(for: request, models: models)
         guard ProviderUsage.isRecording else {
-            return try await Self.parse(client.interact(body, timeout: Self.timeout, label: request.label), label: request.label)
+            return try await Self.parse(client.interact(body, timeout: callTimeout, label: request.label), label: request.label)
         }
         let meter = CallMeter()
         let started = Date()
@@ -44,7 +48,7 @@ public struct GeminiReasoning: ReasoningProvider {
         }
         let response: InteractionResponse
         do {
-            response = try await client.interact(body, timeout: Self.timeout, label: request.label, meter: meter)
+            response = try await client.interact(body, timeout: callTimeout, label: request.label, meter: meter)
         } catch {
             record(nil, errorCode: meter.errorCode ?? "error")
             throw error

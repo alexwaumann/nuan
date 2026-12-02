@@ -39,6 +39,28 @@ public struct EnglishProfile: LanguageProfile {
         .joined(separator: "\n\n")
     }
 
+    // MARK: Live
+
+    public let liveStrings = LiveStrings(
+        intro: "This phone interprets between you. Hold the button while you speak and let go when you're done. The translation shows on the other side.",
+        holdToTalk: "Hold to talk", listening: "Listening…", translating: "Translating…", otherIsTalking: "The other side is talking…",
+        heard: "Heard", didntCatch: "Didn't catch that. Try again.", holdLonger: "Hold the button while you talk.",
+        failed: "Couldn't translate that. Try again.", readAloud: "Read aloud", playAgain: "Play again")
+
+    public func liveGuidance(_ ctx: LiveRenderContext) -> String {
+        var lines = [
+            "Natural spoken English, as the speaker would say it to the listener: carry the meaning and the tone, not the words. Particles, kinship and address terms English has no equivalent for become natural English (\"you\", \"I\", or the name); never transliterate them."
+        ]
+        switch ctx.register {
+        case .intimate?: lines.append("Intimate: warm and affectionate, as to a partner.")
+        case .casual?: lines.append("Casual: relaxed, everyday spoken English with contractions.")
+        case .polite?: lines.append("Polite: friendly but a little careful; no slang.")
+        case .formal?: lines.append("Formal: courteous and complete; no slang.")
+        case nil: lines.append("Keep the speaker's own level of formality and warmth.")
+        }
+        return lines.joined(separator: "\n")
+    }
+
     /// `/\b(?:ha){2,}h?\b|\blo+l\b|\blmao\b/gi` -> " <laugh> ", then `/([a-z])\1{2,}/gi` -> "$1"
     /// (ASCII word boundaries and case folding, as in JavaScript without the `u` flag).
     public func normalizeForSpeech(_ text: String) -> String {

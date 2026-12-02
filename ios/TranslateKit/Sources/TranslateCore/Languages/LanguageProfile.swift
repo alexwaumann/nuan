@@ -36,6 +36,11 @@ public protocol LanguageProfile: Sendable {
     func renderGuidance(_ ctx: RenderContext) -> String
     /// Deterministic clean-up applied to the model's speech text (chat conventions the model missed).
     func normalizeForSpeech(_ text: String) -> String
+    /// Short rules for interpreting a live, spoken turn into this language (kept brief: the live
+    /// call must stay fast).
+    func liveGuidance(_ ctx: LiveRenderContext) -> String
+    /// What a live conversation shows to the person who speaks this language.
+    var liveStrings: LiveStrings { get }
 }
 
 extension LanguageProfile {

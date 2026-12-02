@@ -93,6 +93,59 @@ public struct ThaiProfile: LanguageProfile {
         ].joined(separator: "\n\n")
     }
 
+    // MARK: Live
+
+    public let liveStrings = LiveStrings(
+        intro: "เครื่องนี้ช่วยแปลให้เราคุยกันได้ กดปุ่มค้างไว้แล้วพูด พูดจบแล้วปล่อย คำแปลจะขึ้นที่อีกฝั่ง",
+        holdToTalk: "กดค้างไว้แล้วพูด", listening: "กำลังฟัง…", translating: "กำลังแปล…",
+        otherIsTalking: "อีกฝั่งกำลังพูด…", heard: "ได้ยินว่า", didntCatch: "ไม่ได้ยินชัด ลองพูดอีกครั้งนะ",
+        holdLonger: "กดปุ่มค้างไว้ระหว่างพูดนะ", failed: "แปลไม่สำเร็จ ลองอีกครั้งนะ", readAloud: "อ่านออกเสียง",
+        playAgain: "ฟังอีกครั้ง")
+
+    /// The render rules cut down to what a spoken turn needs: male/female speech, the register,
+    /// and how to address the listener (warmer with เรา and the name than with ผม).
+    public func liveGuidance(_ ctx: LiveRenderContext) -> String {
+        var lines = ["Spoken Thai, the way a native speaker would say it out loud in this situation."]
+        switch ctx.register {
+        case .intimate?: lines.append("Intimate: like talking to a partner; soft and warm, no polite particles.")
+        case .casual?: lines.append("Casual: everyday spoken Thai between people who are close; no full polite particle at the end of sentences.")
+        case .polite?: lines.append("Polite: friendly but respectful; polite particles are right here.")
+        case .formal?: lines.append("Formal: respectful, full polite particles, no slang.")
+        case nil: lines.append("Match the speaker's own formality as heard in the audio.")
+        }
+        switch ctx.speakerGender {
+        case .male:
+            lines.append("The speaker is a man: male speech only (never ค่ะ/คะ/ดิฉัน).")
+            lines.append(
+                ctx.isClose
+                    ? "Drop the pronoun where Thai would; when one is needed use เรา, not ผม. No ครับ on every sentence between people this close; warmth comes from soft particles (นะ, น้า, เนอะ, อ่ะ, จัง) where a native speaker would use them."
+                    : "Use ครับ as the polite particle, not on every clause; ผม when a pronoun is needed.")
+        case .female:
+            lines.append("The speaker is a woman: female speech only (never ครับ/ผม).")
+            lines.append(
+                ctx.isClose
+                    ? "Drop the pronoun where Thai would; otherwise เรา. Soft particles (นะ, จ้ะ, อ่ะ, จัง) rather than ค่ะ on every sentence."
+                    : "Use ค่ะ (statements) and คะ (questions) as polite particles; ฉัน when a pronoun is needed.")
+        case .neutral:
+            lines.append("Speaker gender unknown: avoid gendered particles and pronouns (drop pronouns or use เรา).")
+        }
+        let name = ctx.listenerName.map { "\"\($0)\"" }
+        switch ctx.listenerAge {
+        case .older:
+            lines.append("The listener is older: call them พี่\(name.map { " or พี่ + \($0)" } ?? "") where Thai speakers would.")
+        case .younger:
+            lines.append("The listener is younger: call them \(name ?? "น้อง") or น้อง; the speaker may call themself พี่.")
+        case .peer:
+            lines.append(
+                name.map { "Address the listener as \($0) where Thai speakers naturally use the name instead of \"you\"; otherwise drop it." }
+                    ?? "Drop the address term, or use the listener's name if it was said.")
+        case .unknown:
+            lines.append("No kinship terms; drop the address term\(ctx.isClose ? "" : ", or use คุณ").")
+        }
+        lines.append("Normal Thai script and spacing; no romanization, no emoji, no 555.")
+        return lines.joined(separator: "\n")
+    }
+
     /// 555… (not part of a number) and อิอิ… -> " <laugh> "; a Thai character repeated 3+ times -> once.
     public func normalizeForSpeech(_ text: String) -> String {
         var u = Array(text.utf16)

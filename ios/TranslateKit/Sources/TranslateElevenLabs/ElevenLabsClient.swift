@@ -16,6 +16,8 @@ public final class ElevenLabsClient: Sendable {
     public static let maxRetryAfter: Duration = .seconds(12)
 
     let session: URLSession
+    /// The session settings, for streaming requests that need a session of their own.
+    let configuration: URLSessionConfiguration
     let apiKey: ElevenLabsKeyProvider
     let retryDelays: [Duration]
     let sleep: @Sendable (Duration) async throws -> Void
@@ -40,6 +42,7 @@ public final class ElevenLabsClient: Sendable {
         config.httpShouldSetCookies = false
         config.urlCredentialStorage = nil
         self.session = URLSession(configuration: config)
+        self.configuration = config
         self.apiKey = apiKey
         self.retryDelays = retryDelays
         self.sleep = sleep
@@ -102,7 +105,7 @@ public final class ElevenLabsClient: Sendable {
         return try await send(request, timeout: timeout, label: label)
     }
 
-    private func resolvedKey(_ explicit: String?) async throws -> String {
+    func resolvedKey(_ explicit: String?) async throws -> String {
         let key: String
         if let explicit {
             key = explicit.trimmingCharacters(in: .whitespacesAndNewlines)
