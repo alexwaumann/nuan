@@ -305,6 +305,17 @@ final class ShareModel {
         }
     }
 
+    /// "Try again" when the server could not be reached: runs what is left of the message, on the
+    /// server jobs it already has.
+    func retryOffline() {
+        guard let env, let id = messageId else { return }
+        runAction {
+            try await env.pipeline.retry(id)
+            self.deferred = false
+            self.watchJob(id)
+        }
+    }
+
     /// Writes the reply (after a failed automatic render, or when the settings ask to confirm the
     /// meaning first).
     func writeReply() {

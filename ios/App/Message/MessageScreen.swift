@@ -153,7 +153,15 @@ struct MessageScreen: View {
             .accessibilityIdentifier("message.error")
         }
         if let readyError {
-            ErrorBanner(readyError).accessibilityIdentifier("message.readyError")
+            if model.snapshot?.renderPending == true {
+                // The server could not be reached; the render and its job are kept for Try again.
+                ErrorBanner(readyError, retryLabel: model.isRetrying ? "Retrying…" : "Try again", busy: model.isRetrying) {
+                    Task { if let env = app.env { await model.retryRender(env) } }
+                }
+                .accessibilityIdentifier("message.readyError")
+            } else {
+                ErrorBanner(readyError).accessibilityIdentifier("message.readyError")
+            }
         }
         if let actionError = model.actionError {
             ErrorBanner(actionError).accessibilityIdentifier("message.actionError")

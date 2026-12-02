@@ -7,7 +7,8 @@ import TranslateStore
 /// Which process builds the environment; decides the lease owner id and offline behavior.
 public enum ProcessRole: Sendable, Equatable {
     /// The app: owner "app"; when the server can't be reached the message fails (the user taps
-    /// Try again, which attaches to the same server job).
+    /// Try again, which attaches to the same server job, and `Pipeline.recover()` tries it again on
+    /// the next activation).
     case app
     /// The share extension: owner "ext:<uuid>"; when the server can't be reached the message stays
     /// resumable so the app finishes it later.
@@ -106,11 +107,13 @@ public struct AppEnvironment: Sendable {
         options: PipelineOptions? = nil,
         background: any BackgroundActivity = NoBackgroundActivity(),
         sessionConfiguration: URLSessionConfiguration = .ephemeral,
+        serverTimeouts: ServerTimeouts = .standard,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) throws -> AppEnvironment {
         try paths.prepare()
         let database = try AppDatabase.open(paths: paths, darwinName: darwinName)
-        let client = ServerClient(baseURL: serverURL, identity: identity, configuration: sessionConfiguration, clock: clock)
+        let client = ServerClient(
+            baseURL: serverURL, identity: identity, configuration: sessionConfiguration, timeouts: serverTimeouts, clock: clock)
         return AppEnvironment(
             role: role, paths: paths, database: database, service: client, owner: owner, options: options,
             background: background, clock: clock)

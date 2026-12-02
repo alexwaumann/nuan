@@ -209,6 +209,20 @@ public struct MessageRepository: Sendable {
         }
     }
 
+    /// Failed messages that still have their understand job attached (the server could not be
+    /// reached, so the job may exist), not leased at `now`. Oldest first.
+    public func failedWithUnderstandJob(now: Date) throws -> [MessageRow] {
+        try db.writer.read { db in
+            try MessageRow.fetchAll(
+                db,
+                sql: """
+                    SELECT * FROM messages WHERE status = 'failed' AND understandJobId IS NOT NULL
+                    AND (leaseOwner IS NULL OR leaseUntil IS NULL OR leaseUntil <= ?) ORDER BY createdAt, id
+                    """,
+                arguments: [now.timeIntervalSince1970])
+        }
+    }
+
     /// Messages with a render request waiting. Oldest first.
     public func pendingRenders() throws -> [MessageRow] {
         try db.writer.read { db in

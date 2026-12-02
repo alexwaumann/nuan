@@ -242,8 +242,10 @@ private struct MessageResultView: View {
             VStack(alignment: .leading, spacing: 16) {
                 header
                 if waitingForApp {
-                    ErrorBanner(ShareWording.offline)
-                        .accessibilityIdentifier("share.offline")
+                    ErrorBanner(ShareWording.offline, retryLabel: model.actionBusy ? "Retrying…" : "Try again", busy: model.actionBusy) {
+                        model.retryOffline()
+                    }
+                    .accessibilityIdentifier("share.offline")
                 } else if working || m.status == .failed || (isReply && renderPending && latest == nil) {
                     StageListView(message: m, renderPending: renderPending)
                         .cardStyle()

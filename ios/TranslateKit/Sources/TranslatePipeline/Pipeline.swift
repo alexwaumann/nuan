@@ -227,6 +227,29 @@ public final class Pipeline: Sendable {
         await runner.enqueue(messageId)
     }
 
+    /// "Try again" after the server could not be reached: a failed message is understood again
+    /// (`reunderstand`); one left unfinished (the share extension leaves it for later, the app keeps
+    /// a render it could not send) runs what is left. Either way the jobs stored on the message are
+    /// attached to again, so nothing is sent twice. Resets `resumeCount`.
+    public func retry(_ messageId: String) async throws {
+        guard let row = try database.messages.row(messageId) else {
+            throw PipelineError(.notFound, PipelineMessages.messageNotFound)
+        }
+        if row.status == .failed {
+            try await reunderstand(messageId)
+            return
+        }
+        if await runner.isBusy(messageId) || isLeasedElsewhere(row) {
+            throw PipelineError(.conflict, PipelineMessages.stillProcessing)
+        }
+        guard MessageRepository.inFlightStatuses.contains(row.status) || row.pendingRenderJSON != nil else { return }
+        _ = try database.messages.update(messageId) {
+            if $0.status == .ready { $0.error = nil }
+            $0.resumeCount = 0
+        }
+        await runner.enqueue(messageId)
+    }
+
     /// Applies the user's edit to the intent. Returns the updated message.
     @discardableResult
     public func patchIntent(_ messageId: String, _ patch: IntentPatch) throws -> Message {
@@ -388,11 +411,13 @@ public final class Pipeline: Sendable {
 
     /// Call on app launch and activation. Unfinished messages whose lease expired are picked up:
     /// one with a server job attached (the app or the share extension stopped while the server
-    /// worked on it) is re-enqueued to fetch that job's result, without counting against
-    /// `options.maxResumes`; any other is re-enqueued while its `resumeCount` is under
-    /// `options.maxResumes` (incrementing it), and failed with "Interrupted before it finished. Tap
-    /// Try again." after that. Leases held under this process's owner id by no running job (left over
-    /// from a killed previous run) are released first.
+    /// worked on it, or could not reach it) is re-enqueued to fetch that job's result, without
+    /// counting against `options.maxResumes`; any other is re-enqueued while its `resumeCount` is
+    /// under `options.maxResumes` (incrementing it), and failed with "Interrupted before it finished.
+    /// Tap Try again." after that. A message that failed only because the server could not be
+    /// reached, with its understand job still attached, is run again the same way (it fails again,
+    /// quickly, while the server is still away). Leases held under this process's owner id by no
+    /// running job (left over from a killed previous run) are released first.
     @discardableResult
     public func recover() async throws -> RecoveryReport {
         var report = RecoveryReport()
@@ -422,6 +447,14 @@ public final class Pipeline: Sendable {
                 }
                 report.failed.append(row.id)
             }
+        }
+        for row in try database.messages.failedWithUnderstandJob(now: clock())
+        where !busy.contains(row.id) && row.error == ServerMessages.unreachable {
+            _ = try database.messages.update(row.id) {
+                $0.status = .queued
+                $0.error = nil
+            }
+            if await runner.enqueue(row.id, userInitiated: false) { report.reattached.append(row.id) }
         }
         return report
     }
@@ -607,13 +640,23 @@ public final class Pipeline: Sendable {
                 return
             }
         }
+        // An error on a ready message is the last render's; this one starts afresh.
+        if row.status == .ready, row.error != nil { _ = try database.messages.update(id) { $0.error = nil } }
         context.stage(.rendering)
         do {
             _ = try await render(messageId: id, request: pending.request)
         } catch {
             if isCancellation(error) { throw CancellationError() }
-            if options.deferWhenOffline, isUnreachable(error) { throw error }
             let message = userMessage(error)
+            if isUnreachable(error) {
+                if options.deferWhenOffline { throw error }
+                // Keep the request and its job: Try again (`retry`) or the next `recover()` attaches
+                // to the same job instead of sending another.
+                _ = try? database.messages.update(id) {
+                    $0.error = pending.isAuto ? PipelineMessages.automaticRenderFailed(message) : message
+                }
+                return
+            }
             _ = try? database.messages.update(id) {
                 $0.pendingRenderJSON = nil
                 $0.renderJobId = nil

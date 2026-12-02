@@ -139,6 +139,19 @@ final class MessageModel {
         }
     }
 
+    /// "Try again" for a render the server could not be reached for (the request and its job
+    /// are kept on the message).
+    func retryRender(_ env: AppEnvironment) async {
+        actionError = nil
+        retrying = true
+        do {
+            try await env.pipeline.retry(messageId)
+        } catch {
+            actionError = userMessage(error)
+            retrying = false
+        }
+    }
+
     /// Saves an intent edit; returns whether it worked (the editor keeps the draft otherwise).
     func saveIntent(_ env: AppEnvironment, _ patch: IntentPatch) -> Bool {
         do {
