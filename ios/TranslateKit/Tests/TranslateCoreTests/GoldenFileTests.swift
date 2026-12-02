@@ -3,7 +3,8 @@ import Testing
 import TranslateCore
 import TranslateTestSupport
 
-/// Every case of every golden file in Fixtures/parity, compared byte for byte.
+/// Every case of every golden file in Fixtures/parity, compared byte for byte. Cases with a null
+/// `expected` (new ones) are recorded with NUAN_RECORD_GOLDEN=1; see `GoldenRecorder`.
 @Suite struct GoldenFileTests {
     // MARK: prompts
 
@@ -20,16 +21,19 @@ import TranslateTestSupport
     }
 
     @Test func understandPrompts() throws {
-        let file = try Fixtures.parityCases("understand-prompts", input: UnderstandInput.self, expected: ExpectedPrompt.self)
+        let file = try Fixtures.parityCases("understand-prompts", input: UnderstandInput.self, expected: ExpectedPrompt?.self)
         #expect(file.cases.count == 76)
+        var recorder = GoldenRecorder("understand-prompts")
         for c in file.cases {
             let i = c.input
             let p = Prompts.understand(
                 direction: i.direction, settings: i.settings, source: profile(i.sourceLang), owner: profile(i.ownerLang),
                 target: profile(i.targetLang), contact: i.contact, history: i.history, text: i.text, hasAudio: i.hasAudio)
-            expectBytes(p.system, c.expected.system, "\(c.name) system")
-            expectBytes(p.prompt, c.expected.prompt, "\(c.name) prompt")
+            guard let expected = c.expected else { recorder.missing(c.name, p.goldenJSON); continue }
+            expectBytes(p.system, expected.system, "\(c.name) system")
+            expectBytes(p.prompt, expected.prompt, "\(c.name) prompt")
         }
+        try recorder.finish()
         #expect(file.cases.contains { $0.loneSurrogateReplaced == true })
     }
 
@@ -46,16 +50,19 @@ import TranslateTestSupport
     }
 
     @Test func renderPrompts() throws {
-        let file = try Fixtures.parityCases("render-prompts", input: RenderInput.self, expected: ExpectedPrompt.self)
+        let file = try Fixtures.parityCases("render-prompts", input: RenderInput.self, expected: ExpectedPrompt?.self)
         #expect(file.cases.count == 85)
+        var recorder = GoldenRecorder("render-prompts")
         for c in file.cases {
             let i = c.input
             let p = Prompts.render(
                 intent: i.intent, settings: i.settings, owner: profile(i.ownerLang), target: profile(i.targetLang),
                 contact: i.contact, history: i.history, tone: i.tone, register: i.register, speakerGender: i.speakerGender)
-            expectBytes(p.system, c.expected.system, "\(c.name) system")
-            expectBytes(p.prompt, c.expected.prompt, "\(c.name) prompt")
+            guard let expected = c.expected else { recorder.missing(c.name, p.goldenJSON); continue }
+            expectBytes(p.system, expected.system, "\(c.name) system")
+            expectBytes(p.prompt, expected.prompt, "\(c.name) prompt")
         }
+        try recorder.finish()
         #expect(file.cases.filter { $0.loneSurrogateReplaced == true }.count == 4)
     }
 
@@ -68,13 +75,17 @@ import TranslateTestSupport
     }
 
     @Test func renderGuidance() throws {
-        let file = try Fixtures.parityCases("render-guidance", input: GuidanceInput.self, expected: String.self)
+        let file = try Fixtures.parityCases("render-guidance", input: GuidanceInput.self, expected: String?.self)
         #expect(file.cases.count == 120)
+        var recorder = GoldenRecorder("render-guidance")
         for c in file.cases {
             let i = c.input
             let ctx = RenderContext(speakerGender: i.speakerGender, register: i.register, tone: i.tone, contact: i.contact)
-            expectBytes(profile(i.lang).renderGuidance(ctx), c.expected, c.name)
+            let actual = profile(i.lang).renderGuidance(ctx)
+            guard let expected = c.expected else { recorder.missing(c.name, .string(actual)); continue }
+            expectBytes(actual, expected, c.name)
         }
+        try recorder.finish()
     }
 
     struct BackTranslationInput: Decodable, Sendable {
@@ -85,14 +96,17 @@ import TranslateTestSupport
     }
 
     @Test func backTranslationPrompts() throws {
-        let file = try Fixtures.parityCases("back-translation-prompts", input: BackTranslationInput.self, expected: ExpectedPrompt.self)
+        let file = try Fixtures.parityCases("back-translation-prompts", input: BackTranslationInput.self, expected: ExpectedPrompt?.self)
         #expect(file.cases.count == 7)
+        var recorder = GoldenRecorder("back-translation-prompts")
         for c in file.cases {
             let i = c.input
             let p = Prompts.backTranslation(text: i.text, from: profile(i.fromLang), to: profile(i.toLang), recipientName: i.recipientName)
-            expectBytes(p.system, c.expected.system, "\(c.name) system")
-            expectBytes(p.prompt, c.expected.prompt, "\(c.name) prompt")
+            guard let expected = c.expected else { recorder.missing(c.name, p.goldenJSON); continue }
+            expectBytes(p.system, expected.system, "\(c.name) system")
+            expectBytes(p.prompt, expected.prompt, "\(c.name) prompt")
         }
+        try recorder.finish()
     }
 
     struct DriftInput: Decodable, Sendable {
@@ -106,16 +120,19 @@ import TranslateTestSupport
     }
 
     @Test func driftPrompts() throws {
-        let file = try Fixtures.parityCases("drift-prompts", input: DriftInput.self, expected: ExpectedPrompt.self)
+        let file = try Fixtures.parityCases("drift-prompts", input: DriftInput.self, expected: ExpectedPrompt?.self)
         #expect(file.cases.count == ToneID.allCases.count)
+        var recorder = GoldenRecorder("drift-prompts")
         for c in file.cases {
             let i = c.input
             let p = Prompts.drift(
                 intent: i.intent, text: i.text, backTranslation: i.backTranslation, tone: i.tone, register: i.register,
                 owner: profile(i.ownerLang), target: profile(i.targetLang))
-            expectBytes(p.system, c.expected.system, "\(c.name) system")
-            expectBytes(p.prompt, c.expected.prompt, "\(c.name) prompt")
+            guard let expected = c.expected else { recorder.missing(c.name, p.goldenJSON); continue }
+            expectBytes(p.system, expected.system, "\(c.name) system")
+            expectBytes(p.prompt, expected.prompt, "\(c.name) prompt")
         }
+        try recorder.finish()
     }
 
     // MARK: speech, tones, stages
@@ -126,11 +143,15 @@ import TranslateTestSupport
     }
 
     @Test func speechText() throws {
-        let file = try Fixtures.parityCases("speech-text", input: SpeechInput.self, expected: String.self)
+        let file = try Fixtures.parityCases("speech-text", input: SpeechInput.self, expected: String?.self)
         #expect(file.cases.count == 29)
+        var recorder = GoldenRecorder("speech-text")
         for c in file.cases {
-            expectBytes(Languages.prepareSpeechText(c.input.text, for: profile(c.input.lang)), c.expected, c.name)
+            let actual = Languages.prepareSpeechText(c.input.text, for: profile(c.input.lang))
+            guard let expected = c.expected else { recorder.missing(c.name, .string(actual)); continue }
+            expectBytes(actual, expected, c.name)
         }
+        try recorder.finish()
     }
 
     struct TTSInput: Decodable, Sendable {
@@ -224,6 +245,24 @@ import TranslateTestSupport
                 "speechGuidance": .string(p.speechGuidance),
             ])
         }
-        same(.array(languages), "languages")
+        if GoldenRecorder.isRecording, catalog["languages"] != .array(languages) {
+            let url = GoldenRecorder.sourceURL("catalog")
+            var root = try #require(try JSONValue(parsing: Data(contentsOf: url)).objectValue)
+            root["languages"] = .array(languages)
+            try Data((JSONValue.object(root).stringify(indent: 2) + "\n").utf8).write(to: url)
+        } else {
+            same(.array(languages), "languages")
+        }
+    }
+
+    /// Recording rewrites whole golden files; that must leave every existing byte as it was.
+    @Test func goldenFilesRoundTripByteForByte() throws {
+        for name in [
+            "understand-prompts", "render-prompts", "render-guidance", "back-translation-prompts", "drift-prompts", "speech-text",
+            "catalog",
+        ] {
+            let raw = try Data(contentsOf: Fixtures.parity(name))
+            expectBytes(try JSONValue(parsing: raw).stringify(indent: 2) + "\n", String(decoding: raw, as: UTF8.self), name)
+        }
     }
 }

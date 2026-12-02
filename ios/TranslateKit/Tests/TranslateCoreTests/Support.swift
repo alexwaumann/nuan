@@ -106,3 +106,55 @@ extension Message {
         return m
     }
 }
+
+// MARK: - Recording golden cases
+
+/// Golden cases whose `expected` is null (new cases, e.g. for a new language) fail the test, or,
+/// with `NUAN_RECORD_GOLDEN=1` in the environment, get the current output written into the source
+/// fixture file. Read what was recorded before committing it.
+struct GoldenRecorder {
+    static var isRecording: Bool { ProcessInfo.processInfo.environment["NUAN_RECORD_GOLDEN"] == "1" }
+
+    /// The fixture in the source tree (not the copy in the test bundle).
+    static func sourceURL(_ name: String, filePath: String = #filePath) -> URL {
+        URL(fileURLWithPath: filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Fixtures/parity/\(name).json")
+    }
+
+    let fixture: String
+    private(set) var values: [String: JSONValue] = [:]
+
+    init(_ fixture: String) { self.fixture = fixture }
+
+    mutating func missing(_ caseName: String, _ value: JSONValue, sourceLocation: SourceLocation = #_sourceLocation) {
+        if Self.isRecording {
+            values[caseName] = value
+        } else {
+            Issue.record(
+                "\(fixture) \(caseName): no expected value. Record it with NUAN_RECORD_GOLDEN=1 ios/scripts/test.sh mac --filter GoldenFileTests",
+                sourceLocation: sourceLocation)
+        }
+    }
+
+    /// Writes the recorded values into the cases with a null `expected`.
+    func finish() throws {
+        guard !values.isEmpty else { return }
+        let url = Self.sourceURL(fixture)
+        guard var root = try JSONValue(parsing: Data(contentsOf: url)).objectValue, var cases = root["cases"]?.arrayValue else {
+            Issue.record("\(fixture): not a golden file")
+            return
+        }
+        for (i, c) in cases.enumerated() {
+            guard var o = c.objectValue, let name = o["name"]?.stringValue, let value = values[name], o["expected"] == .null else { continue }
+            o["expected"] = value
+            cases[i] = .object(o)
+        }
+        root["cases"] = .array(cases)
+        try Data((JSONValue.object(root).stringify(indent: 2) + "\n").utf8).write(to: url)
+    }
+}
+
+extension Prompt {
+    /// As a golden file stores it.
+    var goldenJSON: JSONValue { .object(["system": .string(system), "prompt": .string(prompt)]) }
+}
