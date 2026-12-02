@@ -122,6 +122,13 @@ sends two live turns (English made with `say`, and the Thai fixture). `NUAN_LIVE
 key file) also streams two lines of live speech from `eleven_v4_turbo` and prints the time to the first
 audio.
 
+To measure what a translation costs and how long it takes, set `NUAN_COST_GEMINI_KEY` and run
+`swift test --filter LiveCostTests` in `ios/TranslateKit`. It sends a fixed set of made-up messages
+through the real prompts at each thinking level (about 70 paid calls) and writes one line per call,
+with tokens by kind and milliseconds, to `NUAN_COST_OUT/rows.jsonl`. `NUAN_COST_ONLY=clips` with
+`NUAN_COST_CLIPS=<folder of .wav files>` runs your own recordings instead, and `NUAN_COST_ONLY=lines`
+with `NUAN_COST_LINES=<JSON array of sentences>` runs written lines through the reply stages.
+
 ## Layout
 
 ```
