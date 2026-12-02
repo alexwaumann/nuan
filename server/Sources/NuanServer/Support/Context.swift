@@ -7,10 +7,21 @@ public struct ProviderSet: Sendable {
     public var reasoning: any ReasoningProvider
     /// Speech per provider; a missing entry means that provider is not configured.
     public var speech: [VoiceProviderID: any SpeechProvider]
+    /// The model of live turns (`config.live.model`, a shorter deadline).
+    public var live: any ReasoningProvider
+    /// Streamed ElevenLabs speech for live conversations (`config.live.speechModel`); nil when
+    /// ElevenLabs is not configured.
+    public var liveSpeech: (any StreamingSpeechProvider)?
 
-    public init(reasoning: any ReasoningProvider, speech: [VoiceProviderID: any SpeechProvider]) {
+    /// `live` defaults to `reasoning`.
+    public init(
+        reasoning: any ReasoningProvider, speech: [VoiceProviderID: any SpeechProvider], live: (any ReasoningProvider)? = nil,
+        liveSpeech: (any StreamingSpeechProvider)? = nil
+    ) {
         self.reasoning = reasoning
         self.speech = speech
+        self.live = live ?? reasoning
+        self.liveSpeech = liveSpeech
     }
 }
 
@@ -27,6 +38,8 @@ public final class NuanContext: Sendable {
     public let log: SafeLog
     public let runner: JobRunner
     public let limiter: RateLimiter
+    /// Live requests running now (concurrency and the allowance they hold).
+    public let liveSlots: LiveSlots
 
     public init(
         config: ServerConfig, catalog: VoiceCatalog, providers: ProviderSet, integrity: any DeviceIntegrity,
@@ -42,6 +55,7 @@ public final class NuanContext: Sendable {
         self.log = log
         self.runner = JobRunner()
         self.limiter = RateLimiter()
+        self.liveSlots = LiveSlots()
     }
 }
 

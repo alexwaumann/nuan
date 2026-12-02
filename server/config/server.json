@@ -10,6 +10,23 @@
     "render": "low",
     "check": "low"
   },
+  "live": {
+    "model": "gemini-4-hydrogen",
+    "thinking": "low",
+    "speechModel": "eleven_v4_turbo",
+    "maxTurnSeconds": 60,
+    "maxAudioBytes": 4194304,
+    "maxRequestBytes": 6291456,
+    "maxContextTurns": 6,
+    "maxSpeechCharacters": 1000,
+    "turnsPerMinute": 30,
+    "turnsPerDay": 1500,
+    "speechPerMinute": 40,
+    "maxConcurrentPerDevice": 3,
+    "maxRunning": 64,
+    "turnEstimateUSD": 0.01,
+    "timeoutSeconds": 45
+  },
   "plans": {
     "standardAllowanceUSD": 1.0,
     "allowancePeriod": "month",

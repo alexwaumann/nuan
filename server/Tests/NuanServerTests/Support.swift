@@ -73,6 +73,7 @@ final class StubReasoning: ReasoningProvider {
     static let defaults: [String: [String]] = [
         "understand": [Samples.intentJSON], "render": [Samples.renderJSON],
         "back-translation": [#"{"backTranslation":"MARKER-BACK is what it says"}"#], "drift-check": [#"{"driftNotes":[]}"#],
+        "live-turn": [Samples.liveTurnJSON],
     ]
 
     var calls: [StructuredRequest] { state.withLock { $0.calls } }
@@ -143,6 +144,38 @@ final class StubSpeech: SpeechProvider {
     }
 }
 
+/// Streams a few PCM chunks and reports usage the way `ElevenLabsStreamingSpeech` does (to the
+/// recorder bound when `stream` is called, once the stream ends).
+final class StubStreamingSpeech: StreamingSpeechProvider {
+    let id = "elevenlabs"
+    private let seen = Mutex<[SpeechRequest]>([])
+    /// Thrown by `stream` instead of answering.
+    let failure = Mutex<(any Error)?>(nil)
+    static let chunks = [Data(repeating: 1, count: 4800), Data(repeating: 2, count: 4800), Data(repeating: 3, count: 2400)]
+
+    var calls: [SpeechRequest] { seen.withLock { $0 } }
+
+    func stream(_ request: SpeechRequest) async throws -> SpeechStream {
+        seen.withLock { $0.append(request) }
+        if let error = failure.withLock({ $0 }) { throw error }
+        let recorder = ProviderUsage.recorder
+        let characters = request.text.unicodeScalars.count
+        let (stream, continuation) = AsyncThrowingStream.makeStream(of: Data.self, throwing: (any Error).self)
+        Task {
+            for c in Self.chunks {
+                continuation.yield(c)
+                try? await Task.sleep(for: .milliseconds(2))
+            }
+            recorder?.record(
+                ProviderCallUsage(
+                    provider: "elevenlabs", label: "speech", model: "eleven_v4_turbo", audioSeconds: 0.25, characters: characters,
+                    milliseconds: 4, attempts: 1, outcome: .success, startedAt: Date(timeIntervalSince1970: 1_790_000_000)))
+            continuation.finish()
+        }
+        return SpeechStream(sampleRate: 24_000, chunks: stream)
+    }
+}
+
 // MARK: - Samples
 
 enum Samples {
@@ -160,6 +193,20 @@ enum Samples {
 
     static let renderJSON =
         #"{"text":"MARKER-RENDER วันนี้สนุกมาก","textForSpeech":"วันนี้สนุกมาก","romanization":"wan-níi","choices":["c"],"alternates":[]}"#
+
+    static let liveTurnJSON = #"{"transcript":"MARKER-TRANSCRIPT ไปกินข้าวกัน","translation":"MARKER-TRANSLATION Let's go eat"}"#
+
+    static func liveTurn(
+        speaker: LiveSpeaker = .other, seconds: Double = 2, context: [LiveContextTurn]? = nil, register: Register = .casual
+    ) -> LiveTurnRequest {
+        LiveTurnRequest(
+            speaker: speaker, owner: owner,
+            other: LivePerson(
+                name: "MARKER-CONTACT Fah", lang: "th", gender: .female, relativeAge: .peer, relationship: "girlfriend",
+                origin: "Chiang Mai", notes: "MARKER-NOTES likes cats"),
+            register: register, audio: AudioUpload(mimeType: "audio/wav", data: wav(seconds: seconds, marker: "MARKER-AUDIO-BYTES")),
+            context: context ?? [LiveContextTurn(speaker: .owner, transcript: "MARKER-HISTORY hi", translation: "สวัสดี")])
+    }
 
     static let owner = OwnerProfile(lang: "en", gender: .male)
     static let contact = ContactProfile(
@@ -237,6 +284,7 @@ final class TestServer: Sendable {
     let reasoning: StubReasoning
     let gemini = StubSpeech(id: "gemini")
     let elevenLabs = StubSpeech(id: "elevenlabs")
+    let liveSpeech = StubStreamingSpeech()
     let dataDirectory: URL
     /// In memory, or through a real HTTP server on a free port.
     let method: Application.Method
@@ -255,7 +303,7 @@ final class TestServer: Sendable {
     static func make(
         config: ServerConfig = ServerConfig(), catalog: VoiceCatalog = TestServer.catalog, sqliteFile: String? = nil,
         reasoning: StubReasoning = StubReasoning(), clock: TestClock = TestClock(), dataDirectory: URL? = nil,
-        method: Application.Method = .inMemory
+        method: Application.Method = .inMemory, withLiveSpeech: Bool = true
     ) async throws -> TestServer {
         LogStore.bootstrap
         let dir = dataDirectory ?? FileManager.default.temporaryDirectory.appending(path: "nuan-server-tests-\(UUID().uuidString)")
@@ -267,7 +315,9 @@ final class TestServer: Sendable {
                 ServerSetup(
                     config: config, catalog: catalog, database: sqliteFile.map(DatabaseChoice.sqliteFile) ?? .sqliteMemory,
                     dataDirectory: dir,
-                    providers: ProviderSet(reasoning: reasoning, speech: [.gemini: server.gemini, .elevenlabs: server.elevenLabs]),
+                    providers: ProviderSet(
+                        reasoning: reasoning, speech: [.gemini: server.gemini, .elevenlabs: server.elevenLabs],
+                        liveSpeech: withLiveSpeech ? server.liveSpeech : nil),
                     clock: { clock.date }))
             // As `execute()` does: runs the async lifecycle handlers (marks lost jobs, starts the sweeper).
             try await app.asyncBoot()
@@ -297,9 +347,10 @@ final class TestServer: Sendable {
     /// Runs `body` with a server and always shuts it down.
     static func with<T>(
         config: ServerConfig = ServerConfig(), sqliteFile: String? = nil, reasoning: StubReasoning = StubReasoning(),
-        method: Application.Method = .inMemory, _ body: (TestServer) async throws -> T
+        method: Application.Method = .inMemory, withLiveSpeech: Bool = true, _ body: (TestServer) async throws -> T
     ) async throws -> T {
-        let server = try await make(config: config, sqliteFile: sqliteFile, reasoning: reasoning, method: method)
+        let server = try await make(
+            config: config, sqliteFile: sqliteFile, reasoning: reasoning, method: method, withLiveSpeech: withLiveSpeech)
         do {
             let result = try await body(server)
             await server.ctx.runner.drain()

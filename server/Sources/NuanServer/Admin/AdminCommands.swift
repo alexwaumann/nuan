@@ -130,7 +130,7 @@ public struct UsageReport: Sendable, Equatable {
         public var averageMilliseconds: Int
     }
 
-    /// Kind -> line, over all devices.
+    /// Kind -> line, over all devices. "live" counts turns (from the usage rows; live turns have no jobs).
     public var byKind: [String: Line]
     /// Device -> kind -> line.
     public var byDevice: [UUID: [String: Line]]
@@ -168,12 +168,35 @@ public struct UsageReport: Sendable, Equatable {
             byDevice[d] = Dictionary(grouping: js, by: \.kind).mapValues(line)
         }
         var byStage: [String: (calls: Int, totalUSD: Double)] = [:]
-        for c in try await callsQuery.all() {
-            let key = c.jobKind == "sample" ? "sample:\(c.stage)" : c.stage
+        let calls = try await callsQuery.all()
+        for c in calls {
+            let key = c.jobKind == "sample" || c.jobKind == LiveService.usageKind ? "\(c.jobKind):\(c.stage)" : c.stage
             let prev = byStage[key] ?? (0, 0)
             byStage[key] = (prev.calls + 1, prev.totalUSD + c.costUSD)
         }
-        return UsageReport(byKind: byKind, byDevice: byDevice, overall: line(jobs), byStage: byStage)
+        // Live conversations have no job rows: one "job" per turn, costing its turn call plus the
+        // speech that followed; the time is the turn call's.
+        func liveLine(_ cs: [UsageCallRecord]) -> Line? {
+            let live = cs.filter { $0.jobKind == LiveService.usageKind }
+            let turns = live.filter { $0.stage == LiveService.turnLabel }
+            guard !live.isEmpty else { return nil }
+            return Line(
+                jobs: turns.count, totalUSD: live.reduce(0) { $0 + $1.costUSD },
+                averageMilliseconds: turns.isEmpty ? 0 : turns.reduce(0) { $0 + $1.milliseconds } / turns.count)
+        }
+        var overall = line(jobs)
+        if let live = liveLine(calls) {
+            byKind[LiveService.usageKind] = live
+            let total = overall.jobs + live.jobs
+            overall = Line(
+                jobs: total, totalUSD: overall.totalUSD + live.totalUSD,
+                averageMilliseconds: total == 0
+                    ? 0 : (overall.averageMilliseconds * overall.jobs + live.averageMilliseconds * live.jobs) / total)
+        }
+        for (d, cs) in Dictionary(grouping: calls.filter { $0.deviceID != nil }, by: { $0.deviceID! }) {
+            if let live = liveLine(cs) { byDevice[d, default: [:]][LiveService.usageKind] = live }
+        }
+        return UsageReport(byKind: byKind, byDevice: byDevice, overall: overall, byStage: byStage)
     }
 }
 

@@ -22,11 +22,13 @@ public struct SafeLog: Sendable {
         case historyCleanup = "elevenlabs_history_cleanup"
         case sampleGenerated = "sample_generated"
         case sampleFailed = "sample_failed"
+        case liveTurn = "live_turn"
+        case liveSpeech = "live_speech"
     }
 
     public enum Field: String, Sendable {
         case device, job, kind, status, code, ms, count, cost, method, route, http, provider, model, stage, plan, lang
-        case voice, attestation, database, mode, permission
+        case voice, attestation, database, mode, permission, bytes, speaker
     }
 
     /// A value safe to log.

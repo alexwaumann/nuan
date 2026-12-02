@@ -171,6 +171,10 @@ public func makeProviders(
     let models = GeminiModels(reasoning: config.models.reasoning, reasoningSmart: config.models.reasoningSmart, tts: config.models.tts)
     let gemini = GeminiClient(staging: .memory, apiKey: geminiKey)
     var speech: [VoiceProviderID: any SpeechProvider] = [.gemini: GeminiSpeech(client: gemini, models: { models })]
+    let liveModels = GeminiModels(reasoning: config.live.model, reasoningSmart: config.live.model, tts: config.models.tts)
+    let live = GeminiReasoning(
+        client: gemini, models: { liveModels }, timeout: .milliseconds(Int(config.live.timeoutSeconds * 1000)))
+    var liveSpeech: (any StreamingSpeechProvider)?
     if let key = elevenLabsKey(), !key.isEmpty {
         let policy: ElevenLabsSpeech.HistoryPolicy =
             switch config.elevenLabsHistory {
@@ -179,11 +183,15 @@ public func makeProviders(
             default: .deleteAfterSynthesis
             }
         let model = config.models.elevenLabs
+        let client = ElevenLabsClient(apiKey: elevenLabsKey)
         speech[.elevenlabs] = ElevenLabsSpeech(
-            client: ElevenLabsClient(apiKey: elevenLabsKey), model: { model }, history: policy,
-            onHistoryCleanup: { logHistoryCleanup($0, log: log) })
+            client: client, model: { model }, history: policy, onHistoryCleanup: { logHistoryCleanup($0, log: log) })
+        let liveModel = config.live.speechModel
+        liveSpeech = ElevenLabsStreamingSpeech(
+            client: client, model: { liveModel }, history: policy, onHistoryCleanup: { logHistoryCleanup($0, log: log) })
     }
-    return ProviderSet(reasoning: GeminiReasoning(client: gemini, models: { models }), speech: speech)
+    return ProviderSet(
+        reasoning: GeminiReasoning(client: gemini, models: { models }), speech: speech, live: live, liveSpeech: liveSpeech)
 }
 
 /// Logs what happened to an ElevenLabs history item after a generation. Never fails the job. A
@@ -248,6 +256,10 @@ func routes(_ app: Application, _ ctx: NuanContext) {
         try await JobService.create($0)
     }
     authed.get("jobs", ":id") { try await JobService.get($0) }
+    authed.on(.POST, "live", "turns", body: .collect(maxSize: ByteCount(value: ctx.config.live.maxRequestBytes))) {
+        try await LiveService.turn($0)
+    }
+    authed.post("live", "speech") { try await LiveService.speech($0) }
     authed.post("jobs", ":id", "ack") { try await JobService.ack($0) }
 }
 
