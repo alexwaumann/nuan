@@ -261,7 +261,7 @@ public final class LiveSession {
             let data = try Data(contentsOf: recording.url)
             let request = LiveTurnRequest(
                 speaker: side, owner: setup.owner, other: setup.person, register: register,
-                audio: AudioUpload(mimeType: "audio/mp4", data: data), context: Array(context.suffix(LiveLimits.maxContextTurns)))
+                audio: AudioUpload(mimeType: MediaStore.mime(forExtension: recording.url.pathExtension), data: data), context: Array(context.suffix(LiveLimits.maxContextTurns)))
             response = try await live.liveTurn(request)
         } catch {
             try? FileManager.default.removeItem(at: recording.url)
@@ -327,6 +327,15 @@ public final class LiveSession {
             audio.stopPlayback()
             phase = .ready
         }
+    }
+
+    /// Stops the speech in progress.
+    public func stopSpeaking() {
+        guard case .speaking = phase else { return }
+        speakTask?.cancel()
+        speakTask = nil
+        audio.stopPlayback()
+        phase = .ready
     }
 
     /// Speaks the last translation shown on `side` again.

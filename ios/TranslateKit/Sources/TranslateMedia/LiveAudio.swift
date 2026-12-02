@@ -3,6 +3,11 @@ import Foundation
 import Synchronization
 import TranslateCore
 
+/// The rate live speech arrives at (the server streams 24 kHz PCM).
+enum ElevenLabsRate {
+    static let pcm = 24_000
+}
+
 /// A recorded live turn: an AAC .m4a file the caller now owns.
 public struct LiveRecording: Sendable, Equatable {
     public var url: URL
@@ -218,7 +223,10 @@ public final class LiveAudioEngine: LiveAudioIO {
 
     // MARK: Playback
 
+    /// Starts the engine; the player is connected first (an engine with no output node raises an
+    /// Objective-C exception on start rather than throwing).
     private func startEngine() throws {
+        if playerRate == 0 { _ = connectPlayer(rate: Double(ElevenLabsRate.pcm)) }
         if !engine.isRunning {
             engine.prepare()
             try engine.start()

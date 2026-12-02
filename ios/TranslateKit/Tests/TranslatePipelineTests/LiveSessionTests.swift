@@ -192,6 +192,10 @@ final class SavedPreferences {
         }
         #expect(c.phase == .speaking(to: .other))
         #expect(c.canPress(.other) && c.canPress(.owner))
+        c.stopSpeaking()
+        #expect(c.phase == .ready)
+        c.replay(.other)
+        #expect(c.phase == .speaking(to: .other))
         let stopsBefore = audio.stops
         c.press(.other)
         #expect(audio.stops > stopsBefore)

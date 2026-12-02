@@ -22,7 +22,8 @@ public struct LiveTurnStore: Sendable {
         var turn = turn
         var allocation: MediaStore.Allocation?
         if let recording {
-            let a = media.allocate(.liveAudio, ext: "m4a")
+            let ext = recording.url.pathExtension.lowercased()
+            let a = media.allocate(.liveAudio, ext: ext.isEmpty ? "m4a" : ext)
             do {
                 try FileManager.default.createDirectory(at: a.url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try FileManager.default.moveItem(at: recording.url, to: a.url)
