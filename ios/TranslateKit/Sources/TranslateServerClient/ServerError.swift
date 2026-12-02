@@ -60,6 +60,8 @@ public enum ServerMessages {
     public static let badResponse = "Nuan's server sent an answer the app can't read. Try again; if it keeps happening, update the app."
     public static let internalError = "Something went wrong on Nuan's server. Try again."
     public static let sampleMissing = "There is no sample for this voice in this language yet."
+    public static let liveBusy = "Nuan is still working on the last turn. Wait a moment, then try again."
+    public static let providerBusy = "The translation service is busy right now. Try again in a moment."
 
     static func text(for e: ServerError) -> String {
         switch e.code {
@@ -76,6 +78,8 @@ public enum ServerMessages {
         case "speech_unavailable": return speechUnavailable
         case "sample_missing": return sampleMissing
         case "internal_error": return internalError
+        case "too_many_requests": return liveBusy
+        case "provider_unavailable": return providerBusy
         default:
             // Validation answers (audio too long, unsupported audio, ...) carry wording made for people.
             if !e.serverMessage.isEmpty, e.status >= 400, e.status < 500 { return e.serverMessage }

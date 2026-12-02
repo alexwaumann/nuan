@@ -43,6 +43,11 @@ public final class StubNuanServer: Sendable {
         var offline = false
         var outcome: @Sendable (JobRequest) -> Outcome = StubNuanServer.defaultOutcome
         var plan = "standard"
+        var extraVoices: [ServerVoice] = []
+        var liveTurns: [LiveTurnRequest] = []
+        var liveSpeeches: [LiveSpeechRequest] = []
+        var liveOutcome: @Sendable (LiveTurnRequest) -> LiveTurnResponse? = StubNuanServer.defaultLiveTurn
+        var speechChunks: [Data] = StubNuanServer.defaultSpeechChunks
     }
 
     let state = Mutex(State())
@@ -93,6 +98,31 @@ public final class StubNuanServer: Sendable {
     }
 
     public func setPlan(_ plan: String) { state.withLock { $0.plan = plan } }
+
+    // MARK: Live controls
+
+    /// Voices listed after the default two (Kore, and the granted "Alex").
+    public func addVoices(_ voices: [ServerVoice]) { state.withLock { $0.extraVoices += voices } }
+    /// Bodies of every `POST /v1/live/turns`.
+    public var liveTurns: [LiveTurnRequest] { state.withLock { $0.liveTurns } }
+    /// Bodies of every `POST /v1/live/speech` that was accepted.
+    public var liveSpeeches: [LiveSpeechRequest] { state.withLock { $0.liveSpeeches } }
+    /// How turns are answered; nil answers 502 invalid_output.
+    public func setLiveOutcome(_ outcome: @escaping @Sendable (LiveTurnRequest) -> LiveTurnResponse?) {
+        state.withLock { $0.liveOutcome = outcome }
+    }
+    /// The pieces speech arrives in.
+    public func setSpeechChunks(_ chunks: [Data]) { state.withLock { $0.speechChunks = chunks } }
+
+    /// The owner's turn: "Let's eat" in Thai; the other person's: "Hungry yet?".
+    public static func defaultLiveTurn(_ r: LiveTurnRequest) -> LiveTurnResponse? {
+        r.speaker == .owner
+            ? LiveTurnResponse(heard: true, transcript: "Let's eat", translation: "ไปกินข้าวกันนะ", sourceLang: r.owner.lang, targetLang: r.other.lang)
+            : LiveTurnResponse(heard: true, transcript: "หิวยัง", translation: "Hungry yet?", sourceLang: r.other.lang, targetLang: r.owner.lang)
+    }
+
+    /// 0.1 s of PCM in odd-sized pieces.
+    public static let defaultSpeechChunks = [Data(repeating: 7, count: 1201), Data(repeating: 8, count: 2399), Data(repeating: 9, count: 1200)]
 
     /// All session tokens stop working (they expired).
     public func expireSessions() { state.withLock { $0.tokens = [:] } }
@@ -188,6 +218,8 @@ public final class StubNuanServer: Sendable {
         var body: Data
         var contentType = "application/json"
         var headers: [String: String] = [:]
+        /// Delivered in these pieces instead of `body`.
+        var chunks: [Data]?
     }
 
     static func json<T: Encodable>(_ status: Int, _ value: T) -> Reply {
@@ -249,13 +281,15 @@ public final class StubNuanServer: Sendable {
                             provider: .gemini, voiceId: "Kore", label: "Kore", description: "firm", sound: "female",
                             samples: ["en": "/v1/voices/gemini/Kore/samples/en", "th": "/v1/voices/gemini/Kore/samples/th"]),
                         ServerVoice(provider: .elevenlabs, voiceId: "OwnVoice0000000000001", label: "Alex", granted: true),
-                    ]))
+                    ] + state.withLock { $0.extraVoices }))
         }
         if method == "GET", parts.count == 6, parts[0] == "v1", parts[1] == "voices", parts[4] == "samples" {
             if parts[3] == "Kore" { return Reply(status: 200, body: Self.sampleWAV(), contentType: "audio/wav") }
             return Self.error(404, "sample_missing", "No sample for this voice and language yet.")
         }
         if method == "POST", joined == "v1/jobs" { return create(body, device: device) }
+        if method == "POST", joined == "v1/live/turns" { return liveTurn(body) }
+        if method == "POST", joined == "v1/live/speech" { return liveSpeech(body) }
         if method == "GET", parts.count == 3, parts[0] == "v1", parts[1] == "jobs" {
             let wait = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "wait" }?.value
                 .flatMap(Int.init) ?? 0
@@ -344,6 +378,34 @@ public final class StubNuanServer: Sendable {
         return view(job, status: created ? 202 : 200)
     }
 
+    private func liveTurn(_ body: Data) -> Reply {
+        guard let request = try? WireJSON.decoder().decode(LiveTurnRequest.self, from: body) else {
+            return Self.error(400, "invalid_request")
+        }
+        let answer = state.withLock { s -> LiveTurnResponse? in
+            s.liveTurns.append(request)
+            return s.liveOutcome(request)
+        }
+        guard let answer else { return Self.error(502, "invalid_output", "The translation service could not interpret this turn.") }
+        return Self.json(200, answer)
+    }
+
+    private func liveSpeech(_ body: Data) -> Reply {
+        guard let request = try? WireJSON.decoder().decode(LiveSpeechRequest.self, from: body) else {
+            return Self.error(400, "invalid_request")
+        }
+        let (allowed, chunks) = state.withLock { s -> (Bool, [Data]) in
+            let voices = ["OwnVoice0000000000001"] + s.extraVoices.filter { $0.provider == .elevenlabs }.map(\.voiceId)
+            let ok = request.voice.provider == .elevenlabs && voices.contains(request.voice.voiceId)
+            if ok { s.liveSpeeches.append(request) }
+            return (ok, s.speechChunks)
+        }
+        guard allowed else { return Self.error(403, "voice_not_allowed", "This voice is not available to this device.") }
+        return Reply(
+            status: 200, body: Data(), contentType: "audio/pcm;rate=24000;channels=1", headers: ["X-Sample-Rate": "24000"],
+            chunks: chunks)
+    }
+
     private func poll(_ id: String, device: String, wait: Int) async -> Reply {
         let deadline = Date().addingTimeInterval(TimeInterval(wait))
         while true {
@@ -428,7 +490,15 @@ final class StubServerProtocol: URLProtocol, @unchecked Sendable {
             headers["Content-Type"] = reply.contentType
             let response = HTTPURLResponse(url: request.url!, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: headers)!
             this.client?.urlProtocol(this, didReceive: response, cacheStoragePolicy: .notAllowed)
-            this.client?.urlProtocol(this, didLoad: reply.body)
+            if let chunks = reply.chunks {
+                for chunk in chunks {
+                    if Task.isCancelled { return }
+                    this.client?.urlProtocol(this, didLoad: chunk)
+                    try? await Task.sleep(for: .milliseconds(1))
+                }
+            } else {
+                this.client?.urlProtocol(this, didLoad: reply.body)
+            }
             this.client?.urlProtocolDidFinishLoading(this)
         }
     }

@@ -46,6 +46,8 @@ public enum ServerConfiguration {
 public final class ServerClient: NuanService {
     public let baseURL: URL
     let session: URLSession
+    /// The session settings, for streamed answers that need a session of their own.
+    let configuration: URLSessionConfiguration
     let identityStore: any DeviceIdentityStore
     let attestation: any DeviceAttesting
     let clock: @Sendable () -> Date
@@ -68,6 +70,7 @@ public final class ServerClient: NuanService {
         configuration.waitsForConnectivity = false
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         session = URLSession(configuration: configuration)
+        self.configuration = configuration
         identityStore = identity
         self.attestation = attestation
         self.clock = clock
@@ -185,7 +188,17 @@ public final class ServerClient: NuanService {
     // MARK: HTTP
 
     /// A request with the session token; signs in first when needed and once more after a 401.
-    private func authorized(
+    /// The current session token, signing in first when needed.
+    func sessionToken() async throws -> String {
+        try await auth.token(now: clock()) { try await self.signIn() }
+    }
+
+    /// Forgets `token` after the server refused it.
+    func invalidateSession(_ token: String) async {
+        await auth.invalidate(token)
+    }
+
+    func authorized(
         _ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, accept: String = "application/json",
         timeout: TimeInterval = 60
     ) async throws -> (Data, HTTPURLResponse) {
