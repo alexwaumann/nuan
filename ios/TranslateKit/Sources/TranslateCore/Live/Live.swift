@@ -81,10 +81,13 @@ public struct LiveRenderContext: Sendable, Hashable {
     public var register: Register?
     /// The relationship, from the owner's side ("girlfriend"), when known.
     public var relationship: String?
+    /// Where the listener is from and/or lives (free text), when known: only the other person has
+    /// one. Languages with regional standards (Spanish) pick their variety from it.
+    public var listenerOrigin: String?
 
     public init(
         speakerGender: SpeakerGender, listenerGender: SpeakerGender, listenerName: String?, listenerAge: RelativeAge,
-        register: Register?, relationship: String?
+        register: Register?, relationship: String?, listenerOrigin: String? = nil
     ) {
         self.speakerGender = speakerGender
         self.listenerGender = listenerGender
@@ -92,6 +95,7 @@ public struct LiveRenderContext: Sendable, Hashable {
         self.listenerAge = listenerAge
         self.register = register
         self.relationship = relationship
+        self.listenerOrigin = listenerOrigin
     }
 
     /// Close registers: no polite particles between these two. Nil (as heard) counts as close.

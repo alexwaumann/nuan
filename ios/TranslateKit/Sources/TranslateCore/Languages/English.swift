@@ -9,6 +9,7 @@ public struct EnglishProfile: LanguageProfile {
     public let nativeName = "English"
     public let voiceSampleText = "Hey, how was your day? I've been thinking about you. I'll call you tonight."
     public let needsRomanization = false
+    public let genderHint = ""
 
     public let understandingGuidance = """
         Reading English messages: notice hedges ("kind of", "maybe"), intensifiers, sarcasm markers, emoji and punctuation as tone evidence; "haha/lol" signal laughter or softening. Infer speaker gender only from evidence in the message (or the voice); use "neutral" otherwise.

@@ -47,7 +47,8 @@ extension Prompts {
         case .peer: otherFacts.append("about the same age as the owner")
         case .unknown: break
         }
-        if let o = other.origin.map(JSString.collapseWhitespace).map(JSString.trim), !o.isEmpty {
+        let otherOrigin = other.origin.map(JSString.collapseWhitespace).map(JSString.trim).flatMap { $0.isEmpty ? nil : $0 }
+        if let o = otherOrigin {
             otherFacts.append("from / lives in: \(o)")
         }
         let otherDesc = "\(otherName ?? "someone the owner just met") (\(otherFacts.joined(separator: "; ")))"
@@ -71,7 +72,7 @@ extension Prompts {
             // The owner's choice of formality applies to the owner's words; the other person's
             // words keep their own register, read from the audio.
             register: ownerIsSpeaking ? register : nil,
-            relationship: other.relationship)
+            relationship: other.relationship, listenerOrigin: ownerIsSpeaking ? otherOrigin : nil)
 
         let registerLine =
             ownerIsSpeaking

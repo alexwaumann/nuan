@@ -121,7 +121,7 @@ struct VoicePickerView: View {
 }
 
 /// "Play sample (Thai)", "Play sample (English)" for the voice. Samples are recorded ahead of time
-/// on the server and kept on the phone after the first play.
+/// on the server (one per supported language) and kept on the phone after the first play.
 struct VoiceSampleControls: View {
     @Environment(AppModel.self) private var app
     let voice: ServerVoice
@@ -134,11 +134,12 @@ struct VoiceSampleControls: View {
         case failed(key: String, message: String)
     }
 
-    /// The owner's other language, English and the owner's own language, each once, when the
-    /// voice has a sample in it.
+    /// The owner's other language, the owner's own language, then the languages of saved people,
+    /// each once, when the voice has a sample in it.
     private var languages: [String] {
         var out: [String] = []
-        for code in [app.settings.otherLang, "en", app.settings.ownerLang] where !out.contains(code) && voice.samples[code] != nil {
+        let wanted = [app.settings.otherLang, app.settings.ownerLang] + app.contacts.map(\.lang)
+        for code in wanted where !out.contains(code) && voice.samples[code] != nil {
             out.append(code)
         }
         return out

@@ -9,6 +9,7 @@ public struct ThaiProfile: LanguageProfile {
     public let nativeName = "ไทย"
     public let voiceSampleText = "วันนี้เป็นยังไงบ้าง เหนื่อยมั้ย คิดถึงนะ เดี๋ยวคืนนี้โทรหานะ"
     public let needsRomanization = true
+    public let genderHint = "Thai replies use gendered politeness particles (ครับ / ค่ะ) and pronouns."
 
     public let understandingGuidance = """
         Reading Thai messages:

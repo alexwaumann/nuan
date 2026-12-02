@@ -130,7 +130,16 @@ struct OwnerLanguageFields: View {
 enum PrivacyWording {
     static let consent =
         "Nuan has no accounts and no keys to set up. To read and write messages, it sends them to Nuan's server: the text, voice notes and the audio of videos you add, what you saved about the person (name, relationship, where they're from, notes), a few recent messages with them, and your language and gender. The server passes them to Google's Gemini API, and when you pick an ElevenLabs voice, it also sends the text of each reply you want spoken to ElevenLabs. Nuan's server keeps no message content: each result waits encrypted so that only this iPhone can read it, and is deleted once the iPhone has it, or after a day. The server keeps only usage numbers, like how many requests this iPhone made and what they cost. Your history, people and media stay on this iPhone."
-    static let genderHint = "Thai replies use gendered politeness particles (ครับ / ค่ะ) and pronouns."
+}
+
+/// Why the owner's gender is asked: each other language's own hint (`LanguageProfile.genderHint`).
+struct GenderHint: View {
+    let ownerLang: String
+
+    var body: some View {
+        let hint = Languages.genderHints(ownerLang: ownerLang)
+        if !hint.isEmpty { Text(hint) }
+    }
 }
 
 /// The compose screen's person menu. TranslateUI's `ContactMenu` is a menu `Picker`, whose label

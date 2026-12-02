@@ -336,7 +336,10 @@ struct TokensView: View {
                     Text(t.surface)
                         .font(.title.weight(.semibold))
                         .messageLanguage(lang)
-                    Text(t.romanization).italic().foregroundStyle(.secondary)
+                    // Languages in the Latin script (Spanish) have none.
+                    if !t.romanization.isEmpty {
+                        Text(t.romanization).italic().foregroundStyle(.secondary)
+                    }
                     Text(t.gloss).fontWeight(.medium)
                 }
                 .padding(.horizontal, 14)

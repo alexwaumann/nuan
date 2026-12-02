@@ -103,7 +103,7 @@ struct HistoryView: View {
                 Section {
                     ForEach(model.items) { m in
                         NavigationLink(value: Route.message(m.id)) {
-                            HistoryRow(message: m, contactName: app.contact(m.contactId)?.name)
+                            HistoryRow(message: m, contactName: app.contact(m.contactId)?.name, ownerLang: app.settings.ownerLang)
                         }
                         .accessibilityIdentifier("history.row")
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -185,6 +185,8 @@ struct HistoryView: View {
 struct HistoryRow: View {
     let message: Message
     let contactName: String?
+    /// The language gists are written in.
+    let ownerLang: String
 
     var body: some View {
         let m = message
@@ -211,7 +213,7 @@ struct HistoryRow: View {
                 Text(Format.messageSummary(m))
                     .lineLimit(2)
                     .foregroundStyle(.primary)
-                    .typesettingLanguage(summaryLanguage.map { Locale.Language(identifier: $0) } ?? Locale.Language(identifier: "en"))
+                    .typesettingLanguage(Locale.Language(identifier: summaryLanguage))
                 if m.status != .ready {
                     StatusTag(status: m.status)
                 }
@@ -227,11 +229,12 @@ struct HistoryRow: View {
         return contactName.map { "From \($0)" } ?? "Message"
     }
 
-    private var summaryLanguage: String? {
+    /// The gist is in the owner's language; otherwise the sent text or the typed input.
+    private var summaryLanguage: String {
         let m = message
-        if let gist = m.intent?.gist, !gist.isEmpty { return nil }
+        if let gist = m.intent?.gist, !gist.isEmpty { return ownerLang }
         if m.direction == .reply, !m.renders.isEmpty { return m.targetLang }
-        return m.inputText != nil ? m.sourceLang : nil
+        return m.inputText != nil ? m.sourceLang : ownerLang
     }
 }
 

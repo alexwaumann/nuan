@@ -90,7 +90,7 @@ struct OnboardingView: View {
             } header: {
                 Text("You")
             } footer: {
-                Text(PrivacyWording.genderHint)
+                GenderHint(ownerLang: ownerLang)
             }
             if let saveError {
                 Section { ErrorBanner(saveError) }

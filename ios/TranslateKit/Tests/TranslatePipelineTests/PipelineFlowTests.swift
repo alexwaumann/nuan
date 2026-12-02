@@ -198,7 +198,7 @@ struct PipelineFlowTests {
         await expectPipelineError(.invalid, "Provide text or an audio/video file.") {
             try await h.create(CreateMessageInput(direction: .understand, text: "   "))
         }
-        await expectPipelineError(.invalid, "Unsupported language \"xx\". Supported: en, th") {
+        await expectPipelineError(.invalid, "Unsupported language \"xx\". Supported: \(Languages.all.map(\.code).joined(separator: ", "))") {
             try await h.create(CreateMessageInput(direction: .understand, sourceLang: "xx", text: "x"))
         }
         #expect(try h.db.messages.list().isEmpty)
@@ -369,7 +369,7 @@ struct PipelineFlowTests {
         await expectPipelineError(.notFound, "Message not found") {
             try await h.pipeline.requestRender("nope", RenderRequest(targetLang: "th", tone: .auto))
         }
-        await expectPipelineError(.invalid, "Unsupported language \"zz\". Supported: en, th") {
+        await expectPipelineError(.invalid, "Unsupported language \"zz\". Supported: \(Languages.all.map(\.code).joined(separator: ", "))") {
             try await h.pipeline.requestRender(created.id, RenderRequest(targetLang: "zz", tone: .auto))
         }
         h.reasoning.hold("render")

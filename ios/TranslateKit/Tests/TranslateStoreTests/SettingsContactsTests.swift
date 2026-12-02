@@ -25,7 +25,7 @@ import TranslateCore
     @Test func validationWording() throws {
         let db = try AppDatabase.inMemory()
         #expect(throws: StoreError(.invalid, "Unknown voice \"Nope\".")) { try db.settings.update { $0.voice = "Nope" } }
-        #expect(throws: StoreError(.invalid, "Unsupported language \"xx\". Supported: en, th")) {
+        #expect(throws: StoreError(.invalid, "Unsupported language \"xx\". Supported: \(Languages.all.map(\.code).joined(separator: ", "))")) {
             try db.settings.update { $0.ownerLang = "xx" }
         }
         #expect(throws: StoreError.self) { try db.settings.update { $0.retentionDays = -1 } }
@@ -105,7 +105,7 @@ import TranslateCore
         #expect(try db.contacts.update(c.id, input).name == "Mew Mew")
 
         #expect(throws: StoreError(.notFound, "Contact not found")) { try db.contacts.update("nope") { $0.notes = "" } }
-        #expect(throws: StoreError(.invalid, "Unsupported language \"xx\". Supported: en, th")) {
+        #expect(throws: StoreError(.invalid, "Unsupported language \"xx\". Supported: \(Languages.all.map(\.code).joined(separator: ", "))")) {
             try db.contacts.create(Sample.contactInput("X", lang: "xx"))
         }
         #expect(throws: StoreError.self) { try db.contacts.update(c.id) { $0.lang = "zz" } }

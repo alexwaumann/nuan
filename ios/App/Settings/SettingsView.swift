@@ -23,7 +23,7 @@ struct SettingsView: View {
             } header: {
                 Text("You")
             } footer: {
-                Text(PrivacyWording.genderHint)
+                GenderHint(ownerLang: app.settings.ownerLang)
             }
 
             Section {
