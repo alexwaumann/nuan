@@ -54,6 +54,8 @@ public struct AppPaths: Sendable, Hashable {
     public var mediaSource: URL { media.appending(path: "source", directoryHint: .isDirectory) }
     public var mediaAudio: URL { media.appending(path: "audio", directoryHint: .isDirectory) }
     public var mediaCards: URL { media.appending(path: "cards", directoryHint: .isDirectory) }
+    /// Recordings of live conversation turns.
+    public var mediaLive: URL { media.appending(path: "live", directoryHint: .isDirectory) }
     public var inbox: URL { root.appending(path: "Inbox", directoryHint: .isDirectory) }
     /// Scratch space; also where the Gemini client stages request bodies.
     public var tmp: URL { root.appending(path: "Tmp", directoryHint: .isDirectory) }
@@ -67,6 +69,7 @@ public struct AppPaths: Sendable, Hashable {
             (mediaSource, false),
             (mediaAudio, false),
             (mediaCards, true),
+            (mediaLive, false),
             (inbox, true),
             (tmp, true),
             (voiceSamples, true),

@@ -60,13 +60,14 @@ public struct ContactRepository: Sendable {
         }
     }
 
-    /// Deletes a contact; its messages stay and lose the link.
+    /// Deletes a contact; its messages and live conversations stay and lose the link.
     /// Throws `.notFound` when there is no such contact.
     public func delete(_ id: String) throws {
         try db.writer.write { db in
             try db.execute(sql: "DELETE FROM contacts WHERE id = ?", arguments: [id])
             guard db.changesCount > 0 else { throw StoreError(.notFound, "Contact not found") }
             try db.execute(sql: "UPDATE messages SET contactId = NULL WHERE contactId = ?", arguments: [id])
+            try db.execute(sql: "UPDATE liveConversations SET contactId = NULL WHERE contactId = ?", arguments: [id])
         }
     }
 

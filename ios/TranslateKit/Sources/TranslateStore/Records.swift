@@ -17,6 +17,8 @@ public enum MediaKind: String, Sendable, Codable, CaseIterable, Hashable, Databa
     case renderAudio = "render_audio"
     /// MP4 audio card of a render (`Media/cards`, not backed up; rebuilt from the audio).
     case renderCard = "render_card"
+    /// The recording of a live conversation turn (`Media/live`, backed up).
+    case liveAudio = "live_audio"
 
     /// Folder name under `Media/`.
     public var folder: String {
@@ -24,6 +26,7 @@ public enum MediaKind: String, Sendable, Codable, CaseIterable, Hashable, Databa
         case .sourceAudio: "source"
         case .renderAudio: "audio"
         case .renderCard: "cards"
+        case .liveAudio: "live"
         }
     }
 }

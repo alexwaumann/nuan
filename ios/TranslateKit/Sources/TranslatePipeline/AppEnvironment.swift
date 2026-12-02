@@ -38,6 +38,8 @@ public struct AppEnvironment: Sendable {
     public let media: MediaStore
     /// Nuan's server, or `LocalNuanService` in fake mode.
     public let service: any NuanService
+    /// Live conversations: the server client, or `FakeLive` in fake mode.
+    public let live: any LiveInterpreting
     public let pipeline: Pipeline
     /// True for `fake(...)` (no network at all).
     public let usesFakeProviders: Bool
@@ -55,9 +57,11 @@ public struct AppEnvironment: Sendable {
         options: PipelineOptions? = nil,
         background: any BackgroundActivity = NoBackgroundActivity(),
         clock: @escaping @Sendable () -> Date = { Date() },
-        usesFakeProviders: Bool = false
+        usesFakeProviders: Bool = false,
+        live: (any LiveInterpreting)? = nil
     ) {
         self.role = role
+        self.live = live ?? (service as? any LiveInterpreting) ?? FakeLive()
         self.paths = paths
         self.database = database
         self.media = MediaStore(paths: paths, db: database)
@@ -141,6 +145,9 @@ public struct AppEnvironment: Sendable {
             role: role, paths: paths, database: database, service: service, owner: owner, options: options,
             background: background, clock: clock, usesFakeProviders: true)
     }
+
+    /// Saves live conversation turns.
+    public var liveStore: LiveTurnStore { LiveTurnStore(database: database, media: media) }
 
     // MARK: Voice
 

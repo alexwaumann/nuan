@@ -87,9 +87,51 @@ enum Schema {
                 DROP TABLE modelOverrides;
                 """)
         }
+        // Live conversations: each conversation (with the person it was with, or the quick choices
+        // made for someone new) and its turns, kept on the phone only. A turn keeps its recording
+        // (`audioMediaId`, kind live_audio) and, once a later review sends it through the careful
+        // understand path, the message made from it (`messageId`).
+        m.registerMigration("v4-live") { db in
+            try db.execute(sql: """
+                CREATE TABLE liveConversations (
+                  id TEXT PRIMARY KEY,
+                  contactId TEXT,
+                  ownerLang TEXT NOT NULL,
+                  otherLang TEXT NOT NULL,
+                  personJSON TEXT NOT NULL,
+                  createdAt TEXT NOT NULL,
+                  updatedAt TEXT NOT NULL
+                );
+                CREATE INDEX liveConversations_created ON liveConversations (createdAt, id);
+                CREATE INDEX liveConversations_contact ON liveConversations (contactId, createdAt);
+                CREATE TABLE liveTurns (
+                  id TEXT PRIMARY KEY,
+                  conversationId TEXT NOT NULL REFERENCES liveConversations(id) ON DELETE CASCADE,
+                  seq INTEGER NOT NULL,
+                  speaker TEXT NOT NULL,
+                  sourceLang TEXT NOT NULL,
+                  targetLang TEXT NOT NULL,
+                  register TEXT NOT NULL,
+                  transcript TEXT NOT NULL,
+                  translation TEXT NOT NULL,
+                  audioMediaId TEXT,
+                  audioSeconds DOUBLE,
+                  messageId TEXT,
+                  createdAt TEXT NOT NULL,
+                  UNIQUE (conversationId, seq)
+                );
+                CREATE TABLE livePreferences (
+                  id INTEGER PRIMARY KEY CHECK (id = 1),
+                  json TEXT NOT NULL
+                );
+                """)
+        }
         return m
     }
 
     /// Tables whose changes are pinged to the other process.
-    static let tables = ["settings", "contacts", "messages", "renders", "media", "voicePreferences"]
+    static let tables = [
+        "settings", "contacts", "messages", "renders", "media", "voicePreferences", "liveConversations", "liveTurns",
+        "livePreferences",
+    ]
 }

@@ -42,6 +42,10 @@ public struct MediaRepository: Sendable {
     public func deleteForMessage(_ messageId: String) throws {
         try db.writer.write { try $0.execute(sql: "DELETE FROM media WHERE messageId = ?", arguments: [messageId]) }
     }
+
+    public func delete(_ id: String) throws {
+        try db.writer.write { try $0.execute(sql: "DELETE FROM media WHERE id = ?", arguments: [id]) }
+    }
 }
 
 /// Media files under `AppPaths.media`. Rows store paths
@@ -112,6 +116,16 @@ public struct MediaStore: Sendable {
         let url = paths.media.appending(path: row.file, directoryHint: .notDirectory)
         guard let size = try? Self.fileSize(url) else { return nil }
         return Resolved(id: row.id, url: url, mime: row.mime, size: size, kind: row.kind)
+    }
+
+    /// Removes the files and rows of these media ids (a live conversation's turns).
+    public func delete(ids: [String]) throws {
+        for id in ids {
+            if let row = try db.mediaRows.get(id) {
+                try? FileManager.default.removeItem(at: paths.media.appending(path: row.file, directoryHint: .notDirectory))
+            }
+            try db.mediaRows.delete(id)
+        }
     }
 
     /// Removes every file and row of a message.
