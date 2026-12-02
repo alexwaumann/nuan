@@ -69,6 +69,8 @@ struct ComposeView: View {
                     }
                 }
                 .cardStyle()
+
+                talkInPerson
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -127,6 +129,35 @@ struct ComposeView: View {
     }
 
     // MARK: Sections
+
+    /// The way into a live, face-to-face conversation.
+    private var talkInPerson: some View {
+        NavigationLink(value: Route.live(contactId: contactId)) {
+            HStack(spacing: 12) {
+                Image(systemName: "person.2.wave.2.fill")
+                    .font(.title3)
+                    .foregroundStyle(.tint)
+                    .frame(width: 40, height: 40)
+                    .background(.tint.opacity(0.12), in: .circle)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Talk in person")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    HintText("Put the phone between you and take turns speaking.")
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .cardStyle()
+        .accessibilityIdentifier("compose.live")
+    }
 
     private func replyQuote(_ m: Message) -> some View {
         VStack(alignment: .leading, spacing: 4) {

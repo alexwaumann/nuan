@@ -231,6 +231,12 @@ enum VoiceWording {
         }
     }
 
+    /// "Roger, laid-back"; "Alex (yours)" for a voice granted to this iPhone.
+    static func name(_ v: ServerVoice) -> String {
+        if v.granted { return "\(v.label) (yours)" }
+        return v.description.map { "\(v.label), \($0)" } ?? v.label
+    }
+
     /// "firm · female-sounding".
     static func detail(_ v: ServerVoice) -> String? {
         let parts = [v.description, v.sound.map { "\($0)-sounding" }].compactMap { $0 }.filter { !$0.isEmpty }

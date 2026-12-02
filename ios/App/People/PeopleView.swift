@@ -38,8 +38,11 @@ struct PeopleView: View {
                 .swipeActions(edge: .trailing) {
                     Button("History", systemImage: "clock.arrow.circlepath") { app.showHistory(contactId: c.id) }
                         .tint(.accentColor)
+                    Button("Talk", systemImage: "person.2.wave.2") { app.talkInPerson(contactId: c.id) }
+                        .tint(.indigo)
                 }
                 .contextMenu {
+                    Button("Talk in person with \(c.name)", systemImage: "person.2.wave.2") { app.talkInPerson(contactId: c.id) }
                     Button("History with \(c.name)", systemImage: "clock.arrow.circlepath") { app.showHistory(contactId: c.id) }
                     Button("Edit", systemImage: "pencil") { editing = .existing(c) }
                 }
@@ -195,6 +198,18 @@ struct ContactEditor: View {
                 }
                 if let error {
                     Section { ErrorBanner(error).listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
+                }
+                if let contact {
+                    Section {
+                        Button("Talk in person", systemImage: "person.2.wave.2") {
+                            dismiss()
+                            app.talkInPerson(contactId: contact.id)
+                        }
+                        .disabled(busy || c != contact.input)
+                        .accessibilityIdentifier("contact.live")
+                    } footer: {
+                        Text("Put the phone between you and take turns speaking. Earlier conversations are listed there too.")
+                    }
                 }
                 if contact != nil {
                     Section {

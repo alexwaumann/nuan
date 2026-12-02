@@ -35,6 +35,6 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Nuan records the voice message you want to say, so it can be written in their language.</string>
+	<string>Nuan records the voice message you want to say, and in a conversation in person what each of you says while you hold the button, so it can be put into the other language.</string>
 </dict>
 </plist>

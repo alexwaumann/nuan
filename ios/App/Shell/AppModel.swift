@@ -14,6 +14,10 @@ nonisolated enum AppTab: String, Hashable, Sendable {
 /// Screens pushed onto a tab's navigation stack.
 nonisolated enum Route: Hashable, Sendable {
     case message(String)
+    /// Talk in person, optionally with this person.
+    case live(contactId: String?)
+    /// An earlier live conversation.
+    case liveConversation(String)
 }
 
 /// What the New tab should start with: a direction, and optionally a person and the message being
@@ -298,6 +302,12 @@ final class AppModel {
         env.database.checkForExternalChanges()
         guard let message = try? env.database.messages.get(id) else { return }
         compose(ComposeRequest(direction: .reply, contactId: message.contactId, replyTo: message.id))
+    }
+
+    /// "Talk in person" from People: the New tab with the conversation set up for this person.
+    func talkInPerson(contactId: String?) {
+        selectedTab = .new
+        newPath = [.live(contactId: contactId)]
     }
 
     func showHistory(contactId: String?) {

@@ -63,6 +63,10 @@ struct MainTabs: View {
         switch route {
         case .message(let id):
             MessageScreen(messageId: id)
+        case .live(let contactId):
+            LiveStartView(initialContactId: contactId)
+        case .liveConversation(let id):
+            LiveConversationScreen(conversationId: id)
         }
     }
 }
