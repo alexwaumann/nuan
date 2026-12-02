@@ -315,6 +315,99 @@ Deletes the stored result. `204 No Content`; acknowledging again, or a lost or e
 also `204`. A running job answers `409 job_running`. Acknowledge as soon as the result is
 safely stored on the phone.
 
+## Live conversations
+
+Two people talking face to face over one phone, one turn at a time. Unlike jobs, these are
+direct requests: the answer comes back on the same connection and nothing is stored on the
+server except usage. Audio, transcripts, translations and the text to speak exist in memory only
+while the request runs. Results are not encrypted to the device key (there is nothing stored to
+protect); the connection's TLS protects them once the server has HTTPS.
+
+Both requests need the session token. Both count against the plan allowance like jobs (see
+[Me](#me)), and their usage rows have `job_kind` `live`.
+
+### `POST /v1/live/turns` — interpret one turn
+
+```json
+{
+  "speaker": "owner",
+  "owner": { "lang": "en", "gender": "male" },
+  "other": {
+    "name": "Fah", "lang": "th", "gender": "female", "relativeAge": "peer",
+    "relationship": "girlfriend", "origin": "Chiang Mai", "notes": "..."
+  },
+  "register": "casual",
+  "audio": { "mimeType": "audio/mp4", "data": "<base64>" },
+  "context": [ { "speaker": "other", "transcript": "หิวยัง", "translation": "Hungry yet?" } ]
+}
+```
+
+| Field | |
+| --- | --- |
+| `speaker` | Who is talking in `audio`: `owner` (the phone's owner) or `other` (the person across the table). The audio is in that person's language and is interpreted into the other one's. |
+| `owner` | The owner's language and gender, as for jobs. |
+| `other` | The other person (`LivePerson` in `TranslateCore`): `lang`, `gender` (`male`, `female`, `neutral`) and `relativeAge` (to the owner: `older`, `peer`, `younger`, `unknown`) are required; `name`, `relationship`, `origin`, `notes` are optional (`name` is absent for someone new). Each text field at most 2000 characters. `other.lang` must differ from `owner.lang`. |
+| `register` | Required. The formality of the owner's words (`intimate`, `casual`, `polite`, `formal`). The other person's words keep the formality heard in the audio. |
+| `audio` | Required. The turn, at most 60 seconds (one second of slack for container rounding) and 4 MB before base64. Same formats as [Audio](#audio). |
+| `context` | Optional. Earlier turns, oldest first, at most 6. `transcript` and `translation` at most 1000 characters each. |
+
+Body limit 6 MB (base64 audio included). The server makes one model call (`gemini-4-hydrogen`,
+thinking level `low`, both from `config/server.json` under `live`), with one corrective retry if
+the output is invalid. Typical time: about 3 to 4 seconds.
+
+`200 OK`:
+
+```json
+{ "heard": true, "transcript": "Shall we eat?", "translation": "ไปกินข้าวกันไหม", "sourceLang": "en", "targetLang": "th" }
+```
+
+| Field | |
+| --- | --- |
+| `heard` | `false` when there was no intelligible speech; then `transcript` and `translation` are empty. Not an error. |
+| `transcript` | What was said, in `sourceLang` (the speaker's language). |
+| `translation` | What the speaker means, in `targetLang` (the listener's language). |
+
+Errors: `400 invalid_request`, `400 unsupported_language`, `400 audio_unreadable`,
+`413 request_too_large`, `413 audio_too_large`, `413 audio_too_long`, `415 unsupported_audio`,
+`402 allowance_exhausted`, `429 rate_limited` (with `Retry-After`), `429 too_many_requests`
+(more than 3 live requests at once from this device), `503 server_busy`, and for the model:
+`503 server_misconfigured`, `503 provider_unavailable` (busy or unreachable; worth retrying),
+`502 invalid_output` (invalid output twice), `502 provider_error`, `413 input_too_large`. Model
+errors carry fixed wording, never the provider's.
+
+### `POST /v1/live/speech` — speak a translation, streamed
+
+```json
+{ "text": "ไปกินข้าวกันไหม", "lang": "th", "voice": { "provider": "elevenlabs", "voiceId": "CwhRBWXzGAHq8TQ4Fs17" }, "register": "casual" }
+```
+
+| Field | |
+| --- | --- |
+| `text` | Required, not blank, at most 1000 UTF-16 units. Cleaned up as all speech text is (`Languages.prepareSpeechText`: chat laughter becomes a laugh, emoji are removed), then sent without any tags. |
+| `lang` | The text's language. |
+| `voice` | An ElevenLabs voice listed by `GET /v1/voices` for this device (catalog or granted). Other providers answer `400 invalid_request`; a voice the device may not use `403 voice_not_allowed`; no ElevenLabs key on the server `503 speech_unavailable`. |
+| `register` | Optional; steadies delivery for the polite and formal registers. |
+
+`200 OK` with the audio **streamed as it is generated** (chunked transfer, no `Content-Length`):
+
+- `Content-Type: audio/pcm; rate=24000; channels=1`, `X-Sample-Rate: 24000`, `Cache-Control: no-store`.
+- The body is raw PCM, signed 16-bit **little-endian**, mono, at `X-Sample-Rate` Hz. No header.
+  Network chunks may split a sample; keep an odd trailing byte for the next chunk.
+- Speech starts arriving after about 0.2 seconds (`eleven_v4_turbo`, from `live.speechModel`).
+- If generation fails after the answer started, the connection is closed without a proper end of
+  the chunked body; treat it as speech that broke off.
+- After each generation the server deletes it from the ElevenLabs history (as for jobs).
+
+Errors before any audio use the usual JSON shape: the codes above, `402 allowance_exhausted`
+(estimated from the text's characters at the current price), `429 rate_limited`,
+`429 too_many_requests`, `503 provider_unavailable`, `502 provider_error`.
+
+### Live limits
+
+Defaults (`config/server.json`, `live`): per device 30 turns a minute and 1500 a day, 40 speech
+requests a minute, 3 live requests at once; 64 at once on the server. A running turn holds an
+allowance estimate of $0.01 until it ends.
+
 ## Result encryption
 
 Every finished job's result is sealed to the device's encryption key with **HPKE** (RFC 9180),
@@ -397,13 +490,16 @@ phone as today (`SpeechAudioEncoder`, `AudioCardRenderer`). `voice` is set only 
 | 404 | `sample_missing` | No pre-generated sample for this voice and language. |
 | 409 | `job_running` | Acknowledging a job that has not finished. |
 | 409 | `device_exists` | The signing key is registered with a different encryption key. |
-| 413 | `request_too_large` | The body is over `maxJobRequestBytes` (64 KB for other endpoints). |
+| 413 | `request_too_large` | The body is over `maxJobRequestBytes` (6 MB for live turns, 64 KB for other endpoints). |
 | 413 | `audio_too_large`, `audio_too_long` | See [Audio](#audio). |
 | 415 | `unsupported_audio` | See [Audio](#audio). |
 | 429 | `rate_limited` | Too many requests; wait `Retry-After` seconds. |
 | 429 | `too_many_jobs` | This device already has 3 running jobs. |
+| 429 | `too_many_requests` | This device already has 3 live requests running. |
 | 503 | `server_busy` | The server is at its overall job limit. Retry shortly. |
 | 503 | `speech_unavailable` | The voice's provider is not configured on the server. |
+| 502 | `invalid_output`, `provider_error` | (Live only) The model or voice service could not do it. |
+| 503 | `provider_unavailable`, `server_misconfigured` | (Live only) The model or voice service is busy, unreachable or not set up. |
 | 500 | `internal_error` | Anything else. |
 
 ## Limits
@@ -423,5 +519,6 @@ Defaults (from `server/config/server.json`; `GET /v1/me` reports the ones the ph
   acknowledged or expires. Never the inputs: text, audio, contact and history exist only in
   memory while the job runs.
 - Usage: one row per provider call (tokens, characters, audio seconds, time, attempts, outcome,
-  cost). No content.
+  cost), live calls included (`job_kind` `live`). No content.
+- Live conversations: nothing besides usage. No turn ids, no audio, no text.
 - Logs: event names with ids, numbers and short codes only.

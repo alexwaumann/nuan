@@ -16,6 +16,12 @@ actually means. It currently supports English and Thai, in either direction.
   a back-translation made without seeing your original, notes on anything that drifted from what
   you meant, and romanization when it is in Thai. Nuan can also voice the reply and give you an
   audio file plus a short video card for apps that only accept video.
+- **Talk in person.** Put the phone on the table between you and someone who speaks the other
+  language. The screen splits in two, the far half turned around and in their language. Each of
+  you holds your half's button while you speak; the other half shows what you mean (and reads it
+  aloud if that half's voice switch is on), your half shows what the phone heard. Pick a saved
+  person or describe someone new in three taps; the formality can change mid-conversation. Turns
+  are saved on the iPhone with their recordings and can be read again later.
 - **People.** Save the people you talk with (relationship, relative age, where they are from,
   notes) so wording and formality fit each of them. Recent messages with a person are used as
   context.
@@ -41,6 +47,10 @@ What happens to a message:
   them, and your language and gender. The server passes them to Google's Gemini API to read and
   write the message, and, only when you pick an ElevenLabs voice, sends the text of each reply you
   want spoken to ElevenLabs.
+- **Talking in person:** each turn's recording, who the two of you are (as for a message) and
+  the last few turns as text go to the server, which asks Gemini for what was said and what it
+  means and answers at once; a translation to be read aloud goes to ElevenLabs and its audio
+  streams back. Nothing of it is kept on the server except usage numbers.
 - **Kept on the server:** no message content. Inputs exist only in memory while a job runs. Each
   result is stored encrypted to the iPhone's key (the server cannot read it) until the iPhone
   fetches it, or for at most 24 hours. The server keeps the device's public keys and plan, job ids
@@ -107,7 +117,10 @@ The tests use stubbed network responses and an in-process stand-in for the serve
 tests call the real services: `NUAN_LIVE_SERVER_URL` (a running server, for example
 `http://127.0.0.1:8080`: one understand and one reply with speech through the app's client and
 pipeline), `NUAN_LIVE_GEMINI_KEY`, or `NUAN_LIVE_ELEVENLABS_KEY_FILE` (a path to a file holding the
-key). For xcodebuild, prefix those with `TEST_RUNNER_`.
+key). For xcodebuild, prefix those with `TEST_RUNNER_`. With `NUAN_LIVE_SERVER_URL` the live test also
+sends two live turns (English made with `say`, and the Thai fixture). `NUAN_LIVE_ELEVENLABS_KEY` (or the
+key file) also streams two lines of live speech from `eleven_v4_turbo` and prints the time to the first
+audio.
 
 ## Layout
 
