@@ -40,12 +40,42 @@ public enum ServerConfiguration {
     }
 }
 
+/// How long the client waits on Nuan's server before it gives up with `ServerError.unreachable`
+/// ("Can't reach Nuan's server..."). Someone is usually watching a spinner, so an unreachable server
+/// must show within seconds, while a server that is merely busy (a long poll on a slow job, a live
+/// turn, an upload on a slow connection) must not be mistaken for an unreachable one.
+public struct ServerTimeouts: Sendable, Equatable {
+    /// Requests the server answers at once (signing in, status, voices, samples, a job's status
+    /// without waiting, acknowledging, and the reachability check): the longest wait for the
+    /// connection and the first byte, and for any later pause.
+    public var request: TimeInterval
+    /// Requests the server may hold (creating a job, a long poll, a live turn, the start of live
+    /// speech) keep their own long limits, but once one has waited this long without an answer, and
+    /// every `check` seconds after that, the client asks `GET /healthz` on a separate connection.
+    /// When that gets no answer within `request`, the held request is given up as unreachable.
+    public var check: TimeInterval
+
+    public init(request: TimeInterval, check: TimeInterval) {
+        self.request = request
+        self.check = check
+    }
+
+    /// 10 s for a request the server answers at once (a few milliseconds of work; a slow mobile
+    /// connection still sets up and answers in a second or two). A held request on an unreachable
+    /// server fails after at most `check + request` = 15 s.
+    public static let standard = ServerTimeouts(request: 10, check: 5)
+}
+
 /// The real client: signs in with the device keys, creates and polls jobs, opens their results.
 /// Requests are retried once after a `401 unauthorized` (expired session) and the device registers
-/// again when the server no longer knows it.
+/// again when the server no longer knows it. `timeouts` decides when the server counts as
+/// unreachable.
 public final class ServerClient: NuanService {
     public let baseURL: URL
     let session: URLSession
+    /// For the reachability check only: its own connections, so it never queues behind held requests.
+    private let probeSession: URLSession
+    public let timeouts: ServerTimeouts
     /// The session settings, for streamed answers that need a session of their own.
     let configuration: URLSessionConfiguration
     let identityStore: any DeviceIdentityStore
@@ -59,24 +89,37 @@ public final class ServerClient: NuanService {
     /// Long polls hold the answer up to this many seconds (the server caps it at 30).
     public static let defaultPollWait = 25
 
+    /// Limits for held requests while the server keeps answering the reachability check (the
+    /// check, not these, is what notices an unreachable server).
+    static let createLimit: TimeInterval = 180
+    static let longPollGrace: TimeInterval = 30
+    static let liveTurnLimit: TimeInterval = 75
+    static let liveSpeechLimit: TimeInterval = 30
+
     public init(
         baseURL: URL,
         identity: any DeviceIdentityStore,
         configuration: URLSessionConfiguration = .ephemeral,
         attestation: any DeviceAttesting = NoAttestation(),
+        timeouts: ServerTimeouts = .standard,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.baseURL = baseURL
         configuration.waitsForConnectivity = false
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         session = URLSession(configuration: configuration)
+        probeSession = URLSession(configuration: configuration)
         self.configuration = configuration
+        self.timeouts = timeouts
         identityStore = identity
         self.attestation = attestation
         self.clock = clock
     }
 
-    deinit { session.invalidateAndCancel() }
+    deinit {
+        session.invalidateAndCancel()
+        probeSession.invalidateAndCancel()
+    }
 
     // MARK: NuanService
 
@@ -100,14 +143,16 @@ public final class ServerClient: NuanService {
 
     public func createJob(_ request: JobRequest) async throws -> JobView {
         let body = try WireJSON.encoder().encode(request)
-        return try decode(JobView.self, try await authorized("POST", "v1/jobs", body: body, timeout: 180).0)
+        return try decode(JobView.self, try await authorized("POST", "v1/jobs", body: body, held: Self.createLimit).0)
     }
 
     public func job(_ id: String, wait: Int) async throws -> JobView {
         let wait = max(0, wait)
-        let query = wait > 0 ? [URLQueryItem(name: "wait", value: String(wait))] : []
+        let path = "v1/jobs/\(id.lowercased())"
+        guard wait > 0 else { return try decode(JobView.self, try await authorized("GET", path).0) }
+        let query = [URLQueryItem(name: "wait", value: String(wait))]
         return try decode(
-            JobView.self, try await authorized("GET", "v1/jobs/\(id.lowercased())", query: query, timeout: TimeInterval(wait + 30)).0)
+            JobView.self, try await authorized("GET", path, query: query, held: TimeInterval(wait) + Self.longPollGrace).0)
     }
 
     public func acknowledge(_ id: String) async throws {
@@ -198,9 +243,20 @@ public final class ServerClient: NuanService {
         await auth.invalidate(token)
     }
 
+    /// - Parameter held: nil for a request the server answers at once (`timeouts.request`);
+    ///   otherwise the limit for a request the server may hold, watched by `whileReachable`.
     func authorized(
         _ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, accept: String = "application/json",
-        timeout: TimeInterval = 60
+        held: TimeInterval? = nil
+    ) async throws -> (Data, HTTPURLResponse) {
+        guard let held else { return try await authorizedOnce(method, path, query: query, body: body, accept: accept, timeout: nil) }
+        return try await whileReachable {
+            try await self.authorizedOnce(method, path, query: query, body: body, accept: accept, timeout: held)
+        }
+    }
+
+    private func authorizedOnce(
+        _ method: String, _ path: String, query: [URLQueryItem], body: Data?, accept: String, timeout: TimeInterval?
     ) async throws -> (Data, HTTPURLResponse) {
         var lastError: ServerError?
         for _ in 0..<2 {
@@ -215,6 +271,41 @@ public final class ServerClient: NuanService {
         throw lastError ?? ServerError(code: "unauthorized", status: 401)
     }
 
+    // MARK: Reachability
+
+    /// Runs `operation` (a request the server may hold) while checking every `timeouts.check`
+    /// seconds that the server still answers; throws `ServerError.unreachable` and cancels the
+    /// operation when it does not.
+    func whileReachable<T: Sendable>(_ operation: @escaping @Sendable () async throws -> T) async throws -> T {
+        let interval = timeouts.check
+        return try await withThrowingTaskGroup(of: T.self) { group in
+            group.addTask { try await operation() }
+            group.addTask {
+                while true {
+                    try await Task.sleep(for: .seconds(interval))
+                    try await self.checkReachable()
+                }
+            }
+            defer { group.cancelAll() }
+            guard let first = try await group.next() else { throw CancellationError() }
+            return first
+        }
+    }
+
+    /// `GET /healthz`: any HTTP answer means the server is there.
+    func checkReachable() async throws {
+        guard let url = url("healthz", query: []) else { throw ServerError.badResponse("bad URL") }
+        var request = URLRequest(url: url, timeoutInterval: timeouts.request)
+        request.httpMethod = "GET"
+        do {
+            _ = try await probeSession.data(for: request)
+        } catch {
+            if Task.isCancelled || (error as? URLError)?.code == .cancelled { throw CancellationError() }
+            Self.log.warning("server does not answer", code: (error as? URLError).map { "check_\($0.code.rawValue)" } ?? "check")
+            throw ServerError.unreachable("no answer to the reachability check")
+        }
+    }
+
     func url(_ path: String, query: [URLQueryItem]) -> URL? {
         guard var comps = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { return nil }
         let base = comps.path.hasSuffix("/") ? String(comps.path.dropLast()) : comps.path
@@ -224,12 +315,13 @@ public final class ServerClient: NuanService {
         return comps.url
     }
 
+    /// One request. `timeout` (the idle limit, connecting included) is `timeouts.request` when nil.
     private func send(
         _ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, accept: String = "application/json",
-        token: String? = nil, timeout: TimeInterval = 60
+        token: String? = nil, timeout: TimeInterval? = nil
     ) async throws -> (Data, HTTPURLResponse) {
         guard let url = url(path, query: query) else { throw ServerError.badResponse("bad URL") }
-        var request = URLRequest(url: url, timeoutInterval: timeout)
+        var request = URLRequest(url: url, timeoutInterval: timeout ?? timeouts.request)
         request.httpMethod = method
         request.setValue(accept, forHTTPHeaderField: "Accept")
         if let body {

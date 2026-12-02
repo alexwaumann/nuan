@@ -80,7 +80,7 @@ public protocol LiveInterpreting: Sendable {
 extension ServerClient: LiveInterpreting {
     public func liveTurn(_ request: LiveTurnRequest) async throws -> LiveTurnResponse {
         let body = try WireJSON.encoder().encode(request)
-        return try decodeLive(LiveTurnResponse.self, try await authorized("POST", "v1/live/turns", body: body, timeout: 75).0)
+        return try decodeLive(LiveTurnResponse.self, try await authorized("POST", "v1/live/turns", body: body, held: Self.liveTurnLimit).0)
     }
 
     public func liveSpeech(_ request: LiveSpeechRequest) async throws -> SpeechStream {
@@ -89,16 +89,22 @@ extension ServerClient: LiveInterpreting {
         var lastError: ServerError?
         for _ in 0..<2 {
             let token = try await sessionToken()
-            var r = URLRequest(url: url, timeoutInterval: 30)
+            var r = URLRequest(url: url, timeoutInterval: Self.liveSpeechLimit)
             r.httpMethod = "POST"
             r.setValue("audio/pcm", forHTTPHeaderField: "Accept")
             r.setValue("application/json", forHTTPHeaderField: "Content-Type")
             r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             r.httpBody = body
+            let request = r
+            let configuration = self.configuration
             let head: HTTPURLResponse
             let chunks: AsyncThrowingStream<Data, any Error>
             do {
-                (head, chunks) = try await HTTPStream.start(r, configuration: configuration)
+                // The answer starts once the voice service accepted the text; an unreachable
+                // server is noticed by the reachability check, not by waiting out the limit.
+                (head, chunks) = try await whileReachable { try await HTTPStream.start(request, configuration: configuration) }
+            } catch let e as ServerError {
+                throw e
             } catch {
                 if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
                     throw CancellationError()

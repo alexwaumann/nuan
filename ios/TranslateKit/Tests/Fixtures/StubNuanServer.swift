@@ -41,6 +41,7 @@ public final class StubNuanServer: Sendable {
         var acks: [String] = []
         var refusals: [(route: String, status: Int, code: String)] = []
         var offline = false
+        var silent = false
         var outcome: @Sendable (JobRequest) -> Outcome = StubNuanServer.defaultOutcome
         var plan = "standard"
         var extraVoices: [ServerVoice] = []
@@ -95,6 +96,13 @@ public final class StubNuanServer: Sendable {
     public var offline: Bool {
         get { state.withLock { $0.offline } }
         set { state.withLock { $0.offline = newValue } }
+    }
+
+    /// Every request is taken and never answered (until the client gives up), as when a firewall
+    /// accepts connections and drops what follows, or the server hangs.
+    public var silent: Bool {
+        get { state.withLock { $0.silent } }
+        set { state.withLock { $0.silent = newValue } }
     }
 
     public func setPlan(_ plan: String) { state.withLock { $0.plan = plan } }
@@ -237,18 +245,24 @@ public final class StubNuanServer: Sendable {
         let path = url.path()
         let query = url.query().map { "?\($0)" } ?? ""
         let route = "\(method) \(path)"
-        let (offline, refusal) = state.withLock { s -> (Bool, (Int, String)?) in
+        let (offline, silent, refusal) = state.withLock { s -> (Bool, Bool, (Int, String)?) in
             s.log.append(route + query)
-            if s.offline { return (true, nil) }
+            if s.offline { return (true, false, nil) }
+            if s.silent { return (false, true, nil) }
             let routeKey = path.hasPrefix("/v1/jobs/") && method == "GET" ? "GET /v1/jobs/" : route
             if let i = s.refusals.firstIndex(where: { $0.route == route || $0.route == routeKey }) {
                 let r = s.refusals.remove(at: i)
-                return (false, (r.status, r.code))
+                return (false, false, (r.status, r.code))
             }
-            return (false, nil)
+            return (false, false, nil)
         }
         if offline { return nil }
+        if silent {
+            while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
+            return nil
+        }
         if let refusal { return Self.error(refusal.0, refusal.1) }
+        if method == "GET", path == "/healthz" { return Reply(status: 200, body: Data("ok".utf8), contentType: "text/plain") }
         let parts = path.split(separator: "/").map(String.init)
         let joined = parts.joined(separator: "/")
         if method == "POST", joined == "v1/challenges" {
