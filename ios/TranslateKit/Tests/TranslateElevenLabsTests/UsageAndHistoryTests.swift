@@ -65,6 +65,43 @@ import TranslateCore
         #expect(outcomes.withLock { $0 } == [.deleted])
     }
 
+    /// ElevenLabs sometimes has not saved the item yet when the delete arrives.
+    @Test func deleteIsTriedAgainWhenTheItemIsNotFoundYet() async throws {
+        let stub = Stub(replies: [
+            .http(200, headers: ["content-type": "audio/wav", "history-item-id": "abc123XYZ"], body: sampleWAV()),
+            .json(404, ["detail": ["code": "history_item_not_found"]]),
+            .json(404, ["detail": ["code": "history_item_not_found"]]),
+            .json(200, ["status": "ok"]),
+        ])
+        let outcomes = Mutex<[ElevenLabsSpeech.HistoryCleanup]>([])
+        let speech = ElevenLabsSpeech(
+            client: stub.makeClient(), history: .deleteAfterSynthesis,
+            onHistoryCleanup: { o in outcomes.withLock { $0.append(o) } })
+        _ = try await speech.synthesize(request())
+        for _ in 0..<200 where outcomes.withLock({ $0.isEmpty }) { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(outcomes.withLock { $0 } == [.deleted])
+        #expect(stub.requests.count == 4)
+        #expect(stub.requests.dropFirst().allSatisfy { $0.method == "DELETE" })
+    }
+
+    @Test func deleteGivesUpWhenTheItemNeverAppears() async throws {
+        let stub = Stub(replies: [
+            .http(200, headers: ["content-type": "audio/wav", "history-item-id": "abc123XYZ"], body: sampleWAV()),
+            .json(404, ["detail": ["code": "history_item_not_found"]]),
+            .json(404, ["detail": ["code": "history_item_not_found"]]),
+            .json(404, ["detail": ["code": "history_item_not_found"]]),
+            .json(404, ["detail": ["code": "history_item_not_found"]]),
+        ])
+        let outcomes = Mutex<[ElevenLabsSpeech.HistoryCleanup]>([])
+        let speech = ElevenLabsSpeech(
+            client: stub.makeClient(), history: .deleteAfterSynthesis,
+            onHistoryCleanup: { o in outcomes.withLock { $0.append(o) } })
+        _ = try await speech.synthesize(request())
+        for _ in 0..<200 where outcomes.withLock({ $0.isEmpty }) { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(outcomes.withLock { $0 } == [.failed(code: "http_404")])
+        #expect(stub.requests.count == 5)
+    }
+
     @Test func deleteAfterSynthesisWithoutAHeaderReportsIt() async throws {
         let stub = Stub(replies: [.wav()])
         let outcomes = Mutex<[ElevenLabsSpeech.HistoryCleanup]>([])

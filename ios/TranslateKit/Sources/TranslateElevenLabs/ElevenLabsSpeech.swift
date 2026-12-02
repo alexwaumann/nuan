@@ -109,16 +109,46 @@ public struct ElevenLabsSpeech: SpeechProvider {
             onCleanup?(.noHistoryItemId)
             return
         }
+        let first = await deleteOnce(itemId, client: client)
+        guard first == "http_404" else {
+            report(first, onCleanup: onCleanup)
+            return
+        }
+        // ElevenLabs can answer "not found" for a moment after a generation, before the item is
+        // saved. Try again a few times, off the caller's path so the audio is not held back.
+        Task {
+            var code: String? = first
+            for delay in historyRetryDelays {
+                try? await client.sleep(delay)
+                code = await deleteOnce(itemId, client: client)
+                if code != "http_404" { break }
+            }
+            report(code, onCleanup: onCleanup)
+        }
+    }
+
+    /// How long to wait before each further try when the item is not found yet.
+    static let historyRetryDelays: [Duration] = [.seconds(1), .seconds(3), .seconds(8)]
+
+    /// One delete call; nil when the item was deleted, else a short code such as "http_404".
+    private static func deleteOnce(_ itemId: String, client: ElevenLabsClient) async -> String? {
         let meter = CallMeter()
         do {
             _ = try await client.request(
                 "DELETE", path: "v1/history/\(itemId)", timeout: Self.historyTimeout, label: "history-delete", meter: meter)
-            onCleanup?(.deleted)
+            return nil
         } catch {
-            let code = meter.errorCode ?? "error"
-            ElevenLabsClient.log.warning("history delete failed", code: code)
-            onCleanup?(.failed(code: code))
+            return meter.errorCode ?? "error"
         }
+    }
+
+    private static func report(_ code: String?, onCleanup: (@Sendable (HistoryCleanup) -> Void)?) {
+        guard let code else {
+            onCleanup?(.deleted)
+            return
+        }
+        ElevenLabsClient.log.warning("history delete failed", code: code)
+        onCleanup?(.failed(code: code))
     }
 
     /// Characters ElevenLabs billed: the `character-cost` header when sent, else the Unicode

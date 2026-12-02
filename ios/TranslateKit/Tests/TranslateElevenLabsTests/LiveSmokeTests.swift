@@ -117,7 +117,9 @@ struct LiveStreamingSmokeTests {
         // Usage was recorded once per line, priced by characters.
         #expect(recorder.calls.count == 2)
         #expect(recorder.calls.allSatisfy { $0.model == "eleven_v4_turbo" && $0.outcome == .success && ($0.characters ?? 0) > 0 })
-        // History clean-up ran after each line (it runs before the stream finishes).
+        // History clean-up runs after each line. A delete that finds the item not saved yet is
+        // tried again for a few seconds, so wait for both outcomes.
+        for _ in 0..<150 where cleanups.all.count < 2 { try await Task.sleep(for: .milliseconds(100)) }
         print("history clean-up: \(cleanups.all)")
         #expect(cleanups.all.count == 2)
         #expect(cleanups.all.allSatisfy { $0 == .deleted }, "history items deleted (needs speech_history_write)")
